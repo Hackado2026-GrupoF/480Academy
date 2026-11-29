@@ -35,6 +35,6 @@ Para avanzar en paralelo, catálogo trabaja bajo `src/lib/domain/`, UI bajo ruta
 
 ## Ensayo y release
 
-**TASK-11 · Alta, sesión y bienvenida de alumno verificadas en Preview.** Quedan el acceso y los permisos de administración y docencia en Preview, el consumo del recorrido autenticado y V-10 en el dispositivo del público. Probar el candidato desde P0, comprobar accesibilidad y contingencias y solicitar el alcance y la promoción humana a `main`. Requiere TASK-06, resultado de SPIKE-01, V-01 a V-05 y V-10 en el destino. Añadir las pruebas de P1/P2 presentadas. [Evidencia del Preview](UPDATES.md#29-de-noviembre-de-2026--p0--preview-protegido) · [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+**TASK-11 · Sesiones, permisos y reproducción de escritorio comprobados en Preview.** Quedan la comprobación alojada de la protección del último administrador, el consumo del recorrido autenticado y V-10 en el dispositivo del público. Probar el candidato desde P0, comprobar accesibilidad y contingencias y solicitar el alcance y la promoción humana a `main`. Requiere TASK-06, resultado de SPIKE-01, V-01 a V-05 y V-10 en el destino. Añadir las pruebas de P1/P2 presentadas. [Evidencia del Preview](UPDATES.md#29-de-noviembre-de-2026--p0--preview-protegido) · [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
 
 Si hay que recortar, mantener el recorrido principal con persistencia y permisos. Registrar las capacidades pendientes y etiquetar las vistas simuladas.

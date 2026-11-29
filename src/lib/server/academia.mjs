@@ -372,13 +372,14 @@ export function createAcademia(db) {
       return db.transaction(async (tx) => {
         await tx.query('SELECT pg_advisory_xact_lock(48003)');
         await requireAdmin(tx, actorId);
+        if (actorId === userId) throw new AcademiaError(403, 'No puedes cambiar tu propio rol.');
         const { rows: [target] } = await tx.query('SELECT role FROM academy.users WHERE id = $1 FOR UPDATE', [userId]);
         if (!target) throw new AcademiaError(404, 'Cuenta no disponible.');
-        if (target.role === 'admin' && role !== 'admin') {
-          const { rows } = await tx.query(
-            "SELECT 1 FROM academy.users WHERE role = 'admin' AND auth_subject IS NOT NULL AND id <> $1 LIMIT 1", [userId],
+        if (target.role === 'admin') {
+          const { rows: [check] } = await tx.query(
+            'SELECT academy.has_other_admin($1) AS allowed', [userId],
           );
-          if (rows.length === 0) throw new AcademiaError(409, 'El piloto necesita al menos un administrador.');
+          if (!check.allowed) throw new AcademiaError(409, 'El piloto necesita al menos otro administrador vinculado.');
         }
         const { rows } = await tx.query(
           'UPDATE academy.users SET role = $2 WHERE id = $1 RETURNING id, name, role', [userId, role],
