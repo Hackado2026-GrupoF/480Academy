@@ -142,6 +142,30 @@ function eventOf(path, { base = 'http://127.0.0.1:4173', address = '127.0.0.1', 
   };
 }
 
+test('Neon Auth registra los problemas de configuración solo en el servidor y sin valores', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const event = eventOf('/api/auth/sign-in/email', {
+    base: 'https://preview.480academy.example',
+    body: { email: 'diagnostico@480academy.example', password: 'x' },
+  });
+  const auth = createNeonAuth(event, null, {
+    ACADEMY_LOCAL_DEMO: '1',
+    NEON_AUTH_BASE_URL: 'https://prueba:ejemplo@auth.480academy.example/',
+    NEON_AUTH_COOKIE_SECRET: 'clave-sintetica',
+  });
+  event.locals.auth = auth;
+  assert.equal(auth.getUser(), null);
+  assert.equal(warn.mock.callCount(), 0);
+
+  const response = await handleAuthEndpoint(event);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { message: 'El acceso aún no está configurado.' });
+  assert.deepEqual(warn.mock.calls.map((call) => call.arguments), [[
+    '[480Academy] Configuración de Neon Auth:',
+    'DATABASE_URL ausente, ACADEMY_LOCAL_DEMO activo, NEON_AUTH_BASE_URL inválida, NEON_AUTH_COOKIE_SECRET inválida',
+  ]]);
+});
+
 test('el modo de ensayo requiere bandera y loopback tanto en el servidor como en la base de datos', () => {
   const env = { ACADEMY_LOCAL_DEMO: '1', DATABASE_URL: 'postgresql://127.0.0.1:6543/academy' };
   assert.equal(isLocalDemoRequest(eventOf('/acceso'), env), true);

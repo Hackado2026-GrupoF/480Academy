@@ -5,17 +5,12 @@ import { ensureSameOrigin, validatePassword } from './demo-local.mjs';
 const silent = { debug() {}, info() {}, warn() {}, error() {} };
 const requestOptions = { sameSite: 'strict', sessionDataTtl: 60, log: silent };
 
-function settings(env = process.env) {
-  if (env.ACADEMY_LOCAL_DEMO === '1' || !env.NEON_AUTH_BASE_URL || !env.NEON_AUTH_COOKIE_SECRET) return null;
+function normalizeAuthBaseUrl(value) {
+  if (!value) return null;
   try {
-    const url = new URL(env.NEON_AUTH_BASE_URL);
-    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash &&
-      env.NEON_AUTH_COOKIE_SECRET.length >= 32) {
-      return {
-        baseUrl: url.href.replace(/\/$/u, ''),
-        cookieSecret: env.NEON_AUTH_COOKIE_SECRET,
-        ...requestOptions,
-      };
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) {
+      return url.href.replace(/\/$/u, '');
     }
   } catch {
     // Invalid server configuration is handled through the unavailable login state.
@@ -47,13 +42,24 @@ const localUnavailable = () => {
   throw new AcademiaError(404, 'Las cuentas sintéticas están disponibles en el ensayo local.');
 };
 
-function unavailable() {
-  throw new AcademiaError(503, 'El acceso aún no está configurado.');
-}
-
 export function createNeonAuth(event, academy, env = process.env) {
-  const config = settings(env);
-  if (!config || !academy) {
+  const baseUrl = normalizeAuthBaseUrl(env.NEON_AUTH_BASE_URL);
+  const cookieSecret = env.NEON_AUTH_COOKIE_SECRET;
+  const problems = [];
+  if (!academy) problems.push('DATABASE_URL ausente');
+  if (env.ACADEMY_LOCAL_DEMO === '1') problems.push('ACADEMY_LOCAL_DEMO activo');
+  if (!env.NEON_AUTH_BASE_URL) problems.push('NEON_AUTH_BASE_URL ausente');
+  else if (!baseUrl) problems.push('NEON_AUTH_BASE_URL inválida');
+  if (!cookieSecret) problems.push('NEON_AUTH_COOKIE_SECRET ausente');
+  else if (typeof cookieSecret !== 'string' || cookieSecret.length < 32) {
+    problems.push('NEON_AUTH_COOKIE_SECRET inválida');
+  }
+
+  if (problems.length > 0) {
+    const unavailable = () => {
+      console.warn('[480Academy] Configuración de Neon Auth:', problems.join(', '));
+      throw new AcademiaError(503, 'El acceso aún no está configurado.');
+    };
     return {
       getUser: () => null, signIn: unavailable, signUp: unavailable,
       signOut: unavailable, signInLocal: localUnavailable,
@@ -63,7 +69,9 @@ export function createNeonAuth(event, academy, env = process.env) {
   async function request(operate) {
     const cookies = [];
     const auth = createAuthServer({
-      ...config,
+      ...requestOptions,
+      baseUrl,
+      cookieSecret,
       context: () => ({
         getCookies: () => extractNeonAuthCookies(event.request.headers.get('cookie') ?? ''),
         getHeader: (name) => event.request.headers.get(name),
