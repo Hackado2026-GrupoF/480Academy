@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+import { startLocalRuntime } from '../../scripts/runtime-local.mjs';
+
+function session(origin) {
+  const cookies = new Map();
+  return async (path, input, format = 'form') => {
+    const target = new URL(path, origin);
+    assert.equal(target.origin, origin);
+    const headers = new Headers({ accept: format === 'json' ? 'application/json' : 'text/html' });
+    if (cookies.size) headers.set('cookie', [...cookies.values()].join('; '));
+    if (input) headers.set('origin', origin);
+    if (input && format === 'json') headers.set('content-type', 'application/json');
+    const response = await fetch(target, {
+      method: input ? 'POST' : 'GET',
+      body: !input ? undefined : format === 'json' ? JSON.stringify(input) : new URLSearchParams(input),
+      headers,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15000),
+    });
+    for (const cookie of response.headers.getSetCookie()) {
+      const pair = cookie.split(';', 1)[0];
+      const name = pair.split('=', 1)[0];
+      if (/;\s*max-age=0(?:;|$)/i.test(cookie)) cookies.delete(name);
+      else cookies.set(name, pair);
+    }
+    return response;
+  };
+}
+
+async function status(pending, expected) {
+  const response = await pending;
+  const text = await response.text();
+  const values = Array.isArray(expected) ? expected : [expected];
+  assert.ok(values.includes(response.status), 'Esperaba ' + values + ' en ' + new URL(response.url).pathname + ', llegó ' + response.status);
+  return { headers: response.headers, text, status: response.status };
+}
+
+function activity(client, input, path = '/cursos/mecanica/videos/diferencial/actividad') {
+  return client(path, input, 'json');
+}
+
+test('recorrido P0 por HTTP, persistencia, recuperación y permisos por curso', { timeout: 140000 }, async (t) => {
+  const runtime = await startLocalRuntime();
+  t.after(() => runtime.close());
+  const anonymous = session(runtime.origin);
+  const student = session(runtime.origin);
+  const admin = session(runtime.origin);
+  const teacher = session(runtime.origin);
+  const otherTeacher = session(runtime.origin);
+  const reg = {
+    name: 'Perfil sintético de integración', email: 'integracion-p0@480academy.example',
+    password: 'P0-' + randomBytes(18).toString('hex'),
+  };
+  const lesson = '/cursos/mecanica/videos/diferencial';
+  const order = (html, first, second) => {
+    const a = html.indexOf(first);
+    const b = html.indexOf(second);
+    assert.ok(a >= 0 && b >= 0 && a < b, 'Orden esperado de elementos en la página');
+  };
+
+  await t.test('V-01 alta, duplicado, bienvenida, foro y catálogo privado', async () => {
+    const gate = await status(anonymous('/mis-cursos'), 303);
+    assert.equal(gate.headers.get('location'), '/acceso');
+    const registration = await status(student('/registro', reg), 303);
+    assert.equal(registration.headers.get('location'), '/mis-cursos');
+    assert.ok(registration.headers.getSetCookie().some((value) => /httponly/i.test(value)));
+    await status(anonymous('/registro', reg), [400, 409]);
+    const catalog = await status(student('/mis-cursos'), 200);
+    assert.match(catalog.headers.get('cache-control'), /no-store/);
+    order(catalog.text, 'Bienvenida a 480Academy', 'Mecánica en movimiento');
+    assert.doesNotMatch(catalog.text, /Proyectos del taller|Revisa el movimiento del diferencial/);
+    const welcome = await status(student('/cursos/bienvenida'), 200);
+    assert.match(welcome.text, /foro general/i);
+    assert.match((await status(student('/cursos/bienvenida/foro'), 200)).text, /Presentaciones/);
+  });
+
+  const enrolled = await runtime.db.query('SELECT id, role FROM academy.users WHERE email = $1', [reg.email]);
+  assert.equal(enrolled.rows.length, 1);
+  const { id: studentId, role } = enrolled.rows[0];
+  assert.equal(role, 'student');
+  const grant = (enable) => ({ userId: studentId, courseId: 'mecanica', enable });
+  const read = (enable) => status(admin('/admin?/reading', grant(enable)), 200);
+
+  await t.test('V-02 permiso independiente y denegación en rutas y API', async () => {
+    await status(student('/cursos/mecanica'), [403, 404]);
+    await status(activity(student, { action: 'seen', seen: true, revision: 0 }), [403, 404]);
+    await status(student('/admin?/reading', grant('yes')), 403);
+    await status(admin('/acceso?/local', { accountId: 'admin-demo' }), 303);
+    await status(admin('/admin'), 200);
+    await status(admin('/cursos/bienvenida/editar'), 200);
+    await status(admin('/cursos/pintura/editar'), [403, 404]);
+    await read('yes');
+    const course = await status(student('/cursos/mecanica'), 200);
+    order(course.text, 'La caja diferencial', 'Segunda observación del movimiento');
+    await status(student('/cursos/mecanica/videos/pinceladas'), [403, 404]);
+  });
+
+  await t.test('V-03 cambio y orden por lista de docente asignado', async () => {
+    await status(teacher('/acceso?/local', { accountId: 'docente-demo' }), 303);
+    await status(otherTeacher('/acceso?/local', { accountId: 'docente-dos' }), 303);
+    await status(teacher('/cursos/pintura/editar'), 200);
+    await status(otherTeacher('/cursos/pintura/editar'), 200);
+    await status(teacher('/cursos/pintura/editar?/mode', { listId: 'tecnica', mode: 'adaptive' }), 200);
+    const listModes = await runtime.db.query('SELECT id, mode FROM academy.topics WHERE course_id = $1 ORDER BY id', ['pintura']);
+    assert.deepEqual(listModes.rows, [{ id: 'comparar', mode: 'adaptive' }, { id: 'tecnica', mode: 'adaptive' }]);
+    await status(teacher('/cursos/mecanica/editar?/move', { listId: '', unitId: 'movimiento', direction: 'up' }), 200);
+    order((await status(student('/cursos/mecanica'), 200)).text, 'Segunda observación del movimiento', 'La caja diferencial');
+    await status(admin('/admin?/teaching', { userId: 'docente-demo', courseId: 'pintura', enable: 'no' }), 200);
+    await status(teacher('/cursos/pintura/editar'), [403, 404]);
+    await status(otherTeacher('/cursos/pintura/editar'), 200);
+  });
+
+  await t.test('V-04/V-05 actividad autorizada y persistencia tras reiniciar', async () => {
+    assert.match((await status(student(lesson), 200)).text, /La caja diferencial/);
+    const initial = await status(activity(student, {
+      action: 'progress', resumeSeconds: 15, intervals: [[0, 15]], started: true, ended: false, revision: 0,
+    }), 200);
+    assert.equal(JSON.parse(initial.text).seen, false);
+    const finished = await status(activity(student, {
+      action: 'progress', resumeSeconds: 45.79, intervals: [[15, 44]], ended: true, revision: 0,
+    }), 200);
+    assert.equal(JSON.parse(finished.text).seenOrigin, 'automatic');
+    const unmarked = await status(activity(student, { action: 'seen', seen: false, revision: 0 }), 200);
+    assert.equal(JSON.parse(unmarked.text).revision, 1);
+    await status(activity(student, {
+      action: 'progress', resumeSeconds: 45.79, intervals: [[0, 44]], ended: true, revision: 0,
+    }), 409);
+    const seek = await status(activity(student, {
+      action: 'progress', resumeSeconds: 15, intervals: [], ended: true, revision: 1,
+    }), 200);
+    assert.equal(JSON.parse(seek.text).seen, false);
+
+    const answer = await status(activity(student, {
+      action: 'answer', questionId: 'diferencial-pregunta', optionId: 'a',
+    }), 200);
+    assert.equal(JSON.parse(answer.text).correct, true);
+    const repeated = await status(activity(student, {
+      action: 'answer', questionId: 'diferencial-pregunta', optionId: 'b',
+    }), 200);
+    assert.equal(JSON.parse(repeated.text).correct, true);
+    await status(activity(student, { action: 'preference', enabled: false }), 200);
+    await runtime.restart();
+    await status(student(lesson), 200);
+    const saved = await runtime.db.query(
+      'SELECT resume_seconds, seen, revision FROM academy.video_progress WHERE user_id = $1 AND video_id = $2',
+      [studentId, 'diferencial'],
+    );
+    assert.deepEqual(saved.rows, [{ resume_seconds: 15, seen: false, revision: 1 }]);
+    const preference = await runtime.db.query('SELECT enabled FROM academy.question_preferences WHERE user_id = $1', [studentId]);
+    assert.deepEqual(preference.rows, [{ enabled: false }]);
+    await read('no');
+    await status(student(lesson), [403, 404]);
+    await status(activity(student, { action: 'seen', seen: true, revision: 1 }), [403, 404]);
+    await read('yes');
+    await status(student(lesson), 200);
+  });
+
+  await t.test('restauración del respaldo del piloto local', async () => {
+    await runtime.stopWeb();
+    const copy = await runtime.db.dumpDataDir();
+    const restored = await PGlite.create({ loadDataDir: copy });
+    try {
+      const { rows } = await restored.query(
+        'SELECT resume_seconds, seen FROM academy.video_progress WHERE user_id = $1 AND video_id = $2',
+        [studentId, 'diferencial'],
+      );
+      assert.deepEqual(rows, [{ resume_seconds: 15, seen: false }]);
+    } finally {
+      await restored.close();
+    }
+  });
+});
