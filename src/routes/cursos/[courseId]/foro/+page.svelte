@@ -1,99 +1,83 @@
 <script>
-  let { data } = $props();
+  import { enhance } from '$app/forms';
+  import ForoMensaje from '$lib/components/ForoMensaje.svelte';
 
-  const formato = new Intl.DateTimeFormat('es-ES', {
-    dateStyle: 'medium',
-    timeZone: 'Europe/Madrid',
-  });
+  let { data, form } = $props();
 
-  function fecha(valor) {
-    if (valor == null) return null;
-    const instante = new Date(valor);
-    return Number.isFinite(instante.getTime()) ? formato.format(instante) : null;
-  }
-
+  const discussion = { kind: 'discussion', label: 'Nueva consulta' };
+  const specialPosts = [
+    { kind: 'announcement', label: 'Nuevo anuncio' },
+    { kind: 'poll', label: 'Nueva encuesta' },
+  ];
   let titulo = $derived(data.course.kind === 'welcome' ? 'Foro general' : 'Foro del curso');
+  let tipos = $derived(data.course.mayEdit ? [discussion, ...specialPosts] : [discussion]);
 </script>
 
 <svelte:head>
   <title>{titulo} · 480Academy</title>
 </svelte:head>
 
-<main class="page-shell">
+<main class="page-shell foro">
   <header>
     <h1>{titulo}</h1>
     <a class="curso" href={'/cursos/' + encodeURIComponent(data.course.id)}>{data.course.title}</a>
   </header>
 
+  {#if form?.error}<p class="feedback problema" role="alert">{form.error}</p>{/if}
+  {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
+
+  <section class="panel publicacion" aria-label="Crear publicación">
+    {#each tipos as tipo (tipo.kind)}
+      <details>
+        <summary>{tipo.label}</summary>
+        <form method="POST" action="?/publicar" use:enhance>
+          <input type="hidden" name="requestId" value={data.requestId} />
+          <input type="hidden" name="kind" value={tipo.kind} />
+          <label>Título <input name="title" required maxlength="120" /></label>
+          <label>Mensaje <textarea name="body" rows="3" required maxlength="5000"></textarea></label>
+          {#if tipo.kind === 'poll'}
+            <label>Opciones (una por línea)
+              <textarea name="options" rows="3" required maxlength="1944"></textarea>
+            </label>
+            <label>Plazo de respuesta en minutos (opcional)
+              <input name="duration" type="number" min="1" max="525600" step="1" />
+            </label>
+          {/if}
+          <button class="primary-button">Publicar</button>
+        </form>
+      </details>
+    {/each}
+  </section>
+
   {#if data.posts.length}
-    <ul role="list">
+    <ol class="publicaciones" aria-label="Publicaciones del foro">
       {#each data.posts as post (post.id)}
-        {@const fechaPost = fecha(post.createdAt)}
-        <li>
-          <article class="panel">
-            {#if post.author || fechaPost}
-              <p class="meta">
-                {#if post.author}<span>{post.author}</span>{/if}
-                {#if fechaPost}
-                  <time datetime={post.createdAt}>{fechaPost}</time>
-                {/if}
-              </p>
-            {/if}
-            <h2>{post.title}</h2>
-            <p class="mensaje">{post.body}</p>
-          </article>
-        </li>
+        <li><ForoMensaje mensaje={post} hilo={post.id} requestId={data.requestId} docente={data.course.mayEdit} /></li>
       {/each}
-    </ul>
+    </ol>
   {:else}
     <p class="panel">Aún no hay publicaciones en el foro.</p>
   {/if}
 </main>
 
 <style>
-  .page-shell {
-    max-width: 58rem;
+  .foro { max-width: 58rem; }
+  header { margin-bottom: 16px; }
+  h1 { margin-bottom: 2px; }
+  .curso { display: inline-flex; align-items: center; min-height: 44px; }
+  .publicacion { margin-bottom: 16px; }
+  .publicacion details + details { border-top: 1px solid var(--border); }
+  .publicaciones { display: grid; gap: 24px; padding: 0; margin: 0; list-style: none; }
+  .feedback { padding: 10px 14px; border-inline-start: 3px solid var(--success); }
+  .problema { border-color: var(--error); }
+  summary { cursor: pointer; font-weight: 650; min-height: 44px; align-content: center; }
+  summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  form { display: grid; gap: 12px; padding-block: 6px 12px; }
+  label { display: grid; gap: 4px; font-weight: 650; }
+  input, textarea {
+    width: 100%; min-width: 0; min-height: 44px;
+    border: 1px solid var(--control-border); border-radius: 8px;
+    background: var(--surface); color: inherit; padding: 8px 10px;
   }
-
-  header {
-    margin-bottom: 16px;
-  }
-
-  h1 {
-    margin-bottom: 2px;
-  }
-
-  .curso {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  ul {
-    display: grid;
-    gap: 12px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  .meta {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    margin-bottom: 8px;
-    color: var(--muted);
-    font-size: 0.875rem;
-  }
-
-  h2 {
-    margin-bottom: 5px;
-  }
-
-  .mensaje {
-    margin-bottom: 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+  button { justify-self: start; }
 </style>
