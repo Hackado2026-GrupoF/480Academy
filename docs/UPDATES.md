@@ -214,3 +214,16 @@ The Git convention requires deleting your own local auxiliary branches after ver
 Translated 12 Markdown documents and the descriptive text in the D15 manifest and Codex example. Renamed the catalog contract to `docs/specs/catalog.md` and updated its internal references. Kept the Spanish anchors used by both README files. The bootstrap check now covers the spike README and resolves explicitly named anchors.
 
 `python3 scripts/check-bootstrap.py` verified 175 local links, 52 traceable stories, 20 WebP references and the static D15 scope. A broader audit checked 187 local links across all 19 Markdown files, including the historical project log. `git diff --check` passed. The translation is ready for local review on `main`.
+
+## 30 November 2026 · P1 · Local candidate
+
+Integrated assessments (`cb2ea9f`), video banks and observations (`21b99a2`), and the human forum (`709abc7`) into `dev` with merge commits. Profile, certificate verification and individual progress use the same course permission policy and reputation ledger. The [P1 contracts](specs/p1.md) document current assignment, revision visibility, pinned announcements, timed or manual poll closure and teacher handover. Interests are editable. Weighted recommendations for HU-23/24 await approved ranking weights and signal sufficiency.
+
+| Check | Observed result |
+| --- | --- |
+| Node 22 build and focused tests | The `adapter-node` build and all 49 tests passed. Fresh and upgraded schemas preserved existing video answers and permissions. Repeating migrations and the seed preserved persisted data |
+| Local HTTP | All seven subcases passed. V-06/V-07 issued one certificate after replaying the final attempt and served its minimal verification anonymously. V-08 checked a reader's current message and edit date, a handover teacher's prior versions and control of pre-existing special posts, denial after revocation, one vote, and reputation from video and forum |
+| Recovery and migration rehearsal | Reopened the same session after app restart, restored a temporary local database copy and retained progress. The exact P1 migration batch and two synthetic Paint assessments applied successfully to a P0 schema in PGlite |
+| Production baseline | Vercel reported `86236ac` ready and serving the public domain. The existing `preview/dev` database reported P0 migrations `001-academy` and `002-admin-protection`. [P0 recovery deployment](https://vercel.com/catcrok-studio/hackado-480academy/3Zxt8LeCotZ3fZyKTfmbSSaPsYPp) |
+
+**Handoff.** Rehearse and verify the integrated candidate in the protected Preview. Record the hosted sessions, V-10 on the delivery domain and the actual browser and device used. [Delivery rehearsal](TEST_PLAN.md#rehearsal-script-and-delivery-decision)

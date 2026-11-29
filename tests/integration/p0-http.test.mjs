@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { startLocalRuntime } from '../../scripts/runtime-local.mjs';
@@ -42,7 +42,7 @@ function activity(client, input, path = '/cursos/mecanica/videos/diferencial/act
   return client(path, input, 'json');
 }
 
-test('recorrido P0 por HTTP, persistencia, recuperación y permisos por curso', { timeout: 140000 }, async (t) => {
+test('recorridos P0 y P1 por HTTP, persistencia, recuperación y permisos por curso', { timeout: 140000 }, async (t) => {
   const runtime = await startLocalRuntime();
   t.after(() => runtime.close());
   const anonymous = session(runtime.origin);
@@ -163,6 +163,94 @@ test('recorrido P0 por HTTP, persistencia, recuperación y permisos por curso', 
     await status(activity(student, { action: 'seen', seen: true, revision: 1 }), [403, 404]);
     await read('yes');
     await status(student(lesson), 200);
+  });
+
+  await t.test('V-06/V-07 evaluación, emisión pública y progreso autorizado', async () => {
+    const learner = session(runtime.origin);
+    const evaluation = '/cursos/pintura/evaluaciones';
+    const report = '/cursos/pintura/editar/progreso';
+    await status(anonymous('/perfil'), 303);
+    await status(learner('/acceso?/local', { accountId: 'alumna-demo' }), 303);
+    assert.match((await status(learner(evaluation), 200)).text, /Desconocido/iu);
+    const answer = new URLSearchParams({ kind: 'final', versionId: 'pintura-final-demo', requestId: randomUUID() });
+    for (const choice of ['0', '1', '2', '0']) answer.append('answer', choice);
+    await status(learner(evaluation + '?/submit', answer), 200);
+    await status(learner(evaluation + '?/submit', answer), 200);
+    const { rows: [result] } = await runtime.db.query(`
+      SELECT count(*)::integer AS count, min(public_token::text) AS token
+        FROM academy.certificates WHERE user_id = 'alumna-demo' AND course_id = 'pintura'
+    `);
+    assert.equal(result.count, 1);
+    assert.ok(result.token);
+    const issued = await status(anonymous('/certificados/' + result.token), 200);
+    assert.match(issued.text, /Certificado verificado.*Lucía Demo/su);
+    assert.doesNotMatch(issued.text, /alumna@480academy\.example/u);
+    assert.equal(issued.headers.get('referrer-policy'), 'no-referrer');
+    assert.match((await status(anonymous('/certificados/invalido'), 404)).text, /Certificado no verificado/);
+
+    await status(learner('/perfil?/interests', { interests: 'pintura' }), 200);
+    await status(learner('/perfil?/interests', { interests: 'inventado' }), 400);
+    const profile = await status(learner('/perfil'), 200);
+    assert.match(profile.text, /value="pintura" checked/u);
+    assert.match(profile.text, new RegExp('/certificados/' + result.token, 'u'));
+    assert.match((await status(learner('/cursos/pintura/progreso'), 200)).text, /Desconocido.*Superada.*Emitido.*0 de 3 vistos/su);
+    await status(learner(report + '?alumno=alumna-demo'), 403);
+    await status(admin(report + '?alumno=alumna-demo'), 403);
+    await status(teacher(report + '?alumno=alumna-demo'), 403);
+    assert.match((await status(otherTeacher(report + '?alumno=alumna-demo'), 200)).text, /Lucía Demo.*Emitido/su);
+    await status(otherTeacher(report + '?alumno=' + studentId), 404);
+  });
+
+  await t.test('V-08 relevo docente, privacidad del historial, publicación especial y reputación', async () => {
+    const learner = session(runtime.origin);
+    const forum = '/cursos/pintura/foro';
+    const post = (client, action, input) => client(forum + '?/' + action, input);
+    await status(learner('/acceso?/local', { accountId: 'alumna-demo' }), 303);
+    const announcement = { kind: 'announcement', requestId: randomUUID(), title: 'Aviso de relevo', body: 'Aviso sintético.' };
+    const poll = { kind: 'poll', requestId: randomUUID(), title: 'Encuesta de relevo', body: 'Vota un tema.', options: 'Pintura\nMecánica' };
+    await status(post(learner, 'publicar', poll), 403);
+    await status(post(otherTeacher, 'publicar', announcement), 200);
+    await status(post(otherTeacher, 'publicar', poll), 200);
+    const { rows: posts } = await runtime.db.query('SELECT id, kind FROM academy.forum_posts WHERE course_id = $1', ['pintura']);
+    const threadId = posts.find(({ kind }) => kind === 'poll').id;
+    const announcementId = posts.find(({ kind }) => kind === 'announcement').id;
+    await status(post(learner, 'votar', { threadId, position: '1' }), 200);
+    await status(post(learner, 'votar', { threadId, position: '2' }), 409);
+    await status(learner('/cursos/bienvenida/foro?/votar', { threadId, position: '1' }), 404);
+
+    const historical = 'Texto anterior reservado al historial docente';
+    await status(post(learner, 'responder', { threadId, requestId: randomUUID(), body: historical }), 200);
+    const { rows: [{ id: replyId }] } = await runtime.db.query(
+      'SELECT id FROM academy.forum_replies WHERE thread_id = $1 AND user_id = $2', [threadId, 'alumna-demo'],
+    );
+    await status(post(learner, 'editar', { threadId, replyId, body: 'Aportación revisada', revision: '0' }), 200);
+    const readerView = (await status(learner(forum), 200)).text;
+    assert.match(readerView, /Aportación revisada[\s\S]*Última edición/u);
+    assert.ok(!readerView.includes(historical));
+    await status(post(otherTeacher, 'valorar', { threadId, replyId, revision: '0', score: '8' }), 200);
+
+    const videoActivity = '/cursos/pintura/videos/pinceladas/actividad';
+    const question = await status(activity(learner, { action: 'question', cueId: 'p0:pinceladas:5', requestId: randomUUID() }, videoActivity), 200);
+    const appearanceId = JSON.parse(question.text).id;
+    await status(activity(learner, { action: 'answer', appearanceId, optionId: 'b' }, videoActivity), 200);
+    assert.match((await status(learner('/perfil'), 200)).text, /12 puntos/u);
+
+    const teaching = (enable) => ({ userId: 'docente-demo', courseId: 'pintura', enable });
+    await status(admin('/admin?/reading', teaching('yes')), 200);
+    assert.ok(!(await status(teacher(forum), 200)).text.includes(historical));
+    await status(post(teacher, 'desactivar', { threadId }), 403);
+    await status(admin('/admin?/teaching', teaching('yes')), 200);
+    const handover = (await status(teacher(forum), 200)).text;
+    assert.match(handover, /<summary\b[^>]*>Última edición/u);
+    assert.ok(handover.includes(historical));
+    await status(post(teacher, 'desactivar', { threadId: announcementId }), 200);
+    await status(post(teacher, 'desactivar', { threadId }), 200);
+    await status(post(teacher, 'valorar', { threadId, replyId, revision: '1', score: '3' }), 200);
+    assert.match((await status(learner('/perfil'), 200)).text, /1 punto.*Primera aportación útil/su);
+    await status(post(learner, 'responder', { threadId, replyId, requestId: randomUUID(), body: 'La conversación sigue abierta.' }), 200);
+    await status(admin('/admin?/teaching', teaching('no')), 200);
+    assert.ok(!(await status(teacher(forum), 200)).text.includes(historical));
+    await status(post(teacher, 'desactivar', { threadId }), 403);
   });
 
   await t.test('restauración del respaldo del piloto local', async () => {

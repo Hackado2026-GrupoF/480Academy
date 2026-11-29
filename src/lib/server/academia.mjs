@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { forumView } from './foro.mjs';
 import { ordenarLista, proyectarCatalogo, resumirTema } from '../domain/catalogo.mjs';
 import { videoQuestionCues } from './bancos-preguntas.mjs';
+import { verifyCertificate } from './certificados.mjs';
+import { forumView } from './foro.mjs';
+import { recordCourseObservation } from './observaciones.mjs';
 
 const roles = new Set(['student', 'teacher', 'admin']);
 const modes = new Set(['fixed', 'adaptive']);
@@ -130,6 +132,7 @@ async function recordVisit(tx, userId, courseId) {
     'INSERT INTO academy.course_visits AS visits (user_id, course_id) VALUES ($1,$2) ON CONFLICT (user_id,course_id) DO UPDATE SET visited_at = GREATEST(visits.visited_at, EXCLUDED.visited_at)',
     [userId, courseId],
   );
+  await recordCourseObservation(tx, userId, courseId);
 }
 
 function videoView(row) {
@@ -235,6 +238,8 @@ export function createAcademia(db) {
   return {
     withCourseAccess,
     withVideoAccess,
+    withProfileAccess: (userId, callback) => db.transaction(async (tx) => callback(tx, await requireUser(tx, userId))),
+    verifyCertificate: (token) => verifyCertificate(db, token),
 
     provision: (identity) => db.transaction((tx) => provisionProfile(tx, identity)),
 
