@@ -1,5 +1,6 @@
 <script>
   let { data, form } = $props();
+  let editor = $derived('/cursos/' + encodeURIComponent(data.course.id) + '/editar');
 </script>
 
 <svelte:head><title>Editar {data.course.title} · 480Academy</title></svelte:head>
@@ -9,6 +10,12 @@
   <h1>Editar {data.course.title}</h1>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
+
+  <nav class="tools" aria-label="Herramientas docentes">
+    <a class="secondary-button" href={editor + '/evaluaciones'}>Editar evaluaciones</a>
+    <a class="secondary-button" href={editor + '/preguntas'}>Bancos de preguntas</a>
+    <a class="secondary-button" href={editor + '/progreso'}>Progreso de alumnos</a>
+  </nav>
 
   <section class="panel">
     <h2>Datos del curso</h2>
@@ -69,6 +76,7 @@
   h2 { margin: 0 0 12px; }
   .panel { padding: 20px; }
   .panel + .panel { margin-top: 16px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .fields, label { display: grid; gap: 8px; }
   .fields { gap: 12px; }
   label { font-weight: 650; }

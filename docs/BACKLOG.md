@@ -24,7 +24,7 @@ To work in parallel, keep catalog changes in `src/lib/domain/`, UI changes in ro
 | --- | --- | --- |
 | TASK-07 | Minimal editable question bank, initial and final assessments, reproducible recording of attempts and progress. Complete the initial HU-27 signals with data minimization. REQ-04/05/07/08, V-04/06 | TASK-02/04/05 |
 | TASK-08 | Automatic certificate after passing, profile view, minimal interests, reputation and achievements, and public verification. REQ-05/07, V-06/07 | TASK-07 and issuance with a minimal fictional profile. Interests use approved weights or retain the fallback |
-| TASK-09 | Working forum with threads, nested replies, activity and manual ratings. Establish bonuses and resolution rules before expanding. REQ-06, V-08 | TASK-02/06. Human participation independent of a generative provider |
+| TASK-09 | Threads, nested replies, activity, manual ratings and the P1 bonus rules. Assigned teachers can view edit history and manage existing announcements and polls after handover. Other readers see the current version and edit date and can reply and vote. REQ-06, V-08. [P1 forum contract](specs/p1.md#forum) | TASK-02/06. Human participation independent of a generative provider |
 
 ## P2 · Model and integrations
 

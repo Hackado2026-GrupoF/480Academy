@@ -1,4 +1,5 @@
 import { demo } from '../fixtures/p0.mjs';
+import { seedDemoAssessments } from './evaluaciones.mjs';
 
 export const localSubject = (id) => 'local:' + id;
 
@@ -84,5 +85,6 @@ export async function seedDemo(db, { local = false, subjects = {} } = {}) {
         ON CONFLICT DO NOTHING
       `, [account.id]);
     }
+    await seedDemoAssessments(tx);
   });
 }

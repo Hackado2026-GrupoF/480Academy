@@ -16,6 +16,8 @@ The project applies experimental SDD Bootstrap v0.2, D01–D15, to an existing G
 
 Keep historical sources identifiable. When sources conflict, review the source and record the impact on scope or testing. Update affected conventions, paths, contracts and criteria in the same change. Keep the task log in the repository with enough context for another session to pick up the work.
 
+Treat teacher handover as a current course assignment. Apply teacher actions to existing course records, including revisions, announcements and polls. When changing forum routes or projections, test current membership, access immediately after assignment and access after revocation. Follow the [P1 handover contract](specs/p1.md#course-access-and-teacher-handover) and [V-08](TEST_PLAN.md).
+
 <a name="git-y-atribución"></a>
 
 ## Git and attribution

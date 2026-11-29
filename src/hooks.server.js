@@ -13,7 +13,8 @@ export async function handle({ event, resolve }) {
   event.locals.auth = auth;
   event.locals.user = null;
 
-  if (!event.url.pathname.startsWith('/api/auth/')) {
+  const publicVerification = event.route.id === '/certificados/[token]';
+  if (!publicVerification && !event.url.pathname.startsWith('/api/auth/')) {
     try {
       event.locals.user = await auth.getUser();
     } catch (failure) {
@@ -29,5 +30,6 @@ export async function handle({ event, resolve }) {
   const response = await resolve(event);
   const headers = new Headers(response.headers);
   headers.set('cache-control', 'private, no-store');
+  if (publicVerification) headers.set('referrer-policy', 'no-referrer');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
