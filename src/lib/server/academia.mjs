@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { forumView } from './foro.mjs';
 import { ordenarLista, proyectarCatalogo, resumirTema } from '../domain/catalogo.mjs';
 
 const roles = new Set(['student', 'teacher', 'admin']);
@@ -333,14 +334,8 @@ export function createAcademia(db) {
 
     async getForum(userId, courseId) {
       return withCourseAccess(userId, courseId, 'read', async (tx, course) => {
-        const { rows } = await tx.query(
-          'SELECT p.id, p.title, p.body, p.created_at, u.name AS author FROM academy.forum_posts p JOIN academy.users u ON u.id = p.user_id WHERE p.course_id = $1 ORDER BY p.created_at DESC, p.id',
-          [courseId],
-        );
         await recordVisit(tx, userId, courseId);
-        return { course, posts: rows.map(({ id, title, body, author, created_at }) => ({
-          id, title, body, author, createdAt: iso(created_at),
-        })) };
+        return forumView(tx, course, userId);
       });
     },
 
