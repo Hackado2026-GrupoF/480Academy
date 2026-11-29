@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 
-const migration = new URL('../../../migrations/001-academy.sql', import.meta.url);
+const migrations = ['001-academy', '002-admin-protection'];
 const lock = 'SELECT pg_advisory_xact_lock(48002)';
 
 function executeScript(tx, sql) {
@@ -9,7 +9,10 @@ function executeScript(tx, sql) {
 }
 
 export async function migrateDatabase(db) {
-  const sql = await readFile(migration, 'utf8');
+  const scripts = await Promise.all(migrations.map(async (id) => ({
+    id,
+    sql: await readFile(new URL(`../../../migrations/${id}.sql`, import.meta.url), 'utf8'),
+  })));
   await db.transaction(async (tx) => {
     await tx.query(lock);
     await executeScript(tx, `
@@ -19,10 +22,11 @@ export async function migrateDatabase(db) {
         applied_at timestamptz NOT NULL DEFAULT now()
       );
     `);
-    const { rows } = await tx.query('SELECT id FROM academy.schema_migrations WHERE id = $1', ['001-academy']);
-    if (rows.length === 0) {
+    for (const { id, sql } of scripts) {
+      const { rows } = await tx.query('SELECT id FROM academy.schema_migrations WHERE id = $1', [id]);
+      if (rows.length > 0) continue;
       await executeScript(tx, sql);
-      await tx.query('INSERT INTO academy.schema_migrations (id) VALUES ($1)', ['001-academy']);
+      await tx.query('INSERT INTO academy.schema_migrations (id) VALUES ($1)', [id]);
     }
   });
 }

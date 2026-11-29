@@ -1,6 +1,7 @@
 <script>
   let { data, form } = $props();
   import { nombresDeRol as roles } from '$lib/components/roles.mjs';
+  let cuentasEditables = $derived(data.dashboard.users.filter(({ id }) => id !== data.user.id));
   const userName = (id) => data.dashboard.users.find((user) => user.id === id)?.name ?? id;
   const courseName = (id) => data.dashboard.courses.find((course) => course.id === id)?.title ?? id;
 </script>
@@ -16,23 +17,27 @@
   <div class="admin-grid">
     <section class="panel" aria-labelledby="roles-heading">
       <h2 id="roles-heading">Roles</h2>
-      <form method="POST" action="?/role">
-        <label>Cuenta
-          <select name="userId" required>
-            {#each data.dashboard.users as user (user.id)}
-              <option value={user.id}>{user.name} · {roles[user.role]}</option>
-            {/each}
-          </select>
-        </label>
-        <label>Nuevo rol
-          <select name="role" required>
-            {#each Object.entries(roles) as [value, label] (value)}
-              <option {value}>{label}</option>
-            {/each}
-          </select>
-        </label>
-        <button class="primary-button">Actualizar rol</button>
-      </form>
+      {#if cuentasEditables.length}
+        <form method="POST" action="?/role">
+          <label>Cuenta
+            <select name="userId" required>
+              {#each cuentasEditables as user (user.id)}
+                <option value={user.id}>{user.name} · {roles[user.role]}</option>
+              {/each}
+            </select>
+          </label>
+          <label>Nuevo rol
+            <select name="role" required>
+              {#each Object.entries(roles) as [value, label] (value)}
+                <option {value}>{label}</option>
+              {/each}
+            </select>
+          </label>
+          <button class="primary-button">Actualizar rol</button>
+        </form>
+      {:else}
+        <p>No hay otras cuentas para cambiar de rol.</p>
+      {/if}
     </section>
 
     <section class="panel" aria-labelledby="create-heading">

@@ -33,10 +33,12 @@ Modelo recomendado para los servicios. Los nombres ilustran entidades, y la prim
 | Leer metadatos de tarjeta | Usuario autenticado y curso publicado, o edición autorizada en borrador |
 | Leer contenidos y acceder al foro | Curso publicado con lectura, incluida bienvenida automática, o asignación docente válida. Las rutas hijas comprueban el curso real del recurso |
 | Editar contenidos, publicar, valorar como docente o ver informe individual | Rol docente o admin y asignación al curso. El alumno del informe pertenece al curso. La interfaz usa la misma decisión para mostrar acciones |
-| Crear registro de curso, gestionar roles, conceder lectura, asignar docentes o recalibrar | Rol administrativo. Revisar la pérdida del último admin dentro de la transacción. Revocar una asignación solo afecta a ese usuario. La lectura concedida permanece accesible tras perder edición |
+| Crear registro de curso, gestionar roles, conceder lectura, asignar docentes o recalibrar | Rol administrativo. El cambio de rol se limita a otras cuentas. Para editar el rol de un administrador debe haber otro con identidad vinculada. Revocar una asignación solo afecta a ese usuario. La lectura concedida permanece accesible tras perder edición |
 | Verificar un certificado | Lookup por token opaco público, sin correo en URL, sin directorio. Mostrar una ficha con datos mínimos sintéticos. ID inválido ofrece estado de no verificación |
 
 En una operación denegada usar una respuesta consistente que preserve la privacidad de cursos y alumnos. La autorización es efectiva aunque el cliente solicite directamente el recurso. En cambios concurrentes de roles o permisos, validar integridad en la misma transacción. Hacer seeding repetible sin borrar datos ajenos. Mantener credenciales de demo privilegiadas en configuración del operador, con nombres de referencia como `DEMO_ADMIN_PASSWORD` y `DEMO_TEACHER_PASSWORD`.
+
+La baja de cuenta queda fuera de las rutas de P0. La migración `002-admin-protection` protege la edición del rol y la eliminación de un perfil administrador en PostgreSQL. Comparte el bloqueo de transacción con el servicio de roles y comprueba que quede otro administrador con identidad vinculada.
 
 ### Progreso y preguntas
 

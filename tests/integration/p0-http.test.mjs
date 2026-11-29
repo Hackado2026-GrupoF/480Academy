@@ -89,6 +89,13 @@ test('recorrido P0 por HTTP, persistencia, recuperación y permisos por curso', 
     await status(activity(student, { action: 'seen', seen: true, revision: 0 }), [403, 404]);
     await status(student('/admin?/reading', grant('yes')), 403);
     await status(admin('/acceso?/local', { accountId: 'admin-demo' }), 303);
+    const dashboard = await status(admin('/admin'), 200);
+    const roleForm = dashboard.text.match(/<form\b[^>]*action="\?\/role"[^>]*>([\s\S]*?)<\/form>/u)?.[1] ?? '';
+    assert.match(roleForm, /value="docente-demo"/u);
+    assert.doesNotMatch(roleForm, /value="admin-demo"/u);
+    const selfEdit = await status(admin('/admin?/role', { userId: 'admin-demo', role: 'teacher' }), 403);
+    assert.match(selfEdit.text, /No puedes cambiar tu propio rol/u);
+    await status(admin('/api/auth/delete-user', {}, 'json'), 404);
     await status(admin('/admin'), 200);
     await status(admin('/cursos/bienvenida/editar'), 200);
     await status(admin('/cursos/pintura/editar'), [403, 404]);

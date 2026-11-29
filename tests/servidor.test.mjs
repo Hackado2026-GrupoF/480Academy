@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { NEON_AUTH_SESSION_COOKIE_NAME } from '@neondatabase/auth/server';
@@ -88,15 +89,61 @@ test('la administración y las asignaciones docentes se validan por separado', a
   await assert.rejects(academy.withCourseAccess(student, 'pintura', 'edit', () => 'inesperado'), status(403));
   assert.equal((await academy.getCourse(admin, 'bienvenida')).mayEdit, true);
   await assert.rejects(academy.withCourseAccess(admin, 'mecanica', 'edit', () => 'inesperado'), status(403));
-  await assert.rejects(academy.setRole(admin, admin, 'student'), status(409));
-  await db.query("INSERT INTO academy.users (id,email,name,role) VALUES ('admin-sin-identidad','sin-identidad@480academy.example','Admin sin identidad','admin')");
-  await assert.rejects(academy.setRole(admin, admin, 'student'), status(409));
+  await assert.rejects(academy.setRole(admin, admin, 'student'), status(403));
   const created = await academy.createCourse(admin, { id: 'curso-vacio', title: 'Curso vacío', kind: 'thematic' });
   assert.equal(created.publishedAt, null);
   await assert.rejects(academy.getCourse(admin, created.id), status(404));
   await academy.setTeachingAssignment(admin, teacher, created.id, true);
   assert.deepEqual((await academy.getCourse(teacher, created.id)).items, []);
   assert.equal((await academy.getAdmin(admin)).users.every(({ id }) => typeof id === 'string'), true);
+});
+
+test('una base existente conserva al menos un administrador vinculado al cambiar roles o borrar perfiles', async (t) => {
+  const existing = await PGlite.create();
+  t.after(() => existing.close());
+  await existing.exec(`
+    CREATE SCHEMA academy;
+    CREATE TABLE academy.schema_migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
+    INSERT INTO academy.schema_migrations (id) VALUES ('001-academy');
+  `);
+  await existing.exec(await readFile(new URL('../migrations/001-academy.sql', import.meta.url), 'utf8'));
+  await existing.query(`
+    INSERT INTO academy.users (id,auth_subject,email,name,role) VALUES
+      ('operativo','local:operativo','operativo@480academy.example','Operativo','admin'),
+      ('sin-identidad',NULL,'sin-identidad@480academy.example','Sin identidad','admin')
+  `);
+  await migrateDatabase(existing);
+  await migrateDatabase(existing);
+  const upgraded = await existing.query('SELECT id FROM academy.schema_migrations ORDER BY id');
+  assert.deepEqual(upgraded.rows, [{ id: '001-academy' }, { id: '002-admin-protection' }]);
+
+  const service = createAcademia(existing);
+  const protectedAdmin = { code: '23514', constraint: 'academy_keep_linked_admin' };
+  await assert.rejects(service.setRole('sin-identidad', 'operativo', 'teacher'), status(409));
+  await assert.rejects(existing.query("UPDATE academy.users SET role='student' WHERE id='operativo'"), protectedAdmin);
+  await assert.rejects(existing.query("DELETE FROM academy.users WHERE id='operativo'"), protectedAdmin);
+
+  await existing.query(`
+    INSERT INTO academy.users (id,auth_subject,email,name,role) VALUES
+      ('respaldo','local:respaldo','respaldo@480academy.example','Respaldo','admin'),
+      ('baja','local:baja','baja@480academy.example','Baja de prueba','admin')
+  `);
+  const deletion = await existing.query("DELETE FROM academy.users WHERE id='baja' RETURNING id");
+  assert.deepEqual(deletion.rows, [{ id: 'baja' }]);
+  await assert.rejects(service.setRole('operativo', 'operativo', 'teacher'), status(403));
+  await assert.rejects(service.setRole('respaldo', 'respaldo', 'admin'), status(403));
+  await assert.rejects(existing.query("DELETE FROM academy.users WHERE role='admin'"), protectedAdmin);
+
+  const crossed = await Promise.allSettled([
+    service.setRole('operativo', 'respaldo', 'teacher'),
+    service.setRole('respaldo', 'operativo', 'student'),
+  ]);
+  assert.equal(crossed.filter(({ status }) => status === 'fulfilled').length, 1);
+  const denied = crossed.find(({ status }) => status === 'rejected');
+  assert.equal(denied.reason.status, 403);
+  const remaining = await existing.query("SELECT id FROM academy.users WHERE role='admin' AND auth_subject IS NOT NULL");
+  assert.equal(remaining.rows.length, 1);
+  await assert.rejects(existing.query('DELETE FROM academy.users WHERE id=$1', [remaining.rows[0].id]), protectedAdmin);
 });
 
 test('el seed y los cambios de rol preservan la lectura y las revocaciones independientes', async () => {
