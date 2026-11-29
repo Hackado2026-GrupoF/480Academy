@@ -205,6 +205,30 @@ test('el ensayo local prueba entrada, alta, duplicado, rotación de rol y cierre
   assert.equal((await auth.getUser()).id, user.id);
 });
 
+test('el acceso convierte los dos alias de ensayo y exige la contraseña de Neon', async (t) => {
+  const origin = 'https://480academy.example';
+  const upstream = 'https://auth.480academy.example/auth';
+  const password = randomBytes(16).toString('hex');
+  const emails = [];
+  t.mock.method(globalThis, 'fetch', async (resource, init) => {
+    const request = new Request(resource, init);
+    assert.equal(request.url, upstream + '/sign-in/email');
+    const fields = await request.json();
+    assert.equal(fields.password, password);
+    emails.push(fields.email);
+    return Response.json({ code: 'INVALID_EMAIL_OR_PASSWORD' }, { status: 401 });
+  });
+  const auth = createNeonAuth(eventOf('/acceso', { base: origin }), academy, {
+    NEON_AUTH_BASE_URL: upstream, NEON_AUTH_COOKIE_SECRET: randomBytes(32).toString('hex'),
+  });
+
+  await assert.rejects(auth.signIn({ email: ' Admin ', password }), status(401));
+  await assert.rejects(auth.signIn({ email: 'docente', password }), status(401));
+  await assert.rejects(auth.signIn({ email: 'docente-dos', password }), status(400));
+  await assert.rejects(auth.signUp({ email: 'admin', name: 'Cuenta de ensayo', password }), status(400));
+  assert.deepEqual(emails, ['admin@480academy.example', 'docente@480academy.example']);
+});
+
 test('el puente de Neon valida sesión por SDK y la API expone solo el perfil público', async (t) => {
   const upstream = 'https://auth.480academy.example/auth';
   const origin = 'https://480academy.example';

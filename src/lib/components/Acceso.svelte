@@ -6,6 +6,7 @@
   let enviando = $state('');
   let campoPassword = $state();
   let titulo = $derived(registro ? 'Crear una cuenta' : 'Iniciar sesión');
+  let admiteAlias = $derived(!registro && !localDemo);
 
   function seguimiento(tipo) {
     return ({ cancel }) => {
@@ -52,8 +53,9 @@
         </div>
       {/if}
       <div class="campo">
-        <label for="auth-email">Correo electrónico</label>
-        <input id="auth-email" name="email" type="email" autocomplete="email"
+        <label for="auth-email">{admiteAlias ? 'Correo electrónico o alias de ensayo' : 'Correo electrónico'}</label>
+        <input id="auth-email" name="email" type={admiteAlias ? 'text' : 'email'} inputmode="email"
+          autocomplete={registro ? 'email' : 'username'} autocapitalize="none" spellcheck={false}
           required value={form?.email ?? ''} />
       </div>
       <div class="campo">

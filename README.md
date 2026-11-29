@@ -26,7 +26,9 @@ Abre [el acceso local](http://127.0.0.1:4173/acceso). El ensayo vincula la web y
 
 `npm test` ejecuta las pruebas focalizadas. Después del build, `npm run test:app` prueba el recorrido HTTP con una base de prueba propia y restaura su copia. Para la verificación manual en navegador y dispositivos se aplica el [guion P0](docs/TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega).
 
-La publicación alojada documentada usa el proyecto de Vercel y Neon Free. El operador configura `DATABASE_URL`, `NEON_AUTH_BASE_URL` y `NEON_AUTH_COOKIE_SECRET` como referencias privadas por entorno. En el destino aprobado, `node scripts/academia-db.mjs migrate` aplica las migraciones y `node scripts/academia-db.mjs seed` prepara los datos sintéticos. `ACADEMY_DEMO_SUBJECTS` vincula los identificadores de cuenta del [seed](src/lib/fixtures/p0.mjs) con identidades sintéticas de Neon Auth creadas por el operador. El alcance y el SHA de la publicación se validan antes de usar la [URL del piloto](https://hackado-480academy.vercel.app/).
+La publicación alojada documentada usa el proyecto de Vercel y Neon Free. El operador configura `DATABASE_URL`, `NEON_AUTH_BASE_URL` y `NEON_AUTH_COOKIE_SECRET` como referencias privadas por entorno. En el destino aprobado, `node scripts/academia-db.mjs migrate` aplica las migraciones y `node scripts/academia-db.mjs seed` prepara los datos sintéticos. `ACADEMY_DEMO_SUBJECTS` vincula los identificadores de cuenta del [seed](src/lib/fixtures/p0.mjs) con identidades sintéticas de Neon Auth creadas por el operador.
+
+En el acceso alojado puedes escribir el correo o usar `admin` y `docente` para las dos cuentas de ensayo vinculadas. En ambos casos se introduce la contraseña privada de la identidad de Neon Auth. El alcance y el SHA de la publicación se validan antes de usar la [URL del piloto](https://hackado-480academy.vercel.app/).
 
 Comprobación local del bootstrap con Python 3.11 o posterior, sin servicios externos.
 

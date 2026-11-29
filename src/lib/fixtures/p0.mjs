@@ -20,8 +20,8 @@ const vertical = clip('Painting_process.webm', 'Alvin Ategyeka', 721, 1184, 21.8
 
 export const demo = {
   accounts: [
-    { id: 'admin-demo', email: 'admin@480academy.example', name: 'Admin Demo', role: 'admin' },
-    { id: 'docente-demo', email: 'docente@480academy.example', name: 'Carmen Demo', role: 'teacher' },
+    { id: 'admin-demo', loginAlias: 'admin', email: 'admin@480academy.example', name: 'Admin Demo', role: 'admin' },
+    { id: 'docente-demo', loginAlias: 'docente', email: 'docente@480academy.example', name: 'Carmen Demo', role: 'teacher' },
     { id: 'docente-dos', email: 'docente-dos@480academy.example', name: 'Mario Demo', role: 'teacher' },
     { id: 'alumna-demo', email: 'alumna@480academy.example', name: 'Lucía Demo', role: 'student' },
   ],
