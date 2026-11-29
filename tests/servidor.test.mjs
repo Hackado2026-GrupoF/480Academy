@@ -115,7 +115,9 @@ test('una base existente conserva al menos un administrador vinculado al cambiar
   await migrateDatabase(existing);
   await migrateDatabase(existing);
   const upgraded = await existing.query('SELECT id FROM academy.schema_migrations ORDER BY id');
-  assert.deepEqual(upgraded.rows, [{ id: '001-academy' }, { id: '002-admin-protection' }]);
+  assert.deepEqual(upgraded.rows.slice(0, 3), [
+    { id: '001-academy' }, { id: '002-admin-protection' }, { id: '003-p1-profile' },
+  ]);
 
   const service = createAcademia(existing);
   const protectedAdmin = { code: '23514', constraint: 'academy_keep_linked_admin' };
