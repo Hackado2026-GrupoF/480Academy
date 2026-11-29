@@ -40,3 +40,22 @@ Los tipos de entrada y las salidas están detallados en el [contrato ESM](specs/
 | `node --test tests/catalogo.test.mjs` | 10 pruebas correctas con datos sintéticos y entradas congeladas |
 | `git diff --check` | Sin incidencias de espacios en el diff |
 | `python3 scripts/check-bootstrap.py` | 131 enlaces locales, 52 historias trazadas, 20 referencias WebP y alcance D15 comprobados de forma estática |
+
+## 29 de noviembre de 2026 · SPIKE-01 · Ensayo de alojamiento
+
+REQ-01/04 y RNF-06/08. Sonda de sesión, concesión, progreso y media en `feat/SPIKE-01-despliegue`, desde `dev` en `04b2585`. El `main` local en `49ee1c0` contiene TASK-01. La sonda usa un esquema sintético propio y un token de operador por referencia. [Código y operación](../spikes/spike-01/README.md).
+
+| Comprobación ejecutada | Resultado |
+| --- | --- |
+| Build con `adapter-node` | Correcto con Node 22.16.0, SvelteKit 2.70.4, adaptador 5.5.8 y cliente `pg` 8.23.1. El lockfile fija las dependencias del ensayo |
+| `node --test tests/ensayo.test.mjs` en `spikes/spike-01` | Pasó la prueba HTTP con PostgreSQL local sobre PGlite 0.6.1. Se observaron seed repetible, alta con bienvenida, sesiones separadas, rechazo de concesión desde alumno, permiso y avance tras reinicio de web y base, revocación con historial conservado y restauración de una copia |
+| Build con `adapter-vercel` | Compiló con adaptador 6.3.5 y runtime `nodejs22.x`. Ejecutar el handler empaquetado directamente contra PGlite confirmó alta, sesión y cookie `Secure`. El manifiesto `.vc-config.json` salió con una ruta de entrada inválida en Windows. La prueba remota usará el build alojado |
+| Reproducción en Chrome de escritorio | C02-V03 (960×540, 45,79 s) y C03-V03 (721×1184, 21,84 s) reproducidos desde Wikimedia con búsqueda temporal en ambos controles y atribución en la sonda. Pendiente comprobar los dispositivos y la red del jurado |
+| `node --test tests/catalogo.test.mjs` | Pasaron las 10 pruebas de TASK-01 |
+| `git diff --check` y `python3 scripts/check-bootstrap.py` | Diff limpio y bootstrap verificado |
+
+**Destino y coste.** El proyecto de GitHub figura como público y la cuenta de Vercel consultada muestra Hobby. El importador solo muestra el espacio personal, de modo que se requiere acceso de la integración Git al repositorio del Grupo F. El disco de Functions requiere PostgreSQL externo para persistir. El usuario autorizó Neon Free para el ensayo a 0 €. El plan público incluye 1 GB de almacenamiento y 100 CU-horas mensuales por proyecto. Al agotar cuota de cómputo o transferencia, Neon suspende el cómputo hasta renovar el periodo. Render Free con PostgreSQL Free sigue disponible como alternativa documental, con reposo web tras 15 minutos y caducidad de la base a los 30 días. [Integración de Vercel](https://vercel.com/docs/git) · [Runtime](https://vercel.com/docs/functions/runtimes) · [Neon Free](https://neon.com/pricing) · [Render Free](https://render.com/docs/free)
+
+**Provisión verificada.** `480AcademyDB-pilot` está disponible en Neon Free y vinculada a `hackado-480academy` para Production y Preview. El formulario de conexión muestra creación de rama solo en Preview, almacenamiento sensible activado y prefijo vacío. El proyecto aún carece de origen Git conectado y de versiones activas. El usuario eligió conservar Neon Auth para el piloto. TASK-02 deberá evaluar el vínculo entre la identidad, el alta con bienvenida y los permisos por curso. [Guía de conexión de Neon](https://neon.com/docs/guides/vercel-managed-integration#connecting-the-database-to-a-vercel-project)
+
+**Publicación de la sonda.** El usuario autorizó integrar SPIKE-01 en `dev`, promoverlo a `main` y desplegar la sonda desde el SHA resultante de `main` en `hackado-480academy`, con Neon Free y presupuesto de 0 €. Quedan pendientes la conexión Git, la configuración privada y la medición en destino de arranque, redespliegue, conexiones, consumo y coste efectivo, retención, restauración lógica y URL HTTPS. V-10 valida el recorrido del piloto que se presente al jurado. [Primer despliegue de Vercel](https://vercel.com/docs/deployments/environments#first-deployment) · [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
