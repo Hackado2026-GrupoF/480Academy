@@ -227,3 +227,11 @@ Integrated assessments (`cb2ea9f`), video banks and observations (`21b99a2`), an
 | Production baseline | Vercel reported `86236ac` ready and serving the public domain. The existing `preview/dev` database reported P0 migrations `001-academy` and `002-admin-protection`. [P0 recovery deployment](https://vercel.com/catcrok-studio/hackado-480academy/3Zxt8LeCotZ3fZyKTfmbSSaPsYPp) |
 
 **Handoff.** Rehearse and verify the integrated candidate in the protected Preview. Record the hosted sessions, V-10 on the delivery domain and the actual browser and device used. [Delivery rehearsal](TEST_PLAN.md#rehearsal-script-and-delivery-decision)
+
+### Protected Preview
+
+Vercel marked `9208f73` ready in Preview from `dev`. On Neon `480AcademyDB-pilot`, the `preview/dev` editor confirmed `COMMIT` for migrations `003` through `006`, two imported video banks and two synthetic Paint assessments. The deployment uses the project’s existing access protection and the preview branch's `neondb`. [Vercel Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/7GKG8vYqDwwNthu5YbLwhqhdXuLP) · [Neon preview branch](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-young-glitter-bb4xh85c)
+
+Using the existing Neon Auth session in desktop Chrome, Carmen Demo opened Paint and both teaching editors. The forum accepted an announcement and a timed poll and displayed both above discussions. Editing the announcement added a disclosure labelled with the latest edit date, which opened the previous text. Carmen Demo completed the synthetic final test with a score of 100 percent and one attempt. After signing out of the application, the verification route displayed the issued certificate within the protected Preview. [Preview branch URL](https://hackado-480academy-git-dev-catcrok-studio.vercel.app)
+
+At this checkpoint, the administrator and student sessions in Preview, the production release and the mobile device rehearsal are pending. The operator was asked to open the Admin Demo session for the remaining Preview checks.
