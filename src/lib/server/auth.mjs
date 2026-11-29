@@ -1,0 +1,176 @@
+import { createAuthServer, extractNeonAuthCookies } from '@neondatabase/auth/server';
+import { AcademiaError, normalizeEmail } from './academia.mjs';
+import { ensureSameOrigin, validatePassword } from './demo-local.mjs';
+
+const silent = { debug() {}, info() {}, warn() {}, error() {} };
+const requestOptions = { sameSite: 'strict', sessionDataTtl: 60, log: silent };
+
+function settings(env = process.env) {
+  if (env.ACADEMY_LOCAL_DEMO === '1' || !env.NEON_AUTH_BASE_URL || !env.NEON_AUTH_COOKIE_SECRET) return null;
+  try {
+    const url = new URL(env.NEON_AUTH_BASE_URL);
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash &&
+      env.NEON_AUTH_COOKIE_SECRET.length >= 32) {
+      return {
+        baseUrl: url.href.replace(/\/$/u, ''),
+        cookieSecret: env.NEON_AUTH_COOKIE_SECRET,
+        ...requestOptions,
+      };
+    }
+  } catch {
+    // Invalid server configuration is handled through the unavailable login state.
+  }
+  return null;
+}
+
+function identity(user) {
+  if (typeof user?.id !== 'string' || user.id.startsWith('local:')) {
+    throw new AcademiaError(401, 'La identidad de la sesión no es válida.');
+  }
+  return { id: user.id, email: user.email, name: user.name };
+}
+
+function authError(failure, fallback) {
+  const status = failure?.status;
+  if (status === 429) return new AcademiaError(429, 'Espera antes de volver a intentarlo.');
+  if (status === 409 || failure?.code === 'USER_ALREADY_EXISTS' ||
+    failure?.code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
+    return new AcademiaError(409, 'El correo ya está en uso.');
+  }
+  if (Number.isInteger(status) && status >= 400 && status < 500) {
+    return new AcademiaError(status, fallback);
+  }
+  return new AcademiaError(503, 'El servicio de sesión no está disponible.');
+}
+
+const localUnavailable = () => {
+  throw new AcademiaError(404, 'Las cuentas sintéticas están disponibles en el ensayo local.');
+};
+
+function unavailable() {
+  throw new AcademiaError(503, 'El acceso aún no está configurado.');
+}
+
+export function createNeonAuth(event, academy, env = process.env) {
+  const config = settings(env);
+  if (!config || !academy) {
+    return {
+      getUser: () => null, signIn: unavailable, signUp: unavailable,
+      signOut: unavailable, signInLocal: localUnavailable,
+    };
+  }
+
+  async function request(operate) {
+    const cookies = [];
+    const auth = createAuthServer({
+      ...config,
+      context: () => ({
+        getCookies: () => extractNeonAuthCookies(event.request.headers.get('cookie') ?? ''),
+        getHeader: (name) => event.request.headers.get(name),
+        getOrigin: () => event.url.origin,
+        getFramework: () => 'sveltekit',
+        setCookie: (name, value, options) => cookies.push([name, value, options]),
+      }),
+    });
+
+    try {
+      return {
+        ...(await operate(auth)),
+        applyCookies() {
+          for (const [name, value, options] of cookies) {
+            event.cookies.set(name, value, { ...options, path: options.path ?? '/', secure: true });
+          }
+        },
+      };
+    } catch {
+      throw new AcademiaError(503, 'El servicio de sesión no está disponible.');
+    }
+  }
+
+  return {
+    async getUser() {
+      const incoming = extractNeonAuthCookies(event.request.headers.get('cookie') ?? '');
+      if (!incoming) return null;
+      const result = await request((auth) => auth.getSession({ query: { disableCookieCache: 'true' } }));
+      if (result.error && result.error.status !== 401 && result.error.status !== 403) {
+        throw authError(result.error, 'La sesión ha caducado.');
+      }
+      if (!result.data?.user || !result.data?.session) {
+        result.applyCookies();
+        return null;
+      }
+      const user = await academy.provision(identity(result.data.user));
+      result.applyCookies();
+      return user;
+    },
+
+    async signIn({ email, password }) {
+      ensureSameOrigin(event);
+      const fields = { email: normalizeEmail(email), password: validatePassword(password) };
+      const result = await request((auth) => auth.signIn.email(fields));
+      if (result.error || !result.data?.user) {
+        throw authError(result.error, 'Revisa el correo, la contraseña o la verificación del correo.');
+      }
+      await academy.provision(identity(result.data.user));
+      result.applyCookies();
+    },
+
+    async signUp({ email, name, password }) {
+      ensureSameOrigin(event);
+      const safeName = typeof name === 'string' ? name.trim() : '';
+      if (!safeName || safeName.length > 120) throw new AcademiaError(400, 'Introduce un nombre válido.');
+      const fields = { email: normalizeEmail(email), name: safeName, password: validatePassword(password) };
+      const result = await request((auth) => auth.signUp.email(fields));
+      if (result.error || !result.data?.user) throw authError(result.error, 'Revisa los datos del alta.');
+      if (result.data.token) await academy.provision(identity(result.data.user));
+      result.applyCookies();
+      return { requiresVerification: !result.data.token };
+    },
+
+    async signOut() {
+      ensureSameOrigin(event);
+      const result = await request((auth) => auth.signOut());
+      if (result.error) throw authError(result.error, 'No se pudo cerrar la sesión.');
+      result.applyCookies();
+    },
+
+    signInLocal: localUnavailable,
+  };
+}
+
+const authPaths = {
+  GET: new Set(['get-session']),
+  POST: new Set(['sign-in/email', 'sign-up/email', 'sign-out']),
+};
+
+export async function handleAuthEndpoint(event) {
+  const headers = { 'cache-control': 'private, no-store' };
+  if (!authPaths[event.request.method]?.has(event.params.path)) return new Response(null, { status: 404, headers });
+  const auth = event.locals.auth;
+  try {
+    if (event.request.method === 'GET') {
+      const user = await auth.getUser();
+      return Response.json({ user }, { headers });
+    }
+    ensureSameOrigin(event);
+    if (event.params.path === 'sign-out') {
+      await auth.signOut();
+      return new Response(null, { status: 204, headers });
+    }
+    const fields = await event.request.json().catch(() => null);
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
+      throw new AcademiaError(400, 'Revisa los datos de acceso.');
+    }
+    if (event.params.path === 'sign-up/email') {
+      const result = await auth.signUp(fields);
+      return Response.json(result, { status: 201, headers });
+    }
+    await auth.signIn(fields);
+    return new Response(null, { status: 204, headers });
+  } catch (failure) {
+    if (failure instanceof AcademiaError) {
+      return Response.json({ message: failure.message }, { status: failure.status, headers });
+    }
+    return Response.json({ message: 'El servicio de sesión no está disponible.' }, { status: 503, headers });
+  }
+}
