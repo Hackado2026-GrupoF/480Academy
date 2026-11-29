@@ -108,3 +108,25 @@ El medidor del único proyecto mostró 0,05 CU-horas de cómputo, 0,03 GB de alm
 **Relevo del piloto.** Quedan por medir el consumo del flujo autenticado completo bajo la carga del piloto y por completar V-10 con el P0 integrado. La restauración ensayada cubre el esquema sintético de la sonda. [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
 
 `git diff --check` y `python3 scripts/check-bootstrap.py` pasaron tras registrar esta pasada.
+
+## 29 de noviembre de 2026 · P0 · Candidato integrado
+
+El código del recorrido P0 se integró en `dev` a partir de `4fcb155`. La base compartida es `8f30d3d`. TASK-02, TASK-03 y TASK-04 se prepararon en worktrees independientes y se integraron sin squash. El candidato de código integrado es `ac6c48e`. [Contratos P0](specs/p0.md) · [Arranque local](../README.md#ejecutar-el-piloto-en-el-portátil)
+
+| Tarea y responsable | Commit | Resultado |
+| --- | --- | --- |
+| TASK-02 · Servidor | `a871ba8` | Identidad y sesión, alta con bienvenida atómica, migraciones y seed repetible, permisos por usuario, curso y recurso. El SDK de Neon Auth pasó con respuestas HTTP sintéticas |
+| TASK-03 · Interfaz | `03396e7` | Acceso, registro, navegación contextual, cinco grupos, curso plano y temático, bienvenida y foro con referencias locales |
+| TASK-04 · Reproductor | `773cdf1` | HTML5, atribución, reanudación y visto, pregunta voluntaria, preferencia y composición por orientación |
+| TASK-05 · Sol | `7ae70ef` | Conexión de vistas, editor docente por asignación, publicación, orden canónico y modo por lista. Administración de roles, lectura y asignaciones con controles de servidor |
+| TASK-06 · Sol | `dd6f26d` | Actividad y preguntas persistidas, arranque local del seed, ensayo HTTP y recuperación de copia |
+
+| Verificación | Resultado observado |
+| --- | --- |
+| Build Node 22 con `adapter-node` y `node --test tests/*.test.mjs` | Build correcto. 28 pruebas de catálogo, interfaz, reproductor y servidor aprobadas |
+| `node --test tests/integration/p0-http.test.mjs` | Pasaron los cinco subcasos y el agrupador del recorrido. Se verificaron alta y duplicado, bienvenida y foro, permisos por recurso, concesión y revocación, dos docentes, cambio de modo y orden, actividad persistida al reiniciar y restauración de 15 segundos desde una copia |
+| Chrome de escritorio en loopback | Mis cursos refluye a 320 y 390 px. Escape cierra el aviso bloqueado y devuelve el foco a la tarjeta. Se reprodujeron los dos formatos, se saltó de 11,6 a 22,9 segundos en el clip horizontal y el visto manual persistió al recargar. En el clip vertical, ocultar y recuperar la pregunta conservó un solo vídeo de 343 × 563 px y el reloj siguió avanzando durante ambas acciones |
+| Build local con `adapter-vercel` | Compiló y generó una función `nodejs22.x`. El manifiesto de Windows apunta a una entrada que no resuelve en el artefacto, igual que en SPIKE-01. La prueba de empaquetado queda para el build alojado |
+| `git diff --check` y `python3 scripts/check-bootstrap.py` | Pasaron sobre el candidato con su documentación |
+
+**Relevo de TASK-11.** Validar el adaptador en un build alojado, la sesión real de Neon Auth y las migraciones del esquema `academy` con una copia de ensayo. La pantalla completa del contenedor no se confirmó en la sesión automatizada de Chrome y queda por probar en el dispositivo del público, junto con el retorno desde pantalla completa nativa. Completar V-10 y el consumo del recorrido autenticado con la versión autorizada. El destino acordado es el dominio de Production del proyecto Vercel. [Guion](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega) · [URL del piloto](https://hackado-480academy.vercel.app/)

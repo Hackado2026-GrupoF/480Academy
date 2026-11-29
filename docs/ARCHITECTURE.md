@@ -1,6 +1,6 @@
 # Arquitectura del piloto
 
-**Estado** · Diseño de bootstrap. Los módulos y el destino se validarán durante implementación. Los contratos de catálogo y autorización son independientes del framework. [PRD](PRD.md) · [Backlog](BACKLOG.md).
+**Estado** · Candidato P0 integrado y verificado en local sobre Node 22, SvelteKit y PostgreSQL. Los contratos de catálogo y autorización son independientes del framework. [Contratos P0](specs/p0.md) [PRD](PRD.md) · [Backlog](BACKLOG.md).
 
 ## Estructura y fronteras
 
@@ -69,6 +69,8 @@ Las condiciones de los proveedores se revisaron el 28/11/2026. Para el piloto qu
 **SPIKE-01 · resultado del 29/11/2026.** Vercel Hobby sirve la sonda Node 22 y SvelteKit con `adapter-vercel` desde `main` en `0ca9e91`, por despliegue manual del SHA autorizado. La sesión, los permisos y el avance persistieron en Neon Free después de redesplegar. Production usa la rama principal de `480AcademyDB-pilot` y Preview está configurado para crear ramas separadas. Mantener la integración del piloto en `dev` y publicar los candidatos aprobados desde `main`. TASK-02 integrará Neon Auth y los permisos del piloto. El respaldo local con PGlite pasó la restauración y Render Free con `adapter-node` queda como alternativa gestionada. [Sonda desplegada](https://hackado-480academy.vercel.app/) · [Evidencia](UPDATES.md#comprobación-remota-con-neon) · [Sonda y operación](../spikes/spike-01/README.md) · [Planes de Render](https://render.com/docs/free)
 
 La comprobación complementaria de la sonda restauró una copia temporal de los perfiles sintéticos en Neon, consultó el historial con una ventana activa de seis horas y completó 400 operaciones SQL con hasta cuatro conexiones activas. [Recuperación y carga en Neon](UPDATES.md#recuperación-y-carga-en-neon)
+
+**Candidato P0.** La aplicación reside en la raíz y usa un esquema PostgreSQL `academy` con migraciones versionadas. El adaptador de Neon Auth verifica la identidad en servidor. La provisión vincula el sujeto externo con un perfil y crea el acceso a bienvenida en una transacción. Las sesiones locales usan datos sintéticos y requieren servidor, cliente y BD en loopback. Para el destino autorizado, el build debe apuntar a la raíz y el operador aplica migración y seed con su configuración privada. [Contratos P0](specs/p0.md) · [Arranque y configuración](../README.md#ejecutar-el-piloto-en-el-portátil)
 
 ## ADR-02 · Dependencias externas
 
