@@ -108,3 +108,71 @@ El medidor del único proyecto mostró 0,05 CU-horas de cómputo, 0,03 GB de alm
 **Relevo del piloto.** Quedan por medir el consumo del flujo autenticado completo bajo la carga del piloto y por completar V-10 con el P0 integrado. La restauración ensayada cubre el esquema sintético de la sonda. [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
 
 `git diff --check` y `python3 scripts/check-bootstrap.py` pasaron tras registrar esta pasada.
+
+## 29 de noviembre de 2026 · P0 · Candidato integrado
+
+El código del recorrido P0 se integró en `dev` a partir de `4fcb155`. La base compartida es `8f30d3d`. TASK-02, TASK-03 y TASK-04 se prepararon en worktrees independientes y se integraron sin squash. El candidato de código integrado es `ac6c48e`. [Contratos P0](specs/p0.md) · [Arranque local](../README.md#ejecutar-el-piloto-en-el-portátil)
+
+| Tarea y responsable | Commit | Resultado |
+| --- | --- | --- |
+| TASK-02 · Servidor | `a871ba8` | Identidad y sesión, alta con bienvenida atómica, migraciones y seed repetible, permisos por usuario, curso y recurso. El SDK de Neon Auth pasó con respuestas HTTP sintéticas |
+| TASK-03 · Interfaz | `03396e7` | Acceso, registro, navegación contextual, cinco grupos, curso plano y temático, bienvenida y foro con referencias locales |
+| TASK-04 · Reproductor | `773cdf1` | HTML5, atribución, reanudación y visto, pregunta voluntaria, preferencia y composición por orientación |
+| TASK-05 · Sol | `7ae70ef` | Conexión de vistas, editor docente por asignación, publicación, orden canónico y modo por lista. Administración de roles, lectura y asignaciones con controles de servidor |
+| TASK-06 · Sol | `dd6f26d` | Actividad y preguntas persistidas, arranque local del seed, ensayo HTTP y recuperación de copia |
+
+| Verificación | Resultado observado |
+| --- | --- |
+| Build Node 22 con `adapter-node` y `node --test tests/*.test.mjs` | Build correcto. 28 pruebas de catálogo, interfaz, reproductor y servidor aprobadas |
+| `node --test tests/integration/p0-http.test.mjs` | Pasaron los cinco subcasos y el agrupador del recorrido. Se verificaron alta y duplicado, bienvenida y foro, permisos por recurso, concesión y revocación, dos docentes, cambio de modo y orden, actividad persistida al reiniciar y restauración de 15 segundos desde una copia |
+| Chrome de escritorio en loopback | Mis cursos refluye a 320 y 390 px. Escape cierra el aviso bloqueado y devuelve el foco a la tarjeta. Se reprodujeron los dos formatos, se saltó de 11,6 a 22,9 segundos en el clip horizontal y el visto manual persistió al recargar. En el clip vertical, ocultar y recuperar la pregunta conservó un solo vídeo de 343 × 563 px y el reloj siguió avanzando durante ambas acciones |
+| Build local con `adapter-vercel` | Compiló y generó una función `nodejs22.x`. El manifiesto de Windows apunta a una entrada que no resuelve en el artefacto, igual que en SPIKE-01. La prueba de empaquetado queda para el build alojado |
+| `git diff --check` y `python3 scripts/check-bootstrap.py` | Pasaron sobre el candidato con su documentación |
+
+**Relevo de TASK-11.** Validar el adaptador en un build alojado, la sesión real de Neon Auth y las migraciones del esquema `academy` con una copia de ensayo. La pantalla completa del contenedor no se confirmó en la sesión automatizada de Chrome y queda por probar en el dispositivo del público, junto con el retorno desde pantalla completa nativa. Completar V-10 y el consumo del recorrido autenticado con la versión autorizada. El destino acordado es el dominio de Production del proyecto Vercel. [Guion](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega) · [URL del piloto](https://hackado-480academy.vercel.app/)
+
+## 29 de noviembre de 2026 · P0 · Preview protegido
+
+Se creó un Preview manual de `558eeaa` desde `dev` en Vercel Hobby, con Standard Protection. La configuración de compilación del proyecto pasó a la raíz del repositorio y a `npm run build`, con SvelteKit y Node 22. El build alojado quedó listo en 43 s y Chrome abrió el formulario de entrada. Una petición anónima recibió `302` hacia Vercel Authentication. El dominio público devolvió `200` con el ensayo audiovisual de SPIKE-01. [Despliegue en Vercel](https://vercel.com/catcrok-studio/hackado-480academy/GcniiEo7GfsRQBGt8NPKwxjQxJ8v) · [Dominio público](https://hackado-480academy.vercel.app/)
+
+La integración de Neon Free creó `preview/dev` desde la rama principal en `480AcademyDB-pilot`. El editor SQL confirmó que `academy` no existía en `neondb` de esa rama. Se aplicaron en una transacción la migración `001-academy` y las inserciones del seed remoto, reproducidas previamente dos veces con PGlite. La verificación posterior al `COMMIT` devolvió una migración, cuatro perfiles sintéticos sin identidad vinculada, cuatro cursos, dos temas, cinco vídeos, dos preguntas, una publicación, cinco asignaciones y cinco permisos de lectura. Se confirmó la ausencia de tablas de autenticación local. [Rama de ensayo en Neon](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-young-glitter-bb4xh85c)
+
+**Relevo de TASK-11.** El formulario respondió «El acceso aún no está configurado» con una entrada sintética de diagnóstico. El operador debe comprobar las referencias privadas de `DATABASE_URL` y `NEON_AUTH_BASE_URL` en Preview y configurar `NEON_AUTH_COOKIE_SECRET` si falta. Tras aplicar esa configuración al mismo SHA, quedan por verificar el alta y la sesión real en Neon Auth, el recorrido autenticado y V-10 en el dispositivo del público. [Configuración alojada](../README.md) · [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+
+`git diff --check` y `python3 scripts/check-bootstrap.py` pasaron tras registrar el Preview.
+
+El redespliegue del mismo SHA quedó listo y volvió a devolver `503` con «El acceso aún no está configurado». Neon mostró la gestión de usuarios de Better Auth activa en `preview/dev`. Con configuración sintética válida en local, la misma prueba llegó a la validación de contraseña y devolvió `400`. [Redespliegue de Preview](https://vercel.com/catcrok-studio/hackado-480academy/CQS3bpNpBnPL95Tx3udXW4eXwxER)
+
+Se añadió un aviso en el servidor para identificar la configuración ausente o inválida al fallar una operación de sesión. El aviso usa referencias fijas y el formulario conserva el mensaje genérico. Pasaron el build con `adapter-node`, 29 pruebas unitarias, los cinco subcasos del recorrido HTTP, `git diff --check` y `python3 scripts/check-bootstrap.py`. Queda por ejecutar este diagnóstico en un nuevo Preview protegido con un SHA autorizado.
+
+El Preview autorizado `98d1ce3` reprodujo el `503` y el aviso señaló únicamente `NEON_AUTH_COOKIE_SECRET ausente`. El operador debe añadir esa referencia sensible para Preview y aplicar la configuración en el siguiente despliegue aprobado. [Despliegue de diagnóstico en Vercel](https://vercel.com/catcrok-studio/hackado-480academy/EsPszgpnb1V4tTbPrNFRhLcBDpjF)
+
+Se corrigió el campo de entrada alojado para aceptar correo y los alias `admin` y `docente`. El servidor envía el correo sintético correspondiente a Neon Auth, que verifica la contraseña privada. Pasaron 30 pruebas unitarias, el build con `adapter-node`, los cinco subcasos HTTP de P0 y la comprobación directa de ambos formularios sobre el build. También pasaron `git diff --check` y `python3 scripts/check-bootstrap.py`. Quedan la vinculación de las identidades de ensayo y la comprobación de ambas sesiones en Preview. [Contrato de sesión](specs/p0.md#sesión-y-autorización) · [Caso V-02](TEST_PLAN.md)
+
+Tras guardar el operador la clave de sesión de Preview, Vercel compiló y sirvió el SHA autorizado `c11e492`. El formulario admitió ambos alias. Con una entrada corta para `admin` se mostró la validación de longitud y una entrada inválida para `docente` recibió el rechazo de autenticación. Desde fuera de Chrome, el Preview redirigió a Vercel Authentication con `302` y el dominio público devolvió `200` con la sonda de SPIKE-01. [Despliegue de acceso en Vercel](https://vercel.com/catcrok-studio/hackado-480academy/5gUMZpcDvC5TJQ83VdrMU8qrcihi)
+
+En `preview/dev`, Neon muestra el dominio de ese Preview como autorizado y el registro e inicio de sesión por correo activos. El editor SQL confirmó los dos perfiles sintéticos con sus roles y sin un sujeto externo vinculado. Quedan por crear las identidades de prueba, enlazar sus sujetos en esa rama y comprobar una sesión de cada rol. [Rama de ensayo](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-young-glitter-bb4xh85c)
+
+El operador completó tres altas de prueba en el Preview de `c11e492`. Neon Auth creó las tres identidades. Los formularios de Admin Demo y Carmen Demo mostraron «El correo ya está en uso» porque los perfiles de sus correos ya existían en el seed. La consulta en `preview/dev` confirmó una identidad del proveedor para cada una y los dos roles ya definidos, con la vinculación aún pendiente de autorización. [Contrato de sesión](specs/p0.md#sesión-y-autorización)
+
+Alumno Preview abrió «Mis cursos» con una sesión real. El endpoint de sesión devolvió `student` con los campos `id`, `name` y `role`. El alumno abrió Bienvenida y leyó «Presentaciones» en el foro general. Al volver a la lista, Bienvenida aparecía como visitada. El aviso de Mecánica se cerró con Escape y devolvió el foco a la tarjeta. La ruta directa de Mecánica mostró el rechazo por falta de permiso. [Preview probado](https://hackado-480academy-km70brigq-catcrok-studio.vercel.app/)
+
+Con autorización del operador se vincularon en una transacción de `preview/dev` las identidades de Admin Demo y Carmen Demo a `admin-demo` y `docente-demo`. PostgreSQL confirmó ambos vínculos. Admin Demo conserva el rol `admin` con asignación docente en Bienvenida y Carmen Demo conserva el rol `teacher` con asignaciones en Mecánica y Pintura. PGlite verificó previamente la repetición del vínculo y el rechazo de una asociación parcial o de un sujeto distinto. [Rama de ensayo](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-young-glitter-bb4xh85c)
+
+El cierre de sesión de Alumno Preview devolvió al formulario. El intento de alta repetida mostró el mensaje genérico «Revisa los datos del alta» y la consulta posterior confirmó una sola identidad y un solo perfil de alumno para ese correo. Quedan por verificar ambas sesiones de rol con los alias. Vercel asigna al mismo build las dos direcciones usadas para mantener esas sesiones separadas. [Despliegue en Vercel](https://vercel.com/catcrok-studio/hackado-480academy/5gUMZpcDvC5TJQ83VdrMU8qrcihi)
+
+Admin Demo y Carmen Demo iniciaron sesión en el Preview de `c11e492`. El endpoint de sesión devolvió `admin` y `teacher` respectivamente. Admin Demo abrió Administración y el editor de Bienvenida, con rechazo en el editor de Mecánica. Carmen Demo abrió el editor de Mecánica, con rechazo en Administración y en el editor de Bienvenida. Con autorización se concedió a Alumno Preview lectura de Mecánica. Una carga nueva conservó la concesión y otra confirmó su revocación al terminar la prueba. [Preview probado](https://hackado-480academy-km70brigq-catcrok-studio.vercel.app/)
+
+En Chrome de escritorio, el clip horizontal de 960 × 540 se reprodujo y recuperó 8,36 s al recargar. El clip vertical de 721 × 1184 se reprodujo y mostró la pregunta. Ocultarla y recuperarla conservó un solo vídeo, las mismas dimensiones de caja y la posición de 5,11 s en pausa. Se mantienen pendientes la pantalla completa en el dispositivo del público y V-10. [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+
+### Protección del rol administrativo
+
+El selector de roles omite al administrador que ha iniciado sesión y el servidor rechaza el cambio de su propio rol. Al cambiar el rol de otro administrador, la transacción exige otro perfil administrativo con identidad vinculada. La migración `002-admin-protection` comprueba la misma condición si se edita el rol o se borra un perfil administrador en PostgreSQL. El acceso de cuenta de P0 mantiene la baja fuera de sus rutas. La comprobación alojada requiere aplicar las migraciones de la versión nueva a la rama de ensayo y desplegar el SHA que se autorice. [Contrato](specs/p0.md#sesión-y-autorización) · [Migración](../migrations/002-admin-protection.sql)
+
+Pasaron el build con `adapter-node`, 31 pruebas unitarias, los cinco subcasos HTTP, `git diff --check` y `python3 scripts/check-bootstrap.py`. Las pruebas cubrieron una base con `001-academy`, la repetición de la migración, el rechazo del cambio de rol propio con y sin respaldo, dos intentos de degradación cruzados y el borrado del último administrador vinculado. La prueba HTTP verificó el selector y los resultados `403` para el cambio de rol propio y `404` para la ruta de baja.
+
+Con autorización se aplicó `002-admin-protection` en `neondb` de `preview/dev` y se registró el `COMMIT`. Se verificaron los dos disparadores activos, un administrador vinculado y la ausencia de otro perfil administrativo vinculado que sirviera de respaldo. Una prueba que intentó reasignar el mismo rol obtuvo el rechazo `academy_keep_linked_admin` y terminó en `ROLLBACK`. [Rama de ensayo](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-young-glitter-bb4xh85c)
+
+Vercel dejó listo el Preview autorizado de `89dccd5`. La URL nueva redirigió las peticiones anónimas a Vercel Authentication y el dominio público sirvió SPIKE-01 con `200`. En la URL de rama, Carmen Demo conservó la sesión de docente y la ruta `/admin` mostró el rechazo esperado. Queda entrar como Admin Demo en la URL del nuevo build para comprobar el selector alojado. [Despliegue de la protección](https://vercel.com/catcrok-studio/hackado-480academy/GjmAFYuHwJB2ETSMLLUx5zL2JMQL)
+
+El operador inició sesión como Admin Demo en ese build y confirmó que el selector de Roles omite su cuenta. La comprobación de la página con la sesión real corroboró la omisión de `admin-demo` y la presencia de las otras cuatro cuentas de ensayo. Se completó la verificación del selector en Preview. [Panel comprobado](https://hackado-480academy-2tc90txh6-catcrok-studio.vercel.app/admin)
