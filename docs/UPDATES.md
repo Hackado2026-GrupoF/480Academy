@@ -56,6 +56,55 @@ REQ-01/04 y RNF-06/08. Sonda de sesión, concesión, progreso y media en `feat/S
 
 **Destino y coste.** El proyecto de GitHub figura como público y la cuenta de Vercel consultada muestra Hobby. El importador solo muestra el espacio personal, de modo que se requiere acceso de la integración Git al repositorio del Grupo F. El disco de Functions requiere PostgreSQL externo para persistir. El usuario autorizó Neon Free para el ensayo a 0 €. El plan público incluye 1 GB de almacenamiento y 100 CU-horas mensuales por proyecto. Al agotar cuota de cómputo o transferencia, Neon suspende el cómputo hasta renovar el periodo. Render Free con PostgreSQL Free sigue disponible como alternativa documental, con reposo web tras 15 minutos y caducidad de la base a los 30 días. [Integración de Vercel](https://vercel.com/docs/git) · [Runtime](https://vercel.com/docs/functions/runtimes) · [Neon Free](https://neon.com/pricing) · [Render Free](https://render.com/docs/free)
 
-**Provisión verificada.** `480AcademyDB-pilot` está disponible en Neon Free y vinculada a `hackado-480academy` para Production y Preview. El formulario de conexión muestra creación de rama solo en Preview, almacenamiento sensible activado y prefijo vacío. El proyecto aún carece de origen Git conectado y de versiones activas. El usuario eligió conservar Neon Auth para el piloto. TASK-02 deberá evaluar el vínculo entre la identidad, el alta con bienvenida y los permisos por curso. [Guía de conexión de Neon](https://neon.com/docs/guides/vercel-managed-integration#connecting-the-database-to-a-vercel-project)
+**Provisión verificada.** `480AcademyDB-pilot` está disponible en Neon Free y vinculada a `hackado-480academy` para Production y Preview. El formulario de conexión muestra creación de rama solo en Preview, almacenamiento sensible activado y prefijo vacío. El usuario eligió conservar Neon Auth para el piloto. TASK-02 deberá evaluar el vínculo entre la identidad, el alta con bienvenida y los permisos por curso. [Guía de conexión de Neon](https://neon.com/docs/guides/vercel-managed-integration#connecting-the-database-to-a-vercel-project)
 
-**Publicación de la sonda.** El usuario autorizó integrar SPIKE-01 en `dev`, promoverlo a `main` y desplegar la sonda desde el SHA resultante de `main` en `hackado-480academy`, con Neon Free y presupuesto de 0 €. Quedan pendientes la conexión Git, la configuración privada y la medición en destino de arranque, redespliegue, conexiones, consumo y coste efectivo, retención, restauración lógica y URL HTTPS. V-10 valida el recorrido del piloto que se presente al jurado. [Primer despliegue de Vercel](https://vercel.com/docs/deployments/environments#first-deployment) · [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+**Publicación de la sonda.** Con autorización del usuario, se publicaron los merges sin squash `7f197c9` en `dev` y `0ca9e91` en `main`. El usuario autorizó a la app Vercel el acceso Git a `Hackado2026-GrupoF/480Academy`. Se conectó ese repositorio a `hackado-480academy` y se inició manualmente desde `0ca9e91` un despliegue de Production con presupuesto de 0 € en Vercel Hobby y Neon Free. Vercel lo mostró como `Ready`. El proyecto usa SvelteKit, Node 22, `spikes/spike-01`, instalación con `npm ci --include=dev --ignore-scripts` y build alojado con `SPIKE_ADAPTER=vercel npm run build`. [Commit desplegado](https://github.com/Hackado2026-GrupoF/480Academy/commit/0ca9e91cb494515215be3dce275584ad66905e76)
+
+En `main` pasaron las 10 pruebas del catálogo, el build de Node, la prueba local de persistencia y restauración, `git diff --check` y el bootstrap. La URL de Production respondió `200` por HTTPS y `/api` respondió `401` con `Cache-Control: no-store` en la comprobación anónima. En esa URL se reprodujeron C02-V03 y C03-V03 con búsqueda temporal en Chrome de escritorio. [Sonda en producción](https://hackado-480academy.vercel.app/)
+
+### Comprobación remota con Neon
+
+La prueba se hizo por HTTPS en la URL pública de Production con un token temporal autorizado y registros sintéticos en el esquema `spike01`. Se usó el mismo SHA `0ca9e91` de `main` en cada despliegue. Vercel mostró ambos builds del ensayo como `Ready` y asignó el dominio público al segundo antes de repetir la lectura. [Despliegue inicial del ensayo](https://vercel.com/catcrok-studio/hackado-480academy/GBaDXKUMq4RneU8idHyNuodQPmSW) · [Redespliegue de comprobación](https://vercel.com/catcrok-studio/hackado-480academy/CSX2jKRMsBRT5juJywah3ofxwwWn)
+
+| Comprobación ejecutada | Resultado |
+| --- | --- |
+| Preparación y alta | La inicialización fue repetible incluso después de guardar el avance. El alta devolvió `201` y el duplicado `409`. El alumno nuevo recibió bienvenida y la API omitió su avance inicial |
+| Sesión y permisos | Sesiones de alumno y administración con cookies `Secure`, `HttpOnly`, `SameSite=Strict` y una hora de duración. La API respondió `401` sin sesión y `403` ante una concesión solicitada por el alumno o un intento de escribir sin lectura |
+| Escritura y persistencia | Administración concedió lectura y el alumno guardó 15 segundos. Tras redesplegar, la sesión de alumno anterior y una sesión nueva recuperaron el permiso y los 15 segundos |
+| Revocación | La sesión de administración anterior revocó la lectura. La API ocultó el avance y rechazó otra escritura con `403`. Volver a conceder restauró la lectura de los 15 segundos guardados. El alumno sintético quedó con la lectura revocada |
+| Cierre | Con confirmación del usuario se retiró `SPIKE_ACCESS_TOKEN` de Production, se redesplegó el mismo SHA y se borró el archivo temporal local. La portada devolvió `200` y `/api` devolvió `401` al token retirado y a la petición anónima. Las URL individuales de los dos builds de ensayo redirigieron a la autenticación de Vercel con Standard Protection activa. [Despliegue de cierre](https://vercel.com/catcrok-studio/hackado-480academy/5jY3T9NGkgWmrDfVqS1e7WufTfdx) |
+
+Desde el cliente de ensayo, la primera preparación tardó 2.361 ms y la siguiente 262 ms. Las lecturas con la misma sesión antes y después del redespliegue tardaron 141 ms y 629 ms. Son mediciones de una ejecución secuencial.
+
+**Relevo.** Vercel Hobby y Neon Free cubrieron el recorrido técnico probado con los planes gratuitos y `main` como rama de Production. TASK-02 debe integrar Neon Auth y el modelo de permisos del piloto. Para recuperar la sonda, redeplegar manualmente `0ca9e91` y comprobar la URL. El ensayo con PGlite conserva la vía de respaldo local. [Pruebas complementarias](#pruebas-complementarias-del-destino) · [Sonda en producción](https://hackado-480academy.vercel.app/) · [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+
+`git diff --check` y `python3 scripts/check-bootstrap.py` pasaron tras actualizar este registro, el backlog y ADR-01.
+
+### Pruebas complementarias del destino
+
+El 29/11/2026, entre las 10:12:02 y las 10:12:08 CET, se hicieron 64 peticiones HTTPS a la sonda en Production (`main` en `0ca9e91`). Se enviaron ocho tandas de ocho peticiones, con 500 ms de pausa entre tandas. Se midió hasta terminar de recibir el cuerpo de cada respuesta. [Sonda en producción](https://hackado-480academy.vercel.app/)
+
+| Ruta | Resultado | p50 | p95 | Bytes de cuerpo recibidos |
+| --- | --- | --- | --- | --- |
+| `/` | 32 de 32 con `200` | 147 ms | 864 ms | 72.640 |
+| `/api` anónima | 32 de 32 con `401` y `Cache-Control: no-store` | 139 ms | 821 ms | 64 |
+
+Observability de `hackado-480academy` mostró 114 invocaciones, 0 % de errores y CPU activa p75 de 20 ms para las 12 horas anteriores. La muestra del cliente mide la portada y el rechazo anónimo. Queda por medir el consumo de la API con sesión y acceso a PostgreSQL durante una carga representativa. [Métricas de Functions](https://vercel.com/catcrok-studio/hackado-480academy/observability/vercel-functions) · [Definiciones de Observability](https://vercel.com/docs/observability/insights)
+
+**Respaldo local y V-10.** En Node 22.16.0 pasaron el build con `adapter-node`, `node --test tests/ensayo.test.mjs` en `spikes/spike-01` y `node --test tests/catalogo.test.mjs` en la raíz (10 casos). La prueba local recuperó la sesión, la concesión y el avance tras reiniciar y restauró una copia sintética. El usuario confirmó una pasada adicional de reproducción. Las ramas publicadas `dev` (`fff7fb7`) y `main` (`0ca9e91`) contenían el mismo código de la sonda y del módulo de catálogo. V-10 queda pendiente de un candidato P0 aprobado y del ensayo del recorrido en el dispositivo del público. [Criterio de V-10](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+
+### Recuperación y carga en Neon
+
+El 29/11/2026 se usó el editor SQL de Neon en `480AcademyDB-pilot`, base `neondb` de la rama `main`, en AWS US East 1 (N. Virginia). El cómputo primario mostraba 0,25 CU. Las operaciones de escritura del ensayo se hicieron en tablas temporales del esquema de sesión.
+
+| Comprobación ejecutada | Resultado |
+| --- | --- |
+| Restauración lógica de la muestra | Se exportaron en JSON los campos `id`, `rol`, `bienvenida`, `lectura` y `avance` de tres perfiles sintéticos de `spike01`. Se reconstruyeron perfiles y esquema de sesiones en tablas temporales y se importó con `jsonb_to_recordset`. Coincidieron el recuento y la huella del conjunto ordenado. El alumno revocado conservó 15 segundos y la tabla de sesiones se restauró vacía. PostgreSQL liberó las tablas de la copia al terminar |
+| Historial recuperable | Backup & Restore mostró una ventana de seis horas. Time Travel recuperó a las 09:57 CET un alumno con lectura vigente y 15 segundos guardados. La consulta actual devolvió el mismo avance con el permiso revocado. La consulta histórica fue de solo lectura. [Time Travel](https://neon.com/docs/postgres/backup-restore/time-travel-assist) |
+| Carga SQL acotada | A las 10:46:50 CET se ejecutaron 25 ciclos por sesión en cuatro transacciones, con hasta cuatro conexiones activas verificadas en `pg_stat_activity`. Cada ciclo concedió lectura, escribió 15 segundos, leyó el avance y revocó. Pasaron 100 ciclos y 400 operaciones de aplicación. El tiempo medido dentro de PostgreSQL por ciclo tuvo p50 de 0,036 a 0,037 ms y p95 de 0,099 a 0,149 ms entre sesiones. Las cuatro transacciones terminaron con `ROLLBACK`. La consulta posterior confirmó la huella original y la liberación de las tablas temporales |
+
+El medidor del único proyecto mostró 0,05 CU-horas de cómputo, 0,03 GB de almacenamiento, 0,01 GB de historial y 0 GB de transferencia a la precisión del panel antes y después de la pasada. Neon indica un desfase de hasta una hora. El uso acumulado mostrado quedó por debajo de los 100 CU-horas mensuales y 1 GB de almacenamiento del plan Free. Queda por atribuir el incremento de la tanda cuando se consolide el medidor. [Cuotas de Neon Free](https://neon.com/blog/neon-free-plan-1-gb-per-project)
+
+**Relevo del piloto.** Quedan por medir el consumo del flujo autenticado completo bajo la carga del piloto y por completar V-10 con el P0 integrado. La restauración ensayada cubre el esquema sintético de la sonda. [Guion de ensayo](TEST_PLAN.md#guion-de-ensayo-y-decisión-de-entrega)
+
+`git diff --check` y `python3 scripts/check-bootstrap.py` pasaron tras registrar esta pasada.
