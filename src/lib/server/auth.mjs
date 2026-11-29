@@ -1,4 +1,5 @@
 import { createAuthServer, extractNeonAuthCookies } from '@neondatabase/auth/server';
+import { demo } from '../fixtures/p0.mjs';
 import { AcademiaError, normalizeEmail } from './academia.mjs';
 import { ensureSameOrigin, validatePassword } from './demo-local.mjs';
 
@@ -16,6 +17,12 @@ function normalizeAuthBaseUrl(value) {
     // Invalid server configuration is handled through the unavailable login state.
   }
   return null;
+}
+
+function signInEmail(value) {
+  const alias = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  const account = demo.accounts.find(({ loginAlias }) => loginAlias === alias);
+  return account?.email ?? normalizeEmail(value);
 }
 
 function identity(user) {
@@ -114,7 +121,7 @@ export function createNeonAuth(event, academy, env = process.env) {
 
     async signIn({ email, password }) {
       ensureSameOrigin(event);
-      const fields = { email: normalizeEmail(email), password: validatePassword(password) };
+      const fields = { email: signInEmail(email), password: validatePassword(password) };
       const result = await request((auth) => auth.signIn.email(fields));
       if (result.error || !result.data?.user) {
         throw authError(result.error, 'Revisa el correo, la contraseña o la verificación del correo.');
