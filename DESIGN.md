@@ -1,98 +1,98 @@
 ---
 name: 480Academy
-description: Academia de vídeo mobile-first con Figtree, superficies neutras y acentos rojos selectivos.
+description: Mobile-first video academy with Figtree, neutral surfaces and selective red accents.
 ---
 
-# 480Academy · Sistema de diseño
+# 480Academy · Design system
 
-El alumno llega a **Mis cursos**, abre una lección y puede retomar donde la dejó. La interfaz reserva el espacio principal para el contenido. Las preguntas voluntarias, el foro, la evaluación y la gestión aparecen en su contexto. Los componentes se comparten entre móvil y escritorio y entre roles.
+Students arrive at My Courses (“Mis cursos”), open a lesson and can resume where they left off. The interface reserves the main area for content. Optional questions, the forum, assessments and management appear in context. Mobile and desktop views share components across roles.
 
-Esta especificación aplica las convenciones y las historias vigentes al [tablero exportado](docs/design/stitch/) el 28 de noviembre de 2026. Las imágenes muestran composición y estados de referencia. El [PRD](docs/PRD.md) y las [historias de usuario](docs/bitacora/480Academy-user-stories.md) gobiernan el comportamiento. El [contrato de Stitch](docs/MCP.md) documenta la procedencia y la consulta remota opcional.
+This specification applies the current conventions and user stories to the [board exported](docs/design/stitch/) on 28 November 2026. The images show reference layouts and states. The [PRD](docs/PRD.md) and [user stories](docs/bitacora/480Academy-user-stories.md) govern behavior. The [Stitch contract](docs/MCP.md) documents provenance and optional remote reads.
 
-## Identidad y tokens
+## Identity and tokens
 
-El wordmark se compone en una sola línea y sin espacio entre **480** en blanco y **Academy** en rojo, en **Figtree 700** sobre `#141414`. Mantener proporción, capitalización y colores en cada vista. Usar texto accesible «480Academy» y una presentación constante en cabeceras y acceso.
+The wordmark uses one line with no space between white **480** and red **Academy**, in **Figtree 700** on `#141414`. Keep the proportions, capitalization and colors in every view. Use “480Academy” as the accessible name and present the wordmark consistently in headers and on the sign-in screen.
 
-| Token | Valor | Uso |
+| Token | Value | Use |
 | --- | --- | --- |
-| `brand-black` / `on-brand-black` | `#141414` / `#FFFFFF` | Banda de marca, superficie oscura y controles de alto contraste |
-| `brand-red` / `brand-red-hover` | `#FF4950` / `#E03A41` | Wordmark, progreso y acentos. Validar cualquier uso interactivo |
-| `brand-red-soft` / `on-brand-red-soft` | `#FFF0F0` / `#930019` | Énfasis suave legible |
-| `primary` / `on-primary` | `#BC1227` / `#FFFFFF` | Acción principal y enlaces en fondos claros |
-| `primary-container` / `on-primary-container` | `#FFEDEB` / `#410006` | Selección o aviso contextual |
-| `surface` / `surface-alt` / `surface-container` | `#FFFFFF` / `#F7F8FA` / `#F3F0EF` | Tarjeta, lienzo, superficie secundaria |
-| `on-surface` / `on-surface-variant` | `#333333` / `#4D4D4D` | Texto principal y metadatos |
-| `outline` / `outline-strong` | `#E5E7EB` / `#C8C6C5` | Separadores decorativos. Para bordes necesarios usar un tono que alcance 3:1 |
-| `success` / `success-container` / `on-success-container` | `#006E2D` / `#C5FFC8` / `#002109` | Acierto, visto, certificado emitido |
-| `warning` / `warning-container` / `on-warning-container` | `#904D00` / `#FFEDE3` / `#2F1500` | Atención, acción pendiente |
-| `info` / `info-container` / `on-info-container` | `#0053DB` / `#EEF0FF` / `#00174B` | Estado del sistema, intervención de IA etiquetada |
-| `error` / `error-container` / `on-error-container` | `#BA1A1A` / `#FFEDEA` / `#410002` | Validación, error recuperable |
+| `brand-black` / `on-brand-black` | `#141414` / `#FFFFFF` | Brand band, dark surfaces and high-contrast controls |
+| `brand-red` / `brand-red-hover` | `#FF4950` / `#E03A41` | Wordmark, progress and accents. Validate all interactive uses |
+| `brand-red-soft` / `on-brand-red-soft` | `#FFF0F0` / `#930019` | Readable, subtle emphasis |
+| `primary` / `on-primary` | `#BC1227` / `#FFFFFF` | Primary action and links on light backgrounds |
+| `primary-container` / `on-primary-container` | `#FFEDEB` / `#410006` | Selection or contextual notice |
+| `surface` / `surface-alt` / `surface-container` | `#FFFFFF` / `#F7F8FA` / `#F3F0EF` | Card, canvas and secondary surface |
+| `on-surface` / `on-surface-variant` | `#333333` / `#4D4D4D` | Main text and metadata |
+| `outline` / `outline-strong` | `#E5E7EB` / `#C8C6C5` | Decorative separators. Use a shade that meets 3:1 for required borders |
+| `success` / `success-container` / `on-success-container` | `#006E2D` / `#C5FFC8` / `#002109` | Correct answer, watched, certificate issued |
+| `warning` / `warning-container` / `on-warning-container` | `#904D00` / `#FFEDE3` / `#2F1500` | Attention and pending action |
+| `info` / `info-container` / `on-info-container` | `#0053DB` / `#EEF0FF` / `#00174B` | System status and labeled AI interventions |
+| `error` / `error-container` / `on-error-container` | `#BA1A1A` / `#FFEDEA` / `#410002` | Validation and recoverable errors |
 
-Los cuatro tonos semánticos sólidos usan blanco como texto. Para texto normal en controles usar el carmesí accesible `#BC1227` o negro de marca con blanco. El rojo `#FF4950` con blanco da aproximadamente **3,3:1**. El objetivo es WCAG 2.2 AA, 4,5:1 para texto normal y 3:1 para texto grande y componentes pertinentes. Verificar combinaciones renderizadas, especialmente opacidades sobre vídeo, estados de foco y tarjetas bloqueadas.
+Use white text on the four solid semantic colors. For normal text in controls, pair white with accessible crimson `#BC1227` or brand black. Red `#FF4950` paired with white gives about **3.3:1**. Target WCAG 2.2 AA, with 4.5:1 for normal text and 3:1 for large text and applicable components. Verify rendered combinations, especially opacity over video, focus states and locked cards.
 
-| Tipo | Tamaño/interlínea · peso | Espaciado |
+| Type | Size/line height · weight | Letter spacing |
 | --- | --- | --- |
-| Display escritorio / móvil | 36/44 · 700 / 28/34 · 700 | −0,5 / −0,25 px |
-| Titular grande escritorio / móvil | 28/36 · 700 / 24/30 · 700 | −0,25 px |
-| Titular medio | 22/28 · 600 | −0,15 px |
-| Título grande / medio | 18/24 · 600 / 16/22 · 600 | Normal |
-| Cuerpo grande / medio | 16/24 · 400 / 14/20 · 400 | Normal |
-| Etiqueta grande / media / pequeña | 14/20 · 600 / 12/16 · 600 / 11/14 · 500 | 0,1 / 0,2 / 0,2 px |
+| Display desktop / mobile | 36/44 · 700 / 28/34 · 700 | −0.5 / −0.25 px |
+| Large headline desktop / mobile | 28/36 · 700 / 24/30 · 700 | −0.25 px |
+| Medium headline | 22/28 · 600 | −0.15 px |
+| Large / medium title | 18/24 · 600 / 16/22 · 600 | Normal |
+| Large / medium body | 16/24 · 400 / 14/20 · 400 | Normal |
+| Large / medium / small label | 14/20 · 600 / 12/16 · 600 / 11/14 · 500 | 0.1 / 0.2 / 0.2 px |
 
-Usar Figtree con respaldo `system-ui, sans-serif` y números tabulares en reloj, progreso y datos comparables. Interfaz en castellano y estilo oración. Figtree se puede empaquetar con licencia y procedencia verificadas si la implementación necesita fuentes sin red.
+Use Figtree with `system-ui, sans-serif` as a fallback and tabular numerals for timestamps, progress and comparable data. Use Spanish and sentence case in the interface. Figtree can be bundled with verified licensing and provenance if the implementation needs offline fonts.
 
-- **Espacio.** Escala de 4, 8, 12, 16, 24, 32 y 48 px. Móvil de referencia a 390 px, margen 16 px y separaciones de 12–16 px. Comprobar reflujo también a 320 px. Escritorio hasta 1120 px para aprendizaje, 1200 px para edición/seguimiento y 1280 px para panel o reproducción amplia. Una columna fluida en móvil, dos o tres cuando la legibilidad lo permita, manteniendo el orden de lectura.
-- **Componentes.** Tarjeta blanca, borde de 1 px, radio 10 px, sombra `0 2px 8px rgba(0,0,0,.06)`. Controles de radio 8 px, etiquetas y pistas de progreso redondas. Usar botones de texto, con icono y de solo icono con nombre accesible. Los campos tienen etiqueta persistente, error asociado y foco visible. Usar icono y texto para estados.
-- **Navegación.** Disparador contextual discreto en esquina inferior derecha, elevado con `0 8px 24px rgba(20,20,20,.14)`. Un abanico o lista compacta abre con pulsación y teclado, se recoge al elegir o pulsar Escape y devuelve el foco al disparador. Respetar áreas seguras y evitar la esquina ocupada por el vídeo o la tarjeta activa. Global ofrece perfil, certificados y Mis cursos. Curso ofrece evaluaciones, foro, progreso y gestión autorizada. Vídeo ofrece foro y preferencia de preguntas, con edición cuando corresponde. Abrir, reproducir, retomar y marcar visto son acciones directas.
-- **Movimiento.** Cambios de estado de 120 ms, abanico de 200 ms al abrir y 140 ms al cerrar. Respetar movimiento reducido y mantener estable el orden durante lectura o redacción. Usar reordenación en acceso, refresco o acción explícita.
-- **Estados.** Prever carga, vacío, error recuperable, acceso denegado, confirmación y «Datos insuficientes». Mantener etiquetas accesibles en controles, objetivo táctil de 44 px en acciones principales, foco visible y anuncios de feedback no intrusivos. Usar nombres ficticios o sintéticos en la demo.
+- **Spacing.** Use a scale of 4, 8, 12, 16, 24, 32 and 48 px. The mobile reference is 390 px wide, with 16 px margins and 12–16 px gaps. Also check reflow at 320 px. Desktop maximum widths are 1120 px for learning, 1200 px for editing and monitoring, and 1280 px for the dashboard or wide playback. Use one fluid column on mobile and two or three where readability permits, preserving reading order.
+- **Components.** Use white cards with a 1 px border, 10 px radius and `0 2px 8px rgba(0,0,0,.06)` shadow. Controls have an 8 px radius. Labels and progress tracks are rounded. Use text and icon buttons, with accessible names for icon-only buttons. Fields have persistent labels, associated errors and visible focus. Combine icons and text for states.
+- **Navigation.** Use a discreet contextual trigger in the lower-right corner, elevated with `0 8px 24px rgba(20,20,20,.14)`. A fan-out menu or compact list opens on press or keyboard input, closes on selection or Escape, and returns focus to the trigger. Respect safe areas and avoid the corner occupied by the video or active card. Global navigation offers profile, certificates and My Courses. Course navigation offers assessments, forum, progress and authorized management. Video navigation offers the forum and question preference, with editing when applicable. Open, play, resume and mark watched are direct actions.
+- **Motion.** Use 120 ms state transitions, 200 ms for opening the menu and 140 ms for closing it. Respect reduced motion and keep order stable during reading or writing. Reorder on entry, refresh or an explicit action.
+- **States.** Cover loading, empty, recoverable error, access denied, confirmation and “Datos insuficientes” (Insufficient data). Keep control labels accessible and aim for 44 px touch targets on primary actions, visible focus and unobtrusive feedback announcements. Use fictional or synthetic names in the demo.
 
-## Reproductor y preguntas de atención
+## Player and attention questions
 
-La vista usa un único `<video>` HTML5 propio, con controles accesibles, atribución y `object-fit: contain`. Los formatos 16:9 y 9:16 ilustran orientaciones. Usar la proporción original de los metadatos, también para archivos con otras proporciones, y calcular el espacio por el área disponible. Mantener identidad del nodo, tiempo y estado de reproducción al mostrar, esconder, responder o desactivar la tarjeta.
+The view uses a single custom HTML5 `<video>` element with accessible controls, attribution and `object-fit: contain`. The 16:9 and 9:16 formats illustrate orientations. Use the original aspect ratio from metadata, including for other formats, and calculate layout from available space. Keep the same video element, time and playback state when showing, hiding, answering or disabling the card.
 
-| Vídeo | Área disponible | Imagen | Tarjeta de atención |
+| Video | Available area | Image | Attention question card |
 | --- | --- | --- | --- |
-| Horizontal | Apaisada | Máxima superficie compatible | Translúcida a la derecha, sobre la imagen, conservando controles. Ocultar hacia la derecha, recuperar hacia dentro |
-| Horizontal | Vertical | Ancho disponible arriba | Debajo, fuera de la imagen |
-| Vertical | Vertical | Máxima superficie compatible | Translúcida desde abajo, por encima de controles. Ocultar hacia abajo, recuperar hacia arriba |
-| Vertical | Apaisada | Máxima altura compatible | Lateral en el espacio sobrante, fuera de la imagen |
+| Landscape | Landscape | Largest area that fits | Translucent overlay on the right of the image, with controls accessible. Hide to the right and restore inward |
+| Landscape | Portrait | Available width at the top | Below, outside the image |
+| Portrait | Portrait | Largest area that fits | Translucent overlay from below, above the controls. Hide downward and restore upward |
+| Portrait | Landscape | Greatest height that fits | Beside the video in the remaining space, outside the image |
 
-Mantener una sola tarjeta y como máximo la última pregunta pendiente. Dar controles visibles «Ocultar» y «Recuperar pregunta» como alternativa a gestos. La tarjeta permite ignorar, responder y recibir feedback breve antes de recogerse. El contenido sigue reproduciéndose y la selección respondida no es recuperable. No interceptar interacciones fuera de la tarjeta. Si el espacio exterior es insuficiente, suspender la tarjeta conservando la reproducción. Las filas exteriores reservan su disposición independientemente de que haya pregunta.
+Keep one card and at most the latest pending question. Provide visible “Ocultar” (Hide) and “Recuperar pregunta” (Restore question) controls as alternatives to gestures. The card lets users ignore or answer the question and receive brief feedback before it closes. Playback continues, and an answered question cannot be restored. Allow interactions outside the card. If there is insufficient space outside the video, suspend the card while playback continues. Layouts that place the card outside the image reserve their space whether a question is present or absent.
 
-Pantalla completa del contenedor cuando esté disponible, con la misma matriz y salida visible. Admitir giro manual. En pantalla completa nativa exclusivamente audiovisual, suspender preguntas y navegación y restaurar el contexto al volver sin acumular preguntas. Los botones de las maquetas no prueban APIs de navegador. La [matriz de pruebas](docs/TEST_PLAN.md) define la validación en dispositivo.
+Use container fullscreen when available, with the same matrix and a visible exit control. Allow manual rotation. In native video-only fullscreen, suspend questions and navigation and restore context on exit without queuing questions. Browser APIs require verification beyond the controls drawn in the mockups. The [test matrix](docs/TEST_PLAN.md) defines device validation.
 
-## Pantallas y referencias locales
+## Screens and local references
 
-Capturas derivadas de los veinte HTML del ZIP. Conservan su jerarquía y tokens. Las seis imágenes vinculadas a un alojamiento externo se sustituyeron por fotogramas neutros. Los correos y apellidos de ejemplo del tablero se generalizaron. La exportación contenía estilos y scripts, pero carecía de imágenes binarizadas, capturas originales y fichas `components/*.html`. Estas referencias WebP se abren sin red y sirven para reconstruir componentes. Los anchos base son 390 px en móvil, 844 px en móvil apaisado y 1440 px en escritorio.
+The screenshots are derived from the twenty HTML files in the ZIP and preserve their hierarchy and tokens. Six externally hosted images were replaced with neutral frames. Sample email addresses and surnames on the board were generalized. The export included styles and scripts and lacked embedded image binaries, original screenshots and `components/*.html` sheets. These WebP references open offline and support component reconstruction. Base widths are 390 px on mobile, 844 px on landscape mobile and 1440 px on desktop.
 
-| Pantalla o variante | Referencia | Aplicación |
+| Screen or variant | Reference | Application |
 | --- | --- | --- |
-| Acceso | [Móvil](docs/design/stitch/acceso.webp) | Inicio de sesión y entrada al registro por correo. Añadir registro, validación y error accesible |
-| Mis cursos | [Móvil](docs/design/stitch/mis-cursos-movil.webp) · [Escritorio](docs/design/stitch/mis-cursos-escritorio.webp) | Una lista de cinco bandas lógicas sin secciones visibles. Añadir aviso de compra simulada y actualización tras concesión |
-| Curso plano | [Móvil](docs/design/stitch/curso-plano.webp) | Vídeos directos, reanudar y estado visto. Ordinal solo en modo fijo y sin cabecera separada de vistos |
-| Curso con temas | [Móvil](docs/design/stitch/curso-tematico-movil.webp) · [Escritorio](docs/design/stitch/curso-tematico-escritorio.webp) | Temas y vídeos con modo independiente. Distribución maestro–detalle en escritorio |
-| Vídeo horizontal en área vertical | [Móvil](docs/design/stitch/video-horizontal-vertical.webp) | Tarjeta y acciones debajo del vídeo |
-| Vídeo horizontal en área apaisada | [Escritorio](docs/design/stitch/video-horizontal-horizontal.webp) | Tarjeta superpuesta a la derecha |
-| Vídeo vertical en área vertical | [Móvil](docs/design/stitch/video-vertical-vertical.webp) | Tarjeta superpuesta desde abajo |
-| Vídeo vertical en área apaisada | [Escritorio](docs/design/stitch/video-vertical-horizontal.webp) | Tarjeta fuera del vídeo, en el lateral libre |
-| Pantalla completa | [Escritorio](docs/design/stitch/pantalla-completa-escritorio.webp) · [Móvil apaisado](docs/design/stitch/pantalla-completa-movil-horizontal.webp) | Contenedor propio. Añadir modo vertical y retorno desde modo nativo con las reglas anteriores |
-| Evaluaciones | [Inicial y final](docs/design/stitch/evaluaciones.webp) | Entrada por menú. Añadir cuestionario, mejor nota e intentos restantes |
-| Foro | [Hilos y respuestas](docs/design/stitch/foro.webp) | Anidación, rol, respuestas y actividad propagada. Identificar intervenciones de IA y datos simulados |
-| Progreso, perfil y certificados | [Móvil](docs/design/stitch/progreso-perfil-certificados.webp) | Progreso, superación y emisión son estados distintos. Añadir vista pública de verificación |
-| Edición docente | [Móvil](docs/design/stitch/docente-edicion-movil.webp) · [Escritorio](docs/design/stitch/docente-edicion-escritorio.webp) | Canónico, publicación, interruptores por lista y banco de preguntas solo para docentes asignados |
-| Seguimiento docente | [Móvil](docs/design/stitch/docente-seguimiento-movil.webp) · [Escritorio](docs/design/stitch/docente-seguimiento-escritorio.webp) | Informe individual. Separar hechos, estimación, confianza y ausencia de datos |
-| Administración | [Escritorio](docs/design/stitch/administracion.webp) | Navegación lateral. Añadir vistas de usuarios, roles, registro de cursos y concesiones antes de ampliar IA |
+| Sign-in | [Mobile](docs/design/stitch/acceso.webp) | Login and access to email registration. Add registration, validation and accessible errors |
+| My Courses | [Mobile](docs/design/stitch/mis-cursos-movil.webp) · [Desktop](docs/design/stitch/mis-cursos-escritorio.webp) | One list with five logical groups and no visible sections. Add a simulated purchase notice and refresh after a grant |
+| Flat course | [Mobile](docs/design/stitch/curso-plano.webp) | Direct video list, resume and watched state. Show ordinals only in fixed mode and keep watched items in the same section |
+| Topic-based course | [Mobile](docs/design/stitch/curso-tematico-movil.webp) · [Desktop](docs/design/stitch/curso-tematico-escritorio.webp) | Topics and videos have independent modes. Use a master–detail layout on desktop |
+| Landscape video in a portrait area | [Mobile](docs/design/stitch/video-horizontal-vertical.webp) | Card and actions below the video |
+| Landscape video in a landscape area | [Desktop](docs/design/stitch/video-horizontal-horizontal.webp) | Card overlaid on the right |
+| Portrait video in a portrait area | [Mobile](docs/design/stitch/video-vertical-vertical.webp) | Card overlaid from the bottom |
+| Portrait video in a landscape area | [Desktop](docs/design/stitch/video-vertical-horizontal.webp) | Card outside the video in the free space beside it |
+| Fullscreen | [Desktop](docs/design/stitch/pantalla-completa-escritorio.webp) · [Landscape mobile](docs/design/stitch/pantalla-completa-movil-horizontal.webp) | Custom container. Add portrait mode and restoration after native fullscreen using the rules above |
+| Assessments | [Initial and final](docs/design/stitch/evaluaciones.webp) | Access via menu. Add questionnaire, best score and remaining attempts |
+| Forum | [Threads and replies](docs/design/stitch/foro.webp) | Nesting, roles, replies and propagated activity. Identify AI interventions and simulated data |
+| Progress, profile and certificates | [Mobile](docs/design/stitch/progreso-perfil-certificados.webp) | Progress, passing and issuance are distinct states. Add public verification |
+| Teacher editing | [Mobile](docs/design/stitch/docente-edicion-movil.webp) · [Desktop](docs/design/stitch/docente-edicion-escritorio.webp) | Canonical order, publishing, per-list toggles and a question bank for assigned teachers only |
+| Teacher monitoring | [Mobile](docs/design/stitch/docente-seguimiento-movil.webp) · [Desktop](docs/design/stitch/docente-seguimiento-escritorio.webp) | Individual report. Distinguish facts, estimates, confidence and missing data |
+| Administration | [Desktop](docs/design/stitch/administracion.webp) | Side navigation. Add users, roles, course records and grants before expanding AI |
 
-## Reconciliación con las especificaciones
+## Alignment with the specifications
 
-| Hallazgo en el tablero o la bitácora | Regla de implementación |
+| Finding in the board or project log | Implementation rule |
 | --- | --- |
-| Nota de Stitch sobre controles de YouTube. El enunciado permitía ese proveedor | Reproductor propio HTML5 y fuentes autorizadas externas. Las maquetas de controles ilustran disposición, no un proveedor. HU-07, HU-09, RNF-08/11 |
-| El tablero evita ordinales de forma general y alguna lista agrupa los vistos | Ordinal generado y orden canónico completo en fijo. Adaptativo sin ordinales, continuación y vistos al final en la misma lista. Editor canónico. HU-37/39/49 |
-| Mis cursos del boceto enseña un orden ilustrativo y la bienvenida carece de vista propia | Orden exacto del [catálogo](docs/specs/catalogo.md) para los tres roles. Bienvenida textual y foro general con lectura automática. Tarjeta bloqueada operable con aviso, sin abrir ficha ni registrar visita. HU-06/08/52 |
-| Administración enfatiza IA y el menú de seguimiento dibuja «Panel admin (PC)» | Mostrar ese enlace solo con rol administrativo. Implementar primero permisos y asignaciones múltiples. Edición e informes requieren asignación explícita aun para administradores. HU-02/42/44/50/51 |
-| Certificación parece una acción manual y el mockup no incluye la verificación externa | Emitir una vez al aprobar el final. «Copiar enlace» abre la verificación pública. Mantener una identificación mínima sintética. Blockchain queda como propuesta opcional del grupo. HU-13/32/33/34 |
-| Google, integraciones de IA, nombres de cursos, valores, badges y fotos son ejemplos | Usar correo y contraseña. Admitir los dos alias de ensayo en el acceso alojado. Aplicar los niveles de alcance del [PRD](docs/PRD.md), el [anexo audiovisual](docs/bitacora/480Academy-anexo-videos-demostrativos.md) y datos sintéticos. Distinguir el estado «Datos insuficientes» de cifras experimentales calculadas |
+| Stitch notes mention YouTube controls. The challenge brief allowed that provider | Use a custom HTML5 player and authorized external sources. The control mockups illustrate layout independently of provider. HU-07, HU-09, RNF-08/11 |
+| The board generally omits ordinals, and some lists group watched items | Fixed mode generates ordinals and shows the full canonical order. Adaptive mode omits ordinals, puts the item to resume first and watched items last in the same list. The editor uses canonical order. HU-37/39/49 |
+| The My Courses mockup shows illustrative ordering and Welcome lacks its own view | Follow the exact [catalog order](docs/specs/catalog.md) for all three roles. Provide text-based Welcome and a general forum with automatic read access. A locked card is operable and shows a notice without opening course details or recording a visit. HU-06/08/52 |
+| Administration emphasizes AI, and the monitoring menu draws “Panel admin (PC)” | Show that link only to administrators. Implement permissions and multiple assignments first. Editing and reporting require an explicit assignment even for administrators. HU-02/42/44/50/51 |
+| Certification appears to be manual, and the mockup omits external verification | Issue once on passing the final assessment. “Copiar enlace” (Copy link) opens public verification. Use minimal synthetic identification. Blockchain remains an optional group proposal. HU-13/32/33/34 |
+| Google, AI integrations, course names, values, badges and photos are examples | Use email and password. Support both trial aliases in hosted sign-in. Follow the scope levels in the [PRD](docs/PRD.md) and use the [media appendix](docs/bitacora/480Academy-anexo-videos-demostrativos.md) and synthetic data. Distinguish “Datos insuficientes” from calculated experimental figures |
 
-Usar estas referencias al implementar. Probar texto y foco con contenido largo, estados sin permiso, tarjetas sin imágenes y todas las posiciones del reproductor. La geometría del menú, opacidad y umbrales de gestos se afinan con esa revisión.
+Use these references during implementation. Test text and focus with long content, unauthorized states, cards without images and all player positions. Use that review to refine menu geometry, opacity and gesture thresholds.

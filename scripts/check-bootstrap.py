@@ -11,12 +11,14 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 LINK = re.compile(r"\]\(([^\s)]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
+NAMED_ANCHOR = re.compile(r'^<a name="([^"\s]+)"></a>$', re.MULTILINE)
 
 
 def heading_ids(path):
-    return {
+    source = path.read_text(encoding="utf-8")
+    return set(NAMED_ANCHOR.findall(source)) | {
         re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
-        for heading in HEADING.findall(path.read_text(encoding="utf-8"))
+        for heading in HEADING.findall(source)
     }
 
 
@@ -114,7 +116,8 @@ def check_ignore(errors):
 
 def main():
     documents = [*sorted(ROOT.glob("*.md")), *sorted((ROOT / "docs").glob("*.md")),
-                 *sorted((ROOT / "docs/specs").glob("*.md"))]
+                 *sorted((ROOT / "docs/specs").glob("*.md")),
+                 ROOT / "spikes/spike-01/README.md"]
     errors = []
     links = check_links(documents, errors)
     stories = check_stories(errors)

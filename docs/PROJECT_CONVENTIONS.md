@@ -1,48 +1,50 @@
-# Convenciones del proyecto
+# Project conventions
 
-**Proyecto** · 480Academy, maqueta educativa web y reputación simbólica, Grupo F de Hackado 2026. La documentación operativa mantiene el castellano de las fuentes y de la UI. El responsable de repositorio y el Grupo F mantienen la autoridad sobre alcance, acceso, presupuesto, aceptación y despliegue. [PRD](PRD.md) · [Hoja de acuerdos](bitacora/Hoja%20de%20acuerdos.pdf).
+**Project** · 480Academy, Group F's educational web prototype with symbolic reputation for Hackado 2026. The working documentation is in English. The interface, README files and historical project records retain their original language. The repository owner and Group F retain authority over scope, access, budget, acceptance and deployment. [PRD](PRD.md) · [Agreement sheet](bitacora/Hoja%20de%20acuerdos.pdf).
 
-Se aplica SDD Bootstrap v0.2 experimental, D01–D15, sobre un GitHub existente. D11–D15 se ensayan en este proyecto. Las fases de publicación, selección definitiva de stack y aprobación del host son decisiones del grupo. [Revisión experimental fijada](https://github.com/s1vh/sdd-bootstrap-skill/tree/6785b67decec54adb3a5f68fe64eeda45503b100).
+The project applies experimental SDD Bootstrap v0.2, D01–D15, to an existing GitHub repository. This project trials D11–D15. Release stages, final stack selection and hosting approval are group decisions. [Pinned experimental revision](https://github.com/s1vh/sdd-bootstrap-skill/tree/6785b67decec54adb3a5f68fe64eeda45503b100).
 
-## Guías y fuentes
+## Guides and sources
 
-| Documento | Responsabilidad |
+| Document | Responsibility |
 | --- | --- |
-| [README](../README.md), [AGENTS](../AGENTS.md), [CONTRIBUTING](../CONTRIBUTING.md) | Entrada, carga selectiva del contexto y colaboración |
-| [PRD](PRD.md), [bitácora](bitacora/) | Alcance y priorización de la demo, historias y fuentes históricas |
-| [DESIGN.md](../DESIGN.md), [referencias](design/stitch/) | Identidad, interacción y evidencia visual de Stitch |
-| [Arquitectura](ARCHITECTURE.md), [contrato de catálogo](specs/catalogo.md), [MCP](MCP.md) | Fronteras técnicas, reglas comprobables y acceso opcional a recursos externos |
-| [Backlog](BACKLOG.md), [pruebas](TEST_PLAN.md), [actualizaciones](UPDATES.md) | Dependencias, criterios de verificación y trabajo observado |
+| [README](../README.md), [AGENTS](../AGENTS.md), [CONTRIBUTING](../CONTRIBUTING.md) | Entry point, selective context loading and collaboration |
+| [PRD](PRD.md), [project log](bitacora/) | Demo scope and priorities, user stories and historical sources |
+| [DESIGN.md](../DESIGN.md), [references](design/stitch/) | Visual identity, interaction and Stitch design evidence |
+| [Architecture](ARCHITECTURE.md), [catalog contract](specs/catalog.md), [MCP](MCP.md) | Technical boundaries, testable rules and optional access to external resources |
+| [Backlog](BACKLOG.md), [tests](TEST_PLAN.md), [updates](UPDATES.md) | Dependencies, verification criteria and observed work |
 
-Mantener las fuentes históricas identificables. Ante contradicciones, revisar la fuente y registrar efecto sobre alcance o pruebas. Actualizar convenciones, rutas, contratos y criterios afectados en el mismo cambio. La bitácora de tareas vive en el repositorio con suficiente contexto para seguir desde otra sesión.
+Keep historical sources identifiable. When sources conflict, review the source and record the impact on scope or testing. Update affected conventions, paths, contracts and criteria in the same change. Keep the task log in the repository with enough context for another session to pick up the work.
 
-## Git y atribución
+<a name="git-y-atribución"></a>
 
-- El repositorio conserva su historia. `dev` es la integración de trabajo. `main` es la línea estable bajo control humano. Crear ramas de tarea desde `dev` y revisar la documentación específica del cambio.
-- Los agentes pueden integrar localmente tareas asignadas, completas y con controles baratos relevantes, con `git merge --no-ff`. Conservar commits originales, autoría y SHA de origen. Registrar rama, requisito/tarea, resultado de pruebas y límites. Mantener las ramas con trabajo único, revisión o comprobación pendiente.
-- Tras fusionar una rama auxiliar propia en `dev`, comprueba que su último commit sea ancestro de `dev` y elimínala en local con `git branch -d <rama>`. Si la integración requiere corregir un conflicto u otro problema, conserva la rama hasta resolverlo y verificar el merge.
-- Publicar o retirar ramas remotas de acuerdo con la autorización y comprobar el resultado. La promoción a `main`, la reescritura de historia, el gasto y la publicación de la aplicación requieren autorización específica. Desplegar desde un commit aprobado de `main`. Hacer ensayos locales con `dev` y ramas de tarea.
-- Registrar autor y committer efectivos. Añadir un trailer por cada agente que haya contribuido al commit. Para Sol, usar `Co-authored-by: Sol (GPT-6.2) @ Codex <sol-480academy@agents.invalid>`. Para los subagentes que intervengan, aplicar el mismo formato con su identidad efectiva, indicando el modelo y la plataforma cuando se conozcan y usando un buzón de proyecto inequívoco bajo `.invalid`.
-- Revisar `.gitignore` al introducir rutas de credenciales, caches o datos. El bootstrap verifica exclusiones del estado actual. Se versionan lockfiles, migraciones y fixtures sintéticas revisadas cuando se introduzcan.
+## Git and attribution
 
-## Harness y evidencia
+- The repository preserves its history. `dev` is the working integration branch. `main` is the stable line under human control. Create task branches from `dev` and review the documentation relevant to the change.
+- Agents may integrate assigned, completed tasks locally with `git merge --no-ff` after running the relevant inexpensive checks. Preserve original commits, authorship and source SHAs. Record the branch, requirement or task, test results and limitations. Keep branches with unique work or pending review or verification.
+- After merging your own auxiliary branch into `dev`, verify that its tip is an ancestor of `dev` and delete it locally with `git branch -d <branch>`. If integration requires resolving a conflict or other issue, keep the branch until the problem is resolved and the merge is verified.
+- Publish or remove remote branches as authorized and verify the result. Promotion to `main`, history rewrites, spending and publishing the app require specific authorization. Deploy from an approved `main` commit. Use `dev` and task branches for local rehearsals.
+- Record the actual author and committer. Add a trailer for each agent that contributed to the commit. For Sol, use `Co-authored-by: Sol (GPT-6.2) @ Codex <sol-480academy@agents.invalid>`. Use the same format for any subagents, with their actual identity, model and platform when known, and an unambiguous project mailbox under `.invalid`.
+- Review `.gitignore` when introducing paths for credentials, caches or data. The bootstrap checks the current exclusions. Track lockfiles, migrations and reviewed synthetic fixtures when introduced.
 
-| Pieza | Aplicación |
+## Harness and evidence
+
+| Component | Application |
 | --- | --- |
-| Guías | Enrutado por [AGENTS.md](../AGENTS.md), tareas acotadas, contratos y fuentes en Git |
-| Sensores iniciales | `python3 scripts/check-bootstrap.py`, `git diff --check`, revisión visual local y verificación de ascendencia |
-| Sensores al implementar | Pruebas unitarias e integración focalizadas por riesgo. Priorizar invariantes de catálogo, roles por recurso, intentos y telemetría. Conservar los comandos reproducibles que realmente se incorporen |
-| Límites de operación | Autorización humana para release, despliegue, gasto y credenciales. Permisos verificados en servidor al implementar. Contrato D15 y modo local por defecto |
-| Relevo | En PR o actualizaciones indicar requisito/tarea, SHA, archivos, resultado observado, límites y primera acción que queda. Registrar causas de fallos repetidos y añadir el control más pequeño que los detecte |
+| Guidance | Routing through [AGENTS.md](../AGENTS.md), scoped tasks, and contracts and sources in Git |
+| Initial checks | `python3 scripts/check-bootstrap.py`, `git diff --check`, local visual review and ancestry verification |
+| Implementation checks | Focused unit and integration tests based on risk. Prioritize catalog invariants, per-resource roles, attempts and telemetry. Keep reproducible commands for the checks actually introduced |
+| Operating limits | Human authorization for releases, deployment, spending and credentials. Verify permissions on the server during implementation. Follow the D15 contract and use local mode by default |
+| Handoff | Record the requirement or task, SHA, files, observed result, limitations and first outstanding action in the PR or updates. Record the causes of recurring failures and add the smallest check that catches them |
 
-Usar los [apuntes del evento](https://hackado2026-grupof.github.io/apuntes-harness-engineering/) como referencia de guías, sensores y límites. El bootstrap aporta una comprobación local. La instalación de CI, hooks, permisos de rama y reglas de ejecución dependerá de su autorización y verificación técnica. Las reglas de repositorio y la configuración de herramientas se evalúan por separado.
+Use the [event notes](https://hackado2026-grupof.github.io/apuntes-harness-engineering/) as a reference for guidance, checks and limits. The bootstrap provides a local check. Installing CI, hooks, branch permissions and execution rules depends on authorization and technical verification. Evaluate repository rules and tool configuration separately.
 
-Ejecutar comprobaciones focalizadas sobre cambios terminados. Si se propone una campaña extensa de balance, simulación o juego vinculada a la gamificación, identificar un checkpoint estable de `dev` y obtener autorización expresa antes de ejecutarla. Las pruebas unitarias de reputación, seguridad y datos son controles ordinarios. La aceptación de la demo registra las comprobaciones críticas completas o la excepción que apruebe el Grupo F.
+Run focused checks on completed changes. If an extensive balancing, simulation or playtesting campaign for gamification is proposed, identify a stable `dev` checkpoint and obtain explicit authorization before running it. Unit tests for reputation, security and data are routine checks. Demo acceptance records all critical checks or an exception approved by Group F.
 
-## Secretos, datos y licencias
+## Secrets, data and licenses
 
-La custodia de credenciales corresponde al operador autorizado. Mantener `/.secrets/`, `/secrets/`, entornos y claves fuera de Git. El acceso de agente a estos almacenes requiere autorización expresa y acotada al fin. La exclusión de Git reduce publicación accidental. Aplicar los límites de herramientas y del host para el acceso. Si hay una exposición, detener el flujo afectado y comunicarla sin repetir el valor.
+The authorized operator is responsible for credential custody. Keep `/.secrets/`, `/secrets/`, environment files and keys out of Git. Agent access to these stores requires explicit authorization limited to the purpose. Git exclusions reduce accidental publication. Apply tool and host access restrictions. If a secret is exposed, stop the affected workflow and report it without repeating the value.
 
-Preservar el [LICENSE Apache 2.0 ya existente](../LICENSE). Los medios externos mantienen sus licencias y atribuciones de origen. El [anexo](bitacora/480Academy-anexo-videos-demostrativos.md) registra procedencia y comprobaciones pendientes. Las referencias del tablero se han reconstruido como imágenes de interfaz a partir del ZIP suministrado, con material externo sustituido. Confirmar los derechos de cualquier nuevo recurso antes de redistribuirlo.
+Preserve the [existing Apache 2.0 license](../LICENSE). External media retain their original licenses and attribution. The [appendix](bitacora/480Academy-anexo-videos-demostrativos.md) records provenance and outstanding checks. The board references were reconstructed as interface images from the supplied ZIP, with external material replaced. Confirm the rights to any new asset before redistribution.
 
-Para acceso externo, registrar propósito, recursos, operaciones, secreto por referencia, alcance efectivo verificado o desconocido, evidencia y alternativa local. El contrato observado de Stitch vive en [MCP.md](MCP.md). Consultar fuentes en función de cambios o riesgos concretos. Mantener la solución portable entre agentes y clientes.
+For external access, record the purpose, resources, operations, secret reference, verified or unknown effective scope, evidence and local fallback. [MCP.md](MCP.md) records the observed Stitch contract. Consult sources where specific changes or risks warrant it. Keep the solution portable across agents and clients.

@@ -1,6 +1,6 @@
-# Contribuir a 480Academy
+# Contributing to 480Academy
 
-Escoge una tarea del [backlog](docs/BACKLOG.md), consulta su criterio de aceptación y abre una rama breve desde el `dev` vigente. Si una tarea introduce un contrato compartido, coordina sus entradas, salidas y pruebas con quienes trabajen en los módulos dependientes.
+Choose a task from the [backlog](docs/BACKLOG.md), review its acceptance criteria and create a short-lived branch from the current `dev`. If a task introduces a shared contract, coordinate inputs, outputs and tests with the people working on dependent modules.
 
 ```sh
 git fetch origin
@@ -9,11 +9,11 @@ git pull --ff-only origin dev
 git switch -c feat/TASK-01-catalogo
 ```
 
-En un clon nuevo, `git switch dev` puede crear el seguimiento de `origin/dev`. Comprueba tu rama antes de editar. Consulta [AGENTS.md](AGENTS.md) y las [convenciones](docs/PROJECT_CONVENTIONS.md).
+In a fresh clone, `git switch dev` can set up tracking of `origin/dev`. Check your branch before editing. See [AGENTS.md](AGENTS.md) and the [project conventions](docs/PROJECT_CONVENTIONS.md).
 
-1. Haz cambios acotados y verifica los casos afectados. Para esta base documental, ejecuta `python3 scripts/check-bootstrap.py` y `git diff --check`.
-2. Registra tarea, requisito, comandos y resultados observados en el PR o en [UPDATES.md](docs/UPDATES.md). Identifica limitaciones y añade contexto de relevo si queda trabajo.
-3. Integra de forma local los cambios verificados mediante `git merge --no-ff <rama>` sobre `dev`. Para colaboración remota, publica en las ramas autorizadas y usa un PR de destino `dev` con merge commit cuando haga falta revisión. Comprueba que el SHA de la rama queda como ancestro antes de retirar tu rama local integrada. Conserva ramas ajenas o requeridas por un PR abierto.
-4. Las propuestas de release se revisan con el Grupo F. La promoción de `dev` a `main` y el despliegue se autorizan explícitamente. Registra el SHA estable, las pruebas críticas y las instrucciones de recuperación.
+1. Keep changes focused and check the affected cases. For this documentation baseline, run `python3 scripts/check-bootstrap.py` and `git diff --check`.
+2. Record the task, requirement, commands and observed results in the PR or [UPDATES.md](docs/UPDATES.md). Document limitations and leave handoff context for outstanding work.
+3. Integrate verified changes locally with `git merge --no-ff <branch>` on `dev`. For remote collaboration, publish to authorized branches and use a PR targeting `dev` with a merge commit when review is needed. Verify that your merged branch's SHA is an ancestor before deleting it locally. Keep branches belonging to others or needed by an open PR.
+4. Review release proposals with Group F. Promotion from `dev` to `main` and deployment require explicit authorization. Record the stable SHA, critical checks and recovery instructions.
 
-Cuando falle un control repetible, corrige la causa y considera añadir la comprobación más pequeña que detecte la regresión. Las sesiones recuperan el contexto a partir del repositorio y de evidencias concretas.
+When a repeatable check fails, fix the cause and consider adding the smallest check that would catch the regression. Use the repository and concrete evidence to recover context between sessions.

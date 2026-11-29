@@ -1,39 +1,39 @@
 {
   "schema_version": "0.1-experimental",
   "capability_id": "CAP-DESIGN",
-  "intent": "Consultar el tablero de diseño y contrastar revisiones autorizadas",
+  "intent": "Read the design board and compare authorized revisions",
   "lifecycle": "engineering",
   "requirement_refs": ["REQ-03", "REQ-04", "RNF-09", "TASK-12"],
-  "decision_owner": "Grupo F, responsable del tablero",
-  "approval": "alcance declarado. Ejecución remota pendiente de autorización",
+  "decision_owner": "Group F, design board owner",
+  "approval": "Scope declared. Remote execution awaits authorization",
   "provider": "Google Stitch",
-  "transport": "MCP sobre HTTPS",
+  "transport": "MCP over HTTPS",
   "endpoint": "https://stitch.googleapis.com/mcp",
   "resource": {
     "kind": "design-project",
     "name": "480Academy Design System",
     "id": "9338956345887203749",
     "screen_ids": [],
-    "screen_binding_status": "pendiente de cotejo y aprobación",
-    "live_revision": "no verificada"
+    "screen_binding_status": "Awaiting verification and approval",
+    "live_revision": "Unverified"
   },
   "auth": {
     "method": "api-key",
     "secret_ref": "env:STITCH_API_KEY",
-    "account_role": "operador humano autorizado para leer el tablero"
+    "account_role": "Human operator authorized to read the design board"
   },
   "permissions": {
     "operations": ["read"],
     "tools": ["get_project", "list_screens", "get_screen"],
-    "requested_scope": "solo el proyecto declarado y pantallas vinculadas y aprobadas",
-    "actual_credential_scope": "desconocido",
-    "resource_enforcement": "no verificada. El filtro de herramientas es declarativo",
+    "requested_scope": "Only the declared project and its linked, approved screens",
+    "actual_credential_scope": "Unknown",
+    "resource_enforcement": "Unverified. The tool filter is declarative",
     "strict_isolation_required": null,
-    "remote_use": "inactivo hasta aprobación de riesgo residual o verificación de aislamiento",
-    "get_screen_gate": "autorizar IDs explícitos vinculados al proyecto antes de invocar"
+    "remote_use": "Disabled pending residual risk approval or isolation verification",
+    "get_screen_gate": "Authorize explicit IDs linked to the project before calling the tool"
   },
   "client": {
-    "status": "no configurado por este repositorio",
+    "status": "This repository does not configure a client",
     "example": "docs/mcp/stitch.codex.example.toml"
   },
   "fallback": {
@@ -42,13 +42,13 @@
     "snapshot_date": "2026-11-28",
     "sha256": "c11ab61c1d3870b3e45df5f5018970d883530b88e5535c70cebe9a231402d554",
     "screen_count": 20,
-    "authority": "exportación entregada para el bootstrap. Comportamiento según PRD y bitácora vigente"
+    "authority": "Export supplied for the bootstrap. The PRD and current project log define behavior"
   },
   "readiness": {
     "required_for_current_task": false,
-    "live_access": "inactivo",
-    "metadata_evidence": "consultas mediante Codex verificadas según el responsable",
-    "asset_retrieval": "pendiente de verificación",
-    "resource_isolation": "pendiente de verificación"
+    "live_access": "Disabled",
+    "metadata_evidence": "The board owner reported successful queries through Codex",
+    "asset_retrieval": "Awaiting verification",
+    "resource_isolation": "Awaiting verification"
   }
 }

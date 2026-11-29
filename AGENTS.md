@@ -1,19 +1,19 @@
-# 480Academy · Instrucciones para agentes
+# 480Academy · Instructions for agents
 
-Repo de la maqueta del Grupo F para el 30/11/2026. Comienza por el encargo y consulta sus secciones relevantes.
+Repository for Group F's prototype for 30 November 2026. Start with the assignment and consult the relevant sections.
 
-| Trabajo | Referencias |
+| Work | References |
 | --- | --- |
-| Alcance, dependencias o tarea inicial | [PRD](docs/PRD.md) · [Backlog](docs/BACKLOG.md) |
-| Interfaz y reproducción | [DESIGN.md](DESIGN.md) · [Pruebas](docs/TEST_PLAN.md) |
-| Catálogo y orden | [Contrato del catálogo](docs/specs/catalogo.md) |
-| Permisos, persistencia, despliegue | [Arquitectura](docs/ARCHITECTURE.md) |
-| Colaboración y relevo | [Convenciones](docs/PROJECT_CONVENTIONS.md) · [Evidencia](docs/UPDATES.md) |
-| Referencia de Stitch | [Contrato MCP](docs/MCP.md) · [Diseño local](DESIGN.md#pantallas-y-referencias-locales) |
+| Scope, dependencies or first task | [PRD](docs/PRD.md) · [Backlog](docs/BACKLOG.md) |
+| Interface and playback | [DESIGN.md](DESIGN.md) · [Tests](docs/TEST_PLAN.md) |
+| Catalog and ordering | [Catalog contract](docs/specs/catalog.md) |
+| Permissions, persistence and deployment | [Architecture](docs/ARCHITECTURE.md) |
+| Collaboration and handoff | [Conventions](docs/PROJECT_CONVENTIONS.md) · [Evidence](docs/UPDATES.md) |
+| Stitch reference | [MCP contract](docs/MCP.md) · [Local design](DESIGN.md#screens-and-local-references) |
 
-- Usa ramas de tarea desde `dev`. Integra cambios completos y comprobados con merge sin squash. Promover a `main` y desplegar requieren autorización específica. Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
-- Ejecuta `python3 scripts/check-bootstrap.py` si cambias documentación o referencias de diseño y las comprobaciones focalizadas relevantes si cambias código. Registra resultados y pendientes en [UPDATES.md](docs/UPDATES.md).
-- Comprueba roles y permisos por usuario y curso en servidor. Preserva la distinción entre administración y docencia asignada. Usa datos sintéticos y conserva los documentos históricos.
-- Requiere autorización humana explícita y acotada para abrir, inspeccionar, indexar, copiar o transmitir `/.secrets/`, `/secrets/`, credenciales o sus valores. Mantén referencias sin valores en los archivos versionados. Si aparece un secreto, detén la operación y avisa sin reproducirlo.
-- Usa el diseño local por defecto. Para Stitch remoto, consulta el contrato D15, limita IDs y operaciones al alcance autorizado y detente ante cuenta, recurso u origen inesperados. Las muestras de configuración son inertes.
-- Escala discrepancias de alcance, seguridad o gasto con la fuente y su impacto. Actualiza en el mismo cambio la especificación, prueba y ruta documental afectadas.
+- Create task branches from `dev`. Integrate completed, verified changes with a merge commit. Promotion to `main` and deployment require specific authorization. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Run `python3 scripts/check-bootstrap.py` when changing documentation or design references. Run the relevant focused checks when changing code. Record results and outstanding work in [UPDATES.md](docs/UPDATES.md).
+- Verify roles and permissions on the server for each user and course. Preserve the distinction between administration and assigned teaching. Use synthetic data and preserve historical documents.
+- Explicit, narrowly scoped human authorization is required to open, inspect, index, copy or transmit `/.secrets/`, `/secrets/`, credentials or credential values. Keep references without values in tracked files. If a secret appears, stop the operation and report it without reproducing it.
+- Use the local design by default. For remote Stitch access, consult the D15 contract, limit IDs and operations to the authorized scope, and stop if the account, resource or origin is unexpected. Configuration samples are inactive.
+- Escalate discrepancies in scope, security or spending with the source and impact. Update the affected specification, test and documentation path in the same change.

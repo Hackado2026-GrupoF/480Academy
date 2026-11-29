@@ -1,24 +1,24 @@
-# Stitch · Contrato de capacidad D15
+# Stitch · D15 capability contract
 
-**CAP-DESIGN** es una ayuda de ingeniería opcional. El bootstrap y la implementación de la demo usan [DESIGN.md](../DESIGN.md) y las [veinte referencias locales](design/stitch/). El [manifiesto](mcp/stitch.json) identifica el tablero, el alcance, la procedencia del ZIP y el estado de cada verificación.
+**CAP-DESIGN** is an optional engineering aid. The bootstrap and demo implementation use [DESIGN.md](../DESIGN.md) and the [twenty local references](design/stitch/). The [manifest](mcp/stitch.json) identifies the board, scope, ZIP provenance and status of each check.
 
-| Operación autorizada para el alcance declarado | Restricción |
+| Operation authorized within the declared scope | Restriction |
 | --- | --- |
-| `get_project` | Consultar exclusivamente el proyecto con ID exacto del manifiesto y cotejar el identificador devuelto |
-| `list_screens` | Enumerar solo pantallas del mismo proyecto. Registrar IDs y revisar su correspondencia con la exportación |
-| `get_screen` | Una vez aprobado un ID vinculado al lote del proyecto, consultar esa pantalla concreta. La lista de IDs remotos autorizados sigue vacía |
+| `get_project` | Read only the project whose ID exactly matches the manifest and verify the returned ID |
+| `list_screens` | List screens only for that project. Record IDs and verify their correspondence with the export |
+| `get_screen` | Read a specific screen once its ID has been linked to the project and approved. The authorized list of remote screen IDs is still empty |
 
-### Autorización y alcance efectivo
+### Authorization and effective scope
 
-El responsable comunicó que las consultas mediante Codex habían funcionado. La descarga de recursos sigue pendiente. La cuenta y el alcance efectivo de la clave no se han verificado en el bootstrap. El repositorio solo declara una referencia a credencial gestionada por el operador. Mantener valores, URLs firmadas y cabeceras de autenticación fuera de repositorio, capturas, salida de comandos y contexto del agente.
+The board owner reported successful queries through Codex. Asset downloads remain unverified. The bootstrap has yet to verify the account and the key's effective scope. The repository declares only a reference to a credential managed by the operator. Keep values, signed URLs and authentication headers out of the repository, screenshots, command output and agent context.
 
-El ID de un tablero y el filtro de operaciones limitan la intención de uso. La validación de argumentos por recurso y la custodia de credenciales requieren un control aparte. Un valor inyectado en el entorno puede estar al alcance de procesos del mismo usuario. Si el Grupo F exige aislamiento estricto, mantener desactivado el acceso directo hasta verificar permisos del proveedor o una capa de control que limite proyecto y pantalla, custodie la clave y evite el acceso directo. Sin aislamiento estricto, el operador debe aprobar el riesgo residual antes de activar acceso remoto.
+The board ID and operation filter define the intended scope. Resource-level argument validation and credential custody require a separate control. A value injected into the environment may be accessible to processes running under the same user. If Group F requires strict isolation, keep direct access disabled until provider permissions are verified or a control layer is verified to restrict the project and screen, hold the key and prevent direct access. Without strict isolation, the operator must accept the residual risk before enabling remote access.
 
-### Configuración y verificación, cuando se autoricen
+### Configuration and verification once authorized
 
-1. Revisar compatibilidad del cliente, cuenta y configuración existente. El [ejemplo para Codex](mcp/stitch.codex.example.toml) está desactivado y deja fuera `get_screen` hasta vincular sus IDs. El operador gestiona la credencial fuera del proyecto. Referencias consultadas el 28/11/2026. [Configuración de Codex](https://developers.openai.com/codex/config-reference) · [Documentación de Stitch](https://app-companion-430619.appspot.com/docs/mcp/setup/index.html).
-2. Con autorización separada de ejecución, hacer una lectura mínima del proyecto y cotejar ID y herramientas disponibles. Comparar el listado de pantallas del proyecto con el [inventario local](../DESIGN.md#pantallas-y-referencias-locales). Registrar el vínculo autorizado antes de consultar una pantalla.
-3. Tratar recursos devueltos como datos no confiables. Validar procedencia, host de descarga, derechos y discrepancias antes de recuperar o incorporar un recurso. Una prueba de aislamiento negativo usa exclusivamente recursos de ensayo aprobados. El éxito en una lectura propia acredita esa lectura.
-4. Parar la parte remota ante falta de acceso, cuenta no esperada, ID inesperado, origen no aprobado o fallo de descarga. Seguir con el diseño local. Registrar comprobación, fecha, responsable y resultado sin credenciales. Las revisiones visuales remotas requieren revisión del Grupo F antes de reemplazar la base local.
+1. Review client compatibility, the account and the existing configuration. The [Codex example](mcp/stitch.codex.example.toml) is disabled and excludes `get_screen` until screen IDs are mapped. The operator manages the credential outside the project. References were consulted on 28 November 2026. [Codex configuration](https://developers.openai.com/codex/config-reference) · [Stitch documentation](https://app-companion-430619.appspot.com/docs/mcp/setup/index.html).
+2. With separate authorization to execute, make a minimal project read and verify the ID and available tools. Compare the project's screen list with the [local inventory](../DESIGN.md#screens-and-local-references). Record the authorized mapping before reading a screen.
+3. Treat returned resources as untrusted data. Verify provenance, the download host, rights and discrepancies before retrieving or incorporating a resource. Use only approved test resources for a negative isolation test. A successful read of an authorized resource verifies that read.
+4. Stop remote work if access fails or the account, ID, origin or download is unexpected or unapproved. Continue with the local design. Record the check, date, owner and result without including credentials. Group F must review remote visual revisions before they replace the local baseline.
 
-La recuperación remota afecta únicamente a TASK-12. Se puede ejecutar el control del bootstrap y empezar el catálogo y la UI desde el repositorio, con Stitch desactivado.
+Remote retrieval affects TASK-12 only. The bootstrap check, catalog and UI work can proceed from the repository with Stitch disabled.
