@@ -204,3 +204,7 @@ El formulario público redirigió a «Mis cursos» con `303` para los tres perfi
 ### Sincronización de las ramas del piloto
 
 El candidato de `dev` en `d2b80ba` incorpora la evidencia de publicación y recuperación del acceso. La comparación con `main` en `c159b52` confirmó que las diferencias se limitan a `docs/BACKLOG.md` y `docs/UPDATES.md`. Las once ramas locales de tarea ya estaban integradas en `dev`. Pasaron `git diff --check` y `python3 scripts/check-bootstrap.py`. Si la nueva publicación presenta una incidencia, Vercel conserva `c159b52` como punto de recuperación del dominio. [Despliegue de referencia](https://vercel.com/catcrok-studio/hackado-480academy/CKS678LRoReF5uWEua1PUEZtqWGd)
+
+## 29 de noviembre de 2026 · Retirada de ramas auxiliares
+
+La convención de Git exige retirar en local las ramas auxiliares propias tras verificar su integración en `dev`. Pasaron `git diff --check` y `python3 scripts/check-bootstrap.py`. [Git y atribución](PROJECT_CONVENTIONS.md#git-y-atribución)
