@@ -27,5 +27,6 @@
   onProgress={(event) => send('progress', event)}
   onSeen={(seen) => send('seen', { seen })}
   onPreference={(enabled) => send('preference', { enabled })}
+  onQuestion={(cue) => send('question', cue)}
   onAnswer={(answer) => send('answer', answer)}
 />

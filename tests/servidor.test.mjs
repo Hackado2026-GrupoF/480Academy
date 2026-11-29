@@ -74,7 +74,7 @@ test('la ruta de recurso revalida el curso real y conserva las visitas bajo revo
   assert.equal((await academy.getCatalog(student)).find(({ id }) => id === 'mecanica').group, 4);
   const video = await academy.getVideo(student, 'mecanica', 'diferencial');
   assert.deepEqual(video.progress, { resumeSeconds: 0, seen: false, seenOrigin: null, revision: 0 });
-  assert.deepEqual(Object.keys(video.questions[0]).sort(), ['atSeconds', 'id', 'options', 'prompt']);
+  assert.deepEqual(video.questions[0], { id: 'p0:diferencial:8', atSeconds: 8, everySeconds: null, untilSeconds: 45.79 });
   await academy.setReadGrant(admin, student, 'mecanica', false);
   await assert.rejects(academy.withVideoAccess(student, 'mecanica', 'diferencial', () => 'inesperado'), status(403));
   assert.equal((await academy.getCatalog(student)).find(({ id }) => id === 'mecanica').group, 5);

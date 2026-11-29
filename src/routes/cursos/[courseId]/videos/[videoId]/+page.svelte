@@ -13,6 +13,9 @@
       <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/temas/' + encodeURIComponent(data.video.topicId)}>Volver al tema</a>
     {/if}
     <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/foro'}>Foro del curso</a>
+    {#if data.course.mayEdit}
+      <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/editar/preguntas'}>Editar banco de preguntas</a>
+    {/if}
   </nav>
   {#key data.video.id}
     <Leccion
