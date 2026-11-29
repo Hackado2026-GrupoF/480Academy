@@ -1,4 +1,5 @@
 import { AcademiaError } from './academia.mjs';
+import { getAnalyticsSubject } from './observaciones.mjs';
 
 function mergeRanges(stored, observed) {
   const merged = [];
@@ -26,6 +27,35 @@ function progressInput(input, duration) {
     if (interval[0] < duration) ranges.push([interval[0], Math.min(interval[1], duration)]);
   }
   return { resumeSeconds: Math.min(resumeSeconds, duration), ranges, started: started === true, ended };
+}
+
+function observationInput(batch, duration) {
+  const validId = typeof batch?.id === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/iu.test(batch.id);
+  if (!validId) throw new AcademiaError(400, 'Observación de vídeo no válida.');
+  const { pauses, seeks, replays, rates, visibleSeconds, hiddenSeconds, idleSeconds } = batch;
+  if (![pauses, seeks, replays].every((count) => Number.isInteger(count) && count >= 0 && count <= 600) ||
+      !Array.isArray(rates) || rates.length > 12 || !rates.every((rate) => Number.isFinite(rate) && rate > 0 && rate <= 16) ||
+      ![visibleSeconds, hiddenSeconds, idleSeconds].every((seconds) => Number.isFinite(seconds) && seconds >= 0 && seconds <= 300) ||
+      idleSeconds > visibleSeconds) {
+    throw new AcademiaError(400, 'Observación de vídeo no válida.');
+  }
+  const { resumeSeconds, ranges, started, ended } = progressInput(batch, duration);
+  return { resumeSeconds, intervals: ranges, started, ended, pauses, seeks, replays,
+    rates: [...new Set(rates)], visibleSeconds, hiddenSeconds, idleSeconds };
+}
+
+async function saveObservations(tx, userId, video, batches) {
+  if (batches === undefined) return;
+  if (!Array.isArray(batches) || batches.length > 8) throw new AcademiaError(400, 'Observaciones de vídeo no válidas.');
+  if (!batches.length) return;
+  const subject = await getAnalyticsSubject(tx, userId);
+  for (const batch of batches) {
+    const observation = observationInput(batch, video.durationSeconds);
+    await tx.query(
+      `INSERT INTO academy.video_observation_batches (subject_id, video_id, batch_id, observation)
+       VALUES ($1,$2,$3,$4::jsonb) ON CONFLICT DO NOTHING`, [subject, video.id, batch.id, JSON.stringify(observation)],
+    );
+  }
 }
 
 async function lockProgress(tx, userId, videoId, revision) {
@@ -62,6 +92,7 @@ export async function saveProgress(tx, userId, video, input) {
     [userId, video.id, resumeSeconds, JSON.stringify(history), JSON.stringify(seenRanges),
       started, current.seen || autoSeen, autoSeen ? 'automatic' : current.seen_origin, autoSeen],
   );
+  await saveObservations(tx, userId, video, input.observations);
   return result;
 }
 

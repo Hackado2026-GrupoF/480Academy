@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { forumView } from './foro.mjs';
 import { ordenarLista, proyectarCatalogo, resumirTema } from '../domain/catalogo.mjs';
+import { videoQuestionCues } from './bancos-preguntas.mjs';
 
 const roles = new Set(['student', 'teacher', 'admin']);
 const modes = new Set(['fixed', 'adaptive']);
@@ -310,10 +311,7 @@ export function createAcademia(db) {
         const { rows: [preference] } = await tx.query(
           'SELECT enabled FROM academy.question_preferences WHERE user_id = $1', [userId],
         );
-        const { rows } = await tx.query(
-          'SELECT q.id, q.at_seconds, q.prompt, q.options FROM academy.questions q LEFT JOIN academy.question_answers a ON a.user_id = $1 AND a.question_id = q.id WHERE q.video_id = $2 AND a.user_id IS NULL ORDER BY q.at_seconds, q.id',
-          [userId, videoId],
-        );
+        const questions = await videoQuestionCues(tx, video);
         await recordVisit(tx, userId, courseId);
         return {
           course,
@@ -324,9 +322,7 @@ export function createAcademia(db) {
             seenOrigin: stored?.seen_origin ?? null,
             revision: stored?.revision ?? 0,
           },
-          questions: rows.map(({ id, at_seconds, prompt, options }) => ({
-            id, atSeconds: at_seconds, prompt, options: options.map(({ id: optionId, text }) => ({ id: optionId, text })),
-          })),
+          questions,
           questionsEnabled: preference?.enabled ?? true,
         };
       });

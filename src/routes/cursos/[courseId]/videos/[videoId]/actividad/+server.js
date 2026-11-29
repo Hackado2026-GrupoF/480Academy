@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { AcademiaError } from '$lib/server/academia.mjs';
 import { answerQuestion, saveProgress, saveQuestionsPreference, saveSeen } from '$lib/server/actividad.mjs';
+import { answerVideoQuestion, startVideoQuestion } from '$lib/server/preguntas-video.mjs';
 
 function respond(data, status = 200) {
   return json(data, { status, headers: { 'cache-control': 'private, no-store' } });
@@ -26,7 +27,10 @@ export async function POST({ locals, params, request, url }) {
         case 'progress': return saveProgress(tx, userId, video, input);
         case 'seen': return saveSeen(tx, userId, video.id, input);
         case 'preference': return saveQuestionsPreference(tx, userId, input.enabled);
-        case 'answer': return answerQuestion(tx, userId, video.id, input);
+        case 'question': return startVideoQuestion(tx, userId, video, input);
+        case 'answer': return Object.hasOwn(input, 'appearanceId')
+          ? answerVideoQuestion(tx, userId, video, input)
+          : answerQuestion(tx, userId, video.id, input);
         default: throw new AcademiaError(400, 'Actividad no válida.');
       }
     });

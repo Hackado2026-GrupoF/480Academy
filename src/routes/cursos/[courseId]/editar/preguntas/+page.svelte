@@ -1,0 +1,147 @@
+<script>
+  import { enhance } from '$app/forms';
+
+  let { data, form } = $props();
+  let courseUrl = $derived('/cursos/' + encodeURIComponent(data.course.id));
+</script>
+
+<svelte:head><title>Bancos de preguntas · {data.course.title} · 480Academy</title></svelte:head>
+
+{#snippet pregunta(bankId, question)}
+  <form class="fields" method="POST" action="?/question" use:enhance>
+    <input type="hidden" name="bankId" value={bankId} />
+    {#if question}
+      <input type="hidden" name="questionId" value={question.id} />
+      <input type="hidden" name="version" value={question.version} />
+    {/if}
+    <label>Enunciado <textarea name="prompt" required maxlength="500" rows="2" value={question?.prompt ?? ''}></textarea></label>
+    <label>Opciones, una por línea <textarea name="options" required maxlength="1325" rows="3"
+      value={question?.options.map(({ text }) => text).join('\n') ?? ''}></textarea></label>
+    <label>Número de línea de la opción correcta
+      <input name="correct" type="number" min="1" max="6" required
+        value={question ? question.options.findIndex(({ id }) => id === question.correctOptionId) + 1 : ''} />
+    </label>
+    <label>Comentario de respuesta <textarea name="feedback" maxlength="500" rows="2" value={question?.feedback ?? ''}></textarea></label>
+    <button class="primary-button">{question ? 'Guardar cambios' : 'Crear pregunta'}</button>
+  </form>
+{/snippet}
+
+<main class="page-shell editor">
+  <a href={courseUrl + '/editar'}>Volver al editor del curso</a>
+  <h1>Bancos de preguntas</h1>
+  {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
+  {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
+
+  <section class="panel">
+    <h2>Crear banco</h2>
+    <form method="POST" action="?/bank" class="fields" use:enhance>
+      <label>Nombre <input name="name" required maxlength="120" /></label>
+      <button class="primary-button">Crear banco</button>
+    </form>
+  </section>
+
+  {#each data.banks as bank (bank.id)}
+    {@const preguntas = data.questions.filter((question) => question.bankId === bank.id)}
+    {@const apariciones = data.cues.filter((cue) => cue.bankId === bank.id)}
+    <section class="panel">
+      <h2>{bank.name}</h2>
+      <h3>Preguntas</h3>
+      {#each preguntas as question (question.id)}
+        <details>
+          <summary>{question.prompt}</summary>
+          {@render pregunta(bank.id, question)}
+          <form method="POST" action="?/archiveQuestion" class="archive" use:enhance>
+            <input type="hidden" name="questionId" value={question.id} />
+            <input type="hidden" name="version" value={question.version} />
+            <button class="secondary-button">Archivar pregunta</button>
+          </form>
+        </details>
+      {:else}
+        <p>Este banco todavía no tiene preguntas.</p>
+      {/each}
+      <details>
+        <summary>Añadir pregunta</summary>
+        {@render pregunta(bank.id, null)}
+      </details>
+
+      <h3>Apariciones</h3>
+      {#each apariciones as cue (cue.id)}
+        <div class="cue">
+          <p>
+            {cue.target} · {cue.atSeconds} s
+            {#if cue.everySeconds} · cada {cue.everySeconds} s{/if}
+            {#if cue.segmentStart !== null} · segmento {cue.segmentStart}–{cue.segmentEnd} s{/if}
+          </p>
+          <form method="POST" action="?/archiveCue" use:enhance>
+            <input type="hidden" name="cueId" value={cue.id} />
+            <button class="secondary-button">Retirar aparición</button>
+          </form>
+        </div>
+      {:else}
+        <p>Este banco todavía no tiene apariciones programadas.</p>
+      {/each}
+      {#if data.videos.length || data.topics.length}
+        <details>
+          <summary>Programar aparición</summary>
+          <form method="POST" action="?/cue" class="fields" use:enhance>
+            <input type="hidden" name="bankId" value={bank.id} />
+            <label>Vídeo o tema
+              <select name="target" required>
+                <option value="">Selecciona un destino</option>
+                {#if data.videos.length}
+                  <optgroup label="Vídeos">
+                    {#each data.videos as video (video.id)}
+                      <option value={'video:' + video.id}>{video.title} ({video.durationSeconds} s)</option>
+                    {/each}
+                  </optgroup>
+                {/if}
+                {#if data.topics.length}
+                  <optgroup label="Temas">
+                    {#each data.topics as topic (topic.id)}
+                      <option value={'topic:' + topic.id}>{topic.title}</option>
+                    {/each}
+                  </optgroup>
+                {/if}
+              </select>
+            </label>
+            <p>En un tema, el horario se aplica a cada vídeo que alcanza el instante indicado.</p>
+            <label>Primera aparición (s) <input name="atSeconds" type="number" min="0" step="any" required /></label>
+            <label>Repetir cada (s, opcional) <input name="everySeconds" type="number" min="1" step="any" /></label>
+            <fieldset>
+              <legend>Segmento opcional para un vídeo</legend>
+              <label>Inicio (s) <input name="segmentStart" type="number" min="0" step="any" /></label>
+              <label>Fin (s) <input name="segmentEnd" type="number" min="0" step="any" /></label>
+            </fieldset>
+            <button class="primary-button">Programar aparición</button>
+          </form>
+        </details>
+      {/if}
+    </section>
+  {/each}
+</main>
+
+<style>
+  .editor { max-width: 840px; }
+  h1 { margin-block: 8px 24px; }
+  h2, h3, p { margin-block: 0 12px; }
+  h3 { margin-top: 20px; }
+  .panel { padding: 20px; }
+  .panel + .panel { margin-top: 16px; }
+  .fields, label, fieldset { display: grid; gap: 8px; min-width: 0; }
+  .fields { gap: 12px; }
+  label { font-weight: 650; }
+  input, textarea, select {
+    width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box;
+    border: 1px solid var(--border, #d4d4d4); border-radius: 8px;
+    background: var(--surface, white); color: inherit; padding: 8px 10px; font: inherit;
+  }
+  fieldset { margin: 0; padding: 8px 12px 12px; border: 1px solid var(--border, #d4d4d4); border-radius: 8px; }
+  button { justify-self: start; min-height: 44px; }
+  summary { cursor: pointer; overflow-wrap: anywhere; padding-block: 12px; }
+  details { border-top: 1px solid var(--border, #d4d4d4); }
+  .archive { margin-block: 10px 16px; }
+  .cue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .cue p { margin: 0; }
+  .feedback { padding: 12px; border-left: 3px solid var(--success, #28734d); }
+  .problem { border-color: var(--error, #bc1227); }
+</style>
