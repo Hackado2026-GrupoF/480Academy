@@ -2,7 +2,7 @@
   import { enhance } from '$app/forms';
   import { nombresDeRol } from './roles.mjs';
 
-  let { registro = false, form = null, localDemo = false, localAccounts = [] } = $props();
+  let { registro = false, form = null, localDemo = false, localAccounts = [], googleEnabled = false } = $props();
   let enviando = $state('');
   let campoPassword = $state();
   let titulo = $derived(registro ? 'Crear una cuenta' : 'Iniciar sesión');
@@ -69,6 +69,12 @@
       </button>
     </form>
 
+    {#if googleEnabled}
+      <form class="social" method="POST" action="/acceso/google">
+        <button type="submit" class="secondary-button" disabled={enviando !== ''}>Continuar con Google</button>
+      </form>
+    {/if}
+
     <div class="auth-switch">
       {#if registro}
         <a href="/acceso">Ya tengo cuenta</a>
@@ -130,6 +136,10 @@
     display: grid;
     gap: 5px;
     min-width: 0;
+  }
+
+  .social {
+    margin-top: 12px;
   }
 
   label {

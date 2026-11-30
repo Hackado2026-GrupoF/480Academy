@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { ordenarLista, proyectarCatalogo, resumirTema } from '../domain/catalogo.mjs';
 import { videoQuestionCues } from './bancos-preguntas.mjs';
 import { verifyCertificate } from './certificados.mjs';
@@ -26,10 +26,60 @@ export function normalizeEmail(value) {
   return email;
 }
 
-function requireName(value) {
+export function requireName(value) {
   const name = typeof value === 'string' ? value.trim() : '';
   if (!name || name.length > 120) throw new AcademiaError(400, 'Introduce un nombre válido.');
   return name;
+}
+
+export async function lockRegistrationEmail(tx, email) {
+  await tx.query("SELECT pg_advisory_xact_lock(hashtextextended('academy.email:' || $1, 0))", [email]);
+}
+
+export async function assertEmailAvailable(tx, email) {
+  const { rows } = await tx.query(`
+    SELECT 1 FROM academy.users WHERE email = $1
+    UNION ALL
+    SELECT 1 FROM academy.email_signup_reservations WHERE email = $1 AND expires_at > now()
+    LIMIT 1`, [email]);
+  if (rows.length) throw new AcademiaError(409, 'El correo ya está en uso.');
+}
+
+export function authSubjectHash(subject) {
+  return createHash('sha256').update('neon:').update(subject).digest('hex');
+}
+
+export async function assertAuthSubjectAllowed(tx, subject) {
+  const { rows } = await tx.query(
+    'SELECT 1 FROM academy.auth_revocations WHERE subject_hash = $1 AND expires_at > now()',
+    [authSubjectHash(subject)],
+  );
+  if (rows.length) throw new AcademiaError(401, 'La sesión ha caducado.');
+}
+
+export async function grantWelcome(tx, userId) {
+  const { rows } = await tx.query(`
+    SELECT id FROM academy.courses
+    WHERE kind = 'welcome' AND published_at IS NOT NULL FOR SHARE`);
+  if (!rows[0]) throw new AcademiaError(503, 'La bienvenida todavía no está disponible.');
+  await tx.query(
+    'INSERT INTO academy.read_grants (user_id, course_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',
+    [userId, rows[0].id],
+  );
+}
+
+export function withTrustedEmail(profile, email, verified) {
+  Object.defineProperties(profile, {
+    email: { value: email },
+    emailVerified: { value: verified === true },
+  });
+  return profile;
+}
+
+function identityProfile(row, identity) {
+  const { id, name, role, email } = row;
+  const matchesEmail = typeof identity.email === 'string' && identity.email.trim().toLowerCase() === email;
+  return withTrustedEmail({ id, name, role }, email, matchesEmail && identity.emailVerified === true);
 }
 
 export async function provisionProfile(tx, identity) {
@@ -38,41 +88,43 @@ export async function provisionProfile(tx, identity) {
     throw new AcademiaError(401, 'La identidad de la sesión no es válida.');
   }
 
-  const findProfile = () => tx.query(
-    'SELECT id, name, role FROM academy.users WHERE auth_subject = $1', [subject],
-  );
-  const known = (await findProfile()).rows[0];
-  if (known) return known;
+  async function findProfile() {
+    const { rows: [known] } = await tx.query(
+      'SELECT id, name, role, email, pending_delete_at FROM academy.users WHERE auth_subject = $1 FOR SHARE',
+      [subject],
+    );
+    if (!known) return null;
+    if (known.pending_delete_at) throw new AcademiaError(401, 'La cuenta no está disponible.');
+    return identityProfile(known, identity);
+  }
 
+  const known = await findProfile();
+  if (known) return known;
   const email = normalizeEmail(identity.email);
   const name = requireName(identity.name);
-  const welcome = (await tx.query(
-    "SELECT id FROM academy.courses WHERE kind = 'welcome' AND published_at IS NOT NULL FOR SHARE",
-  )).rows[0];
-  if (!welcome) throw new AcademiaError(503, 'La bienvenida todavía no está disponible.');
+  await lockRegistrationEmail(tx, email);
+  await assertAuthSubjectAllowed(tx, subject);
 
   const inserted = (await tx.query(
-    'INSERT INTO academy.users (id, auth_subject, email, name) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id, name, role',
+    'INSERT INTO academy.users (id, auth_subject, email, name) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING id, name, role, email',
     [randomUUID(), subject, email, name],
   )).rows[0];
   if (!inserted) {
     // An existing subject may come from a simultaneous first request. An email
     // match alone can also be a reserved synthetic profile and grants no role.
-    const concurrent = (await findProfile()).rows[0];
+    const concurrent = await findProfile();
     if (concurrent) return concurrent;
     throw new AcademiaError(409, 'El correo ya está en uso.');
   }
 
-  await tx.query(
-    'INSERT INTO academy.read_grants (user_id, course_id) VALUES ($1,$2)',
-    [inserted.id, welcome.id],
-  );
-  return inserted;
+  await grantWelcome(tx, inserted.id);
+  await tx.query('DELETE FROM academy.email_signup_reservations WHERE email = $1', [email]);
+  return identityProfile(inserted, identity);
 }
 
 async function requireUser(tx, id) {
   const { rows } = await tx.query(
-    'SELECT id, name, role FROM academy.users WHERE id = $1 FOR SHARE', [id],
+    'SELECT id, name, role FROM academy.users WHERE id = $1 AND pending_delete_at IS NULL FOR SHARE', [id],
   );
   if (!rows[0]) throw new AcademiaError(401, 'Inicia sesión para continuar.');
   return rows[0];
@@ -81,6 +133,7 @@ async function requireUser(tx, id) {
 async function requireAdmin(tx, id) {
   const user = await requireUser(tx, id);
   if (user.role !== 'admin') throw new AcademiaError(403, 'Necesitas permisos de administración.');
+  return user;
 }
 
 function courseView(row, mayEdit = false) {
@@ -193,7 +246,7 @@ async function editMembership(db, actorId, userId, courseId, enabled, teaching) 
     await tx.query('SELECT pg_advisory_xact_lock(48003)');
     await requireAdmin(tx, actorId);
     const { rows } = await tx.query(
-      'SELECT id, role FROM academy.users WHERE id = $1 FOR UPDATE', [userId],
+      'SELECT id, role FROM academy.users WHERE id = $1 AND pending_delete_at IS NULL FOR UPDATE', [userId],
     );
     const target = rows[0];
     if (!target) throw new AcademiaError(404, 'Cuenta no disponible.');
@@ -239,12 +292,36 @@ export function createAcademia(db) {
     withCourseAccess,
     withVideoAccess,
     withProfileAccess: (userId, callback) => db.transaction(async (tx) => callback(tx, await requireUser(tx, userId))),
+    withAdminAccess: (userId, callback) => db.transaction(async (tx) => callback(tx, await requireAdmin(tx, userId))),
     verifyCertificate: (token) => verifyCertificate(db, token),
 
     provision: (identity) => db.transaction((tx) => provisionProfile(tx, identity)),
 
+    async registerEmail(email, sendRegistration) {
+      const address = normalizeEmail(email);
+      return db.transaction(async (tx) => {
+        await lockRegistrationEmail(tx, address);
+        await assertEmailAvailable(tx, address);
+        const { identity, verified } = await sendRegistration();
+        if (normalizeEmail(identity.email) !== address) {
+          throw new AcademiaError(409, 'La identidad no corresponde al correo del alta.');
+        }
+        if (verified) {
+          await provisionProfile(tx, identity);
+        } else {
+          await tx.query('DELETE FROM academy.email_signup_reservations WHERE expires_at <= now()');
+          await tx.query(`
+            INSERT INTO academy.email_signup_reservations (email, expires_at)
+            VALUES ($1, now() + interval '24 hours')`, [address]);
+        }
+        return { requiresVerification: !verified };
+      });
+    },
+
     async getUser(userId) {
-      const { rows } = await db.query('SELECT id, name, role FROM academy.users WHERE id = $1', [userId]);
+      const { rows } = await db.query(
+        'SELECT id, name, role FROM academy.users WHERE id = $1 AND pending_delete_at IS NULL', [userId],
+      );
       return rows[0] ?? null;
     },
 
@@ -343,7 +420,13 @@ export function createAcademia(db) {
     async getAdmin(userId) {
       return db.transaction(async (tx) => {
         await requireAdmin(tx, userId);
-        const { rows: users } = await tx.query('SELECT id, name, role, email FROM academy.users ORDER BY name, id');
+        const { rows: users } = await tx.query(`
+          SELECT u.id, u.name, u.role, u.email, u.demo_batch_id AS "batchId",
+                 u.pending_delete_at AS "pendingDeleteAt",
+                 u.auth_subject IS NOT NULL AS "passwordLinked",
+                 EXISTS (SELECT 1 FROM academy.google_identities g WHERE g.user_id = u.id) AS "googleLinked"
+          FROM academy.users u
+          ORDER BY u.name, u.id`);
         const { rows: courseRows } = await tx.query('SELECT id, title, kind, published_at FROM academy.courses ORDER BY title, id');
         const { rows: grants } = await tx.query('SELECT user_id, course_id, granted_at FROM academy.read_grants WHERE revoked_at IS NULL');
         const { rows: assignments } = await tx.query('SELECT user_id, course_id, assigned_at FROM academy.teaching_assignments WHERE revoked_at IS NULL');
@@ -369,7 +452,9 @@ export function createAcademia(db) {
         await tx.query('SELECT pg_advisory_xact_lock(48003)');
         await requireAdmin(tx, actorId);
         if (actorId === userId) throw new AcademiaError(403, 'No puedes cambiar tu propio rol.');
-        const { rows: [target] } = await tx.query('SELECT role FROM academy.users WHERE id = $1 FOR UPDATE', [userId]);
+        const { rows: [target] } = await tx.query(
+          'SELECT role FROM academy.users WHERE id = $1 AND pending_delete_at IS NULL FOR UPDATE', [userId],
+        );
         if (!target) throw new AcademiaError(404, 'Cuenta no disponible.');
         if (target.role === 'admin') {
           const { rows: [check] } = await tx.query(

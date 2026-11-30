@@ -7,7 +7,7 @@ export function load({ locals }) {
   if (locals.user) redirect(303, '/mis-cursos');
   const localDemo = locals.localDemo === true;
   const localAccounts = localDemo ? demo.accounts.map(({ id, name, role }) => ({ id, name, role })) : [];
-  return { localDemo, localAccounts };
+  return { localDemo, localAccounts, googleEnabled: locals.google.enabled };
 }
 
 export const actions = {
