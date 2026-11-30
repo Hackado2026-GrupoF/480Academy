@@ -272,4 +272,6 @@ The merge `67d206a` on `main` matched the Preview application tree and retained 
 
 **Report cadence follow-up.** A further PostgreSQL check caught an ambiguous parameter when saving the cadence. The typed parameter and a new regression check passed with the other three P2 operations tests. The test covers model assignment, a due report, one notice per cutoff and suspension on removal of the model.
 
+Vercel marked the correction merge `6af77f7` on `main` ready in Production and assigned the same public domain. The synthetic learner session reopened the catalog and its accessible course after the change. The focused operations suite passed all four tests after the correction. [Verified deployment](https://vercel.com/catcrok-studio/hackado-480academy/4keShkszres9PgzpWGVQk9KS5HgQ)
+
 **Open checks.** Production initialization was left for the explicit administrator action. Google was unavailable in the live profile pending environment configuration. Local verification used fixtures or mocks for AI, scheduled delivery, backup mail and Neon identity deletion. Their live checks require the authorized hosted configuration. Live administrator and teacher walkthroughs and V-10 on a physical mobile device remain pending. [Operations](../README.md#operar-los-datos-de-p2) · [Test plan](TEST_PLAN.md)
