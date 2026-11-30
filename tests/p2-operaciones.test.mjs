@@ -10,7 +10,7 @@ import {
 } from '../src/lib/server/bajas-p2.mjs';
 import { issueCertificate, requestCertificateMint } from '../src/lib/server/certificados.mjs';
 import { editMessage, publishThread, replyToThread } from '../src/lib/server/foro.mjs';
-import { setAiModel } from '../src/lib/server/ia-p2.mjs';
+import { askModel, setAiModel } from '../src/lib/server/ia-p2.mjs';
 import { migrateDatabase, migrateLocalAuth } from '../src/lib/server/migrations.mjs';
 import { getAnalyticsSubject, recordCourseObservation } from '../src/lib/server/observaciones.mjs';
 import { seedDemo } from '../src/lib/server/seed.mjs';
@@ -38,6 +38,21 @@ before(async () => {
 });
 
 after(async () => db?.close());
+
+test('la prueba administrativa muestra el estado HTTP sin divulgar la respuesta del proveedor', async () => {
+  const configuration = { provider: 'ensayo', model: 'modelo' };
+  const env = {
+    P2_AI_TEST_KEY: 'fixture',
+    P2_AI_PROVIDERS: JSON.stringify([{
+      id: configuration.provider, endpoint: 'https://modelo.example/v1/chat/completions',
+      secretRef: 'P2_AI_TEST_KEY', models: [configuration.model],
+    }]),
+  };
+  const transport = async () => new Response('Contenido interno del proveedor', { status: 429 });
+  const run = (diagnose) => askModel(configuration, 'Prueba', { test: true }, { env, transport, diagnose });
+  await assert.rejects(run(true), { status: 502, message: 'El proveedor respondió con HTTP 429. Revisa la cuota y los límites del proyecto.' });
+  await assert.rejects(run(false), { status: 502, message: 'El proveedor de IA no devolvió una respuesta utilizable.' });
+});
 
 function forumAction(user, write, fields, courseId = course) {
   return academia.withCourseAccess(user, courseId, 'read', (tx, scope) => write(tx, scope, user, fields));

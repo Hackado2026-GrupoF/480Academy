@@ -5,6 +5,14 @@ const purposes = new Set(['forum', 'patterns', 'questions']);
 const identifier = /^[a-z][a-z0-9-]{0,39}$/u;
 const modelName = /^[\w.:/-]{1,160}$/u;
 const secretName = /^P2_AI_[A-Z0-9_]+_KEY$/u;
+const unusableResponse = 'El proveedor de IA no devolvió una respuesta utilizable.';
+const providerHints = {
+  400: 'Revisa la compatibilidad del modelo con la solicitud.',
+  401: 'Revisa la clave del proveedor en este entorno.',
+  403: 'Revisa los permisos de la clave y del proyecto.',
+  404: 'Comprueba que el modelo esté disponible en el proyecto.',
+  429: 'Revisa la cuota y los límites del proyecto.',
+};
 
 function providerDefinitions(env = process.env) {
   let definitions;
@@ -73,7 +81,7 @@ export async function setAiModel(tx, courseId, { purpose, provider, model }) {
   [courseId, purpose, provider, model]);
 }
 
-export async function askModel(configuration, system, input, { transport = fetch, env = process.env } = {}) {
+export async function askModel(configuration, system, input, { transport = fetch, env = process.env, diagnose = false } = {}) {
   const provider = providerDefinitions(env).get(configuration?.provider);
   if (!provider?.models.includes(configuration?.model) || !env[provider.secretRef]) {
     throw new AcademiaError(409, 'El modelo de IA no está disponible.');
@@ -87,7 +95,11 @@ export async function askModel(configuration, system, input, { transport = fetch
         { role: 'system', content: system }, { role: 'user', content: JSON.stringify(input) },
       ], max_tokens: 1100 }),
     });
-    if (!response.ok) throw new Error('provider');
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      const hint = providerHints[response.status] ?? 'Consulta el estado del proveedor.';
+      throw new AcademiaError(502, diagnose ? `El proveedor respondió con HTTP ${response.status}. ${hint}` : unusableResponse);
+    }
     const length = Number(response.headers.get('content-length'));
     if (length > 64_000 || !response.body) throw new Error('size');
     const reader = response.body.getReader();
@@ -108,8 +120,9 @@ export async function askModel(configuration, system, input, { transport = fetch
     raw = JSON.parse(body).choices?.[0]?.message?.content;
     if (typeof raw !== 'string' || raw.length > 14_000) throw new Error('format');
     return JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/giu, ''));
-  } catch {
-    throw new AcademiaError(502, 'El proveedor de IA no devolvió una respuesta utilizable.');
+  } catch (cause) {
+    if (cause instanceof AcademiaError) throw cause;
+    throw new AcademiaError(502, unusableResponse);
   }
 }
 

@@ -157,7 +157,8 @@ export const actions = {
     const user = requireUser(event);
     await getDatabase().transaction((tx) => requireActiveAdmin(tx, user.id));
     const [provider, model] = field(form, 'modelRef').split('|');
-    const result = await askModel({ provider, model }, 'Comprueba la conexión. Devuelve solo JSON con ok igual a true.', { test: true });
+    const result = await askModel({ provider, model }, 'Comprueba la conexión. Devuelve solo JSON con ok igual a true.',
+      { test: true }, { diagnose: true });
     if (result?.ok !== true) throw new AcademiaError(502, 'Se recibió una respuesta, pero el modelo no pasó la comprobación.');
     return { message: 'El modelo respondió a la comprobación.' };
   }),
