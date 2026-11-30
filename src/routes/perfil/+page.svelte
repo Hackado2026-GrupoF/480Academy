@@ -24,7 +24,9 @@
 <main class="page-shell profile">
   <header>
     <h1>Mi perfil</h1>
+    <a href="/perfil/acceso">Métodos de acceso</a>
     <p>{profile.name}</p>
+    {#if form?.error}<p class="feedback error" role="alert">{form.error}</p>{/if}
   </header>
 
   <div class="columns">
@@ -59,7 +61,6 @@
           {/each}
         </fieldset>
         <button class="primary-button">Guardar intereses</button>
-        {#if form?.error}<p class="feedback error" role="alert">{form.error}</p>{/if}
         {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
       </form>
     </section>
@@ -79,6 +80,7 @@
 
   <section class="panel" id="certificados" aria-labelledby="titulo-certificados">
     <h2 id="titulo-certificados">Mis certificados</h2>
+    {#if form?.mintMessage}<p role="status">{form.mintMessage}</p>{/if}
     {#if profile.certificates.length}
       <ul class="lines">
         {#each profile.certificates as certificate (certificate.token)}
@@ -91,14 +93,23 @@
             <div class="row actions">
               <a href={path} data-sveltekit-reload>Verificar certificado</a>
               <button class="secondary-button" type="button" onclick={() => copyLink(path)}>Copiar enlace</button>
+              {#if certificate.mintRequestedAt}
+                <span class="muted">Interés en acuñación registrado</span>
+              {:else}
+                <form method="POST" action="?/mint#certificados">
+                  <input type="hidden" name="certificate" value={certificate.token} />
+                  <button class="secondary-button">Solicitar acuñación</button>
+                </form>
+              {/if}
             </div>
           </li>
         {/each}
       </ul>
       <p class="feedback" role="status">{copyStatus}</p>
     {:else}
-      <p class="muted">Los certificados aparecen aquí cuando apruebas una evaluación final.</p>
+      <p class="muted">Los certificados de tus cursos aparecen aquí después de su emisión.</p>
     {/if}
+    <p class="muted">La solicitud de acuñación registra tu interés. El piloto utiliza certificados propios de la academia.</p>
   </section>
 </main>
 

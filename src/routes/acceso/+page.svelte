@@ -3,4 +3,4 @@
   let { data, form } = $props();
 </script>
 
-<Acceso {form} localDemo={data.localDemo} localAccounts={data.localAccounts} />
+<Acceso {form} localDemo={data.localDemo} localAccounts={data.localAccounts} googleEnabled={data.googleEnabled} />

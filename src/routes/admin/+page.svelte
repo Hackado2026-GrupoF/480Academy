@@ -1,143 +1,118 @@
 <script>
+  import AdminMetricas from '$lib/components/AdminMetricas.svelte';
+  import AdminUsuarios from '$lib/components/AdminUsuarios.svelte';
   let { data, form } = $props();
-  import { nombresDeRol as roles } from '$lib/components/roles.mjs';
-  let cuentasEditables = $derived(data.dashboard.users.filter(({ id }) => id !== data.user.id));
-  const userName = (id) => data.dashboard.users.find((user) => user.id === id)?.name ?? id;
+  let courseId = $state('');
+  let purpose = $state('forum');
+  let assigned = $derived(data.models.find((model) => model.courseId === courseId && model.purpose === purpose));
+  const purposeLabels = { forum: 'Foro', patterns: 'Patrones e informes', questions: 'Banco de preguntas' };
   const courseName = (id) => data.dashboard.courses.find((course) => course.id === id)?.title ?? id;
+  const userName = (id) => data.dashboard.users.find((user) => user.id === id)?.name ?? id;
+  const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'Europe/Madrid' });
 </script>
 
 <svelte:head><title>Administración · 480Academy</title></svelte:head>
 
 <main class="page-shell admin">
-  <a class="back" href="/mis-cursos">Volver a Mis cursos</a>
-  <h1>Administración</h1>
+  <header><a href="/mis-cursos">Volver a Mis cursos</a><h1>Administración</h1></header>
+  <nav class="links" aria-label="Secciones de administración">
+    <a href="#usuarios">Usuarios</a><a href="#metricas">Métricas</a><a href="#modelos">Modelos de IA</a><a href="#cursos">Cursos</a>
+  </nav>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
 
-  <div class="admin-grid">
-    <section class="panel" aria-labelledby="roles-heading">
-      <h2 id="roles-heading">Roles</h2>
-      {#if cuentasEditables.length}
-        <form method="POST" action="?/role">
-          <label>Cuenta
-            <select name="userId" required>
-              {#each cuentasEditables as user (user.id)}
-                <option value={user.id}>{user.name} · {roles[user.role]}</option>
-              {/each}
-            </select>
-          </label>
-          <label>Nuevo rol
-            <select name="role" required>
-              {#each Object.entries(roles) as [value, label] (value)}
-                <option {value}>{label}</option>
-              {/each}
-            </select>
-          </label>
-          <button class="primary-button">Actualizar rol</button>
-        </form>
-      {:else}
-        <p>No hay otras cuentas para cambiar de rol.</p>
-      {/if}
-    </section>
-
-    <section class="panel" aria-labelledby="create-heading">
-      <h2 id="create-heading">Nuevo curso</h2>
-      <form method="POST" action="?/create">
-        <label>Título <input name="title" required maxlength="120" /></label>
-        <label>Identificador <input name="courseId" required maxlength="60" pattern="[a-z0-9][a-z0-9-]*" /></label>
-        <label>Descripción <textarea name="summary" maxlength="300" rows="2"></textarea></label>
-        <label>Formato
-          <select name="kind"><option value="flat">Curso plano</option><option value="thematic">Curso con temas</option></select>
-        </label>
-        <button class="primary-button">Crear borrador</button>
-      </form>
-    </section>
-
-    <section class="panel" aria-labelledby="reading-heading">
-      <h2 id="reading-heading">Permiso de lectura</h2>
-      <form method="POST" action="?/reading">
-        <label>Cuenta
-          <select name="userId" required>
-            {#each data.dashboard.users as user (user.id)}<option value={user.id}>{user.name}</option>{/each}
-          </select>
-        </label>
-        <label>Curso
-          <select name="courseId" required>
-            {#each data.dashboard.courses.filter(({kind}) => kind !== 'welcome') as course (course.id)}
-              <option value={course.id}>{course.title}</option>
-            {/each}
-          </select>
-        </label>
-        <label>Acción
-          <select name="enable"><option value="yes">Conceder lectura</option><option value="no">Revocar lectura</option></select>
-        </label>
-        <button class="primary-button">Guardar lectura</button>
-      </form>
-      <h3>Concesiones vigentes</h3>
-      {#if data.dashboard.readGrants.length}
-        <ul>
-          {#each data.dashboard.readGrants as grant (grant.userId + '/' + grant.courseId)}
-            <li>{userName(grant.userId)} · {courseName(grant.courseId)}</li>
-          {/each}
-        </ul>
-      {:else}
-        <p>Sin concesiones adicionales.</p>
-      {/if}
-    </section>
-
-    <section class="panel" aria-labelledby="teaching-heading">
-      <h2 id="teaching-heading">Asignación docente</h2>
-      <form method="POST" action="?/teaching">
-        <label>Cuenta
-          <select name="userId" required>
-            {#each data.dashboard.users.filter(({role}) => role !== 'student') as user (user.id)}
-              <option value={user.id}>{user.name}</option>
-            {/each}
-          </select>
-        </label>
-        <label>Curso
-          <select name="courseId" required>
-            {#each data.dashboard.courses as course (course.id)}<option value={course.id}>{course.title}</option>{/each}
-          </select>
-        </label>
-        <label>Acción
-          <select name="enable"><option value="yes">Asignar docencia</option><option value="no">Retirar asignación</option></select>
-        </label>
-        <button class="primary-button">Guardar asignación</button>
-      </form>
-      <h3>Asignaciones vigentes</h3>
-      {#if data.dashboard.teachingAssignments.length}
-        <ul>
-          {#each data.dashboard.teachingAssignments as assignment (assignment.userId + '/' + assignment.courseId)}
-            <li>{userName(assignment.userId)} · {courseName(assignment.courseId)}</li>
-          {/each}
-        </ul>
-      {:else}
-        <p>Sin docentes asignados.</p>
-      {/if}
-    </section>
+  <div class="sections" id="usuarios">
+    <AdminUsuarios dashboard={data.dashboard} actorId={data.user.id} verifiedEmail={data.verifiedEmail} {form} purges={data.purges} />
   </div>
+
+  <div class="sections" id="metricas">
+    <AdminMetricas metrics={data.metrics} courses={data.dashboard.courses} selectedCourse={data.courseId} preview={form?.metricsPreview} />
+  </div>
+
+  <section class="panel section" id="modelos">
+    <h2>Modelos de IA</h2>
+    {#if !data.providers.some(({ ready }) => ready)}<p>La integración necesita un proveedor autorizado y su referencia privada en este entorno.</p>{/if}
+    <form method="POST" action="?/setModel" class="controls">
+      <label>Curso <select name="courseId" bind:value={courseId} required>
+        <option value="" disabled>Elige un curso</option>
+        {#each data.dashboard.courses as course (course.id)}<option value={course.id}>{course.title}</option>{/each}
+      </select></label>
+      <label>Función <select name="purpose" bind:value={purpose}>
+        {#each Object.entries(purposeLabels) as [key, label]}<option value={key}>{label}</option>{/each}
+      </select></label>
+      {#key courseId + purpose}
+        <label>Modelo <select name="modelRef" value={assigned ? assigned.provider + '|' + assigned.model : ''}>
+          <option value="">Sin modelo</option>
+          {#each data.providers.filter(({ ready }) => ready) as provider (provider.id)}
+            <optgroup label={provider.id}>
+              {#each provider.models as model (model)}<option value={provider.id + '|' + model}>{model}</option>{/each}
+            </optgroup>
+          {/each}
+        </select></label>
+      {/key}
+      <button class="primary-button">Guardar asignación</button>
+      <button class="secondary-button" formaction="?/testModel" formnovalidate>Probar modelo elegido</button>
+    </form>
+    {#if data.models.length}
+      <ul class="compact">
+        {#each data.models as model (model.courseId + model.purpose)}
+          <li>{courseName(model.courseId)} · {purposeLabels[model.purpose]} · {model.provider} / {model.model}</li>
+        {/each}
+      </ul>
+    {/if}
+    {#if data.patterns.length}
+      <details><summary>Resultados de búsqueda de patrones</summary>
+        <ul class="compact">
+          {#each data.patterns as pattern}
+            <li>
+              <strong>{courseName(pattern.courseId)} · {date.format(new Date(pattern.createdAt))}</strong>
+              <p>{pattern.result?.summary ?? { running: 'En curso', failed: 'Fallido', superseded: 'Configuración sustituida' }[pattern.state] ?? 'Completado'}</p>
+            </li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
+  </section>
+
+  <section class="panel section" id="cursos">
+    <h2>Nuevo curso</h2>
+    <form method="POST" action="?/create" class="controls">
+      <label>Título <input name="title" required maxlength="120" /></label>
+      <label>Identificador <input name="courseId" required maxlength="60" pattern="[a-z0-9][a-z0-9-]*" /></label>
+      <label>Descripción <input name="summary" maxlength="300" /></label>
+      <label>Formato <select name="kind"><option value="flat">Curso plano</option><option value="thematic">Curso con temas</option></select></label>
+      <button class="primary-button">Crear borrador</button>
+    </form>
+    <details><summary>Concesiones de lectura y asignaciones docentes</summary>
+      <dl class="memberships">
+        <div><dt>Concesiones de lectura</dt><dd>
+          <ul class="compact">{#each data.dashboard.readGrants as grant (grant.userId + '/' + grant.courseId)}
+            <li>{userName(grant.userId)} · {courseName(grant.courseId)}</li>
+          {:else}<li>Sin concesiones adicionales.</li>{/each}</ul>
+        </dd></div>
+        <div><dt>Asignaciones docentes</dt><dd>
+          <ul class="compact">{#each data.dashboard.teachingAssignments as assignment (assignment.userId + '/' + assignment.courseId)}
+            <li>{userName(assignment.userId)} · {courseName(assignment.courseId)}</li>
+          {:else}<li>Sin docentes asignados.</li>{/each}</ul>
+        </dd></div>
+      </dl>
+    </details>
+  </section>
 </main>
 
 <style>
-  .admin { max-width: 1200px; }
-  .back { display: inline-block; margin-bottom: 8px; }
-  h1 { margin: 0 0 24px; }
-  h2, h3 { margin: 0 0 12px; }
-  h3 { margin-top: 20px; font-size: 1rem; }
-  .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; align-items: start; }
-  .panel { padding: 20px; min-width: 0; }
-  form, label { display: grid; gap: 8px; }
-  form { gap: 12px; }
-  label { font-weight: 650; }
-  input, textarea, select {
-    width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box;
-    border: 1px solid var(--border, #d4d4d4); border-radius: 8px;
-    background: var(--surface, white); color: inherit; padding: 8px 10px; font: inherit;
-  }
-  button { justify-self: start; min-height: 44px; }
-  ul { margin: 0; padding-inline-start: 20px; }
-  li + li { margin-top: 6px; }
-  .feedback { padding: 12px; border-left: 3px solid var(--success, #28734d); }
+  .admin, .sections, .section { display: grid; gap: 16px; }
+  .admin { max-width: 1150px; }
+  h1, h2, p { margin: 0; }
+  .links, .controls, .memberships { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+  .links { padding-block: 4px; }
+  .controls { align-items: end; }
+  .controls label { display: grid; gap: 4px; }
+  .controls :is(input, select) { min-height: 44px; max-width: 100%; padding: 6px 8px; }
+  .compact { margin: 6px 0; padding-inline-start: 20px; }
+  .compact li + li { margin-top: 5px; }
+  .memberships dt { font-weight: 650; }
+  .memberships dd { margin: 0; }
+  .feedback { padding: 12px; border-inline-start: 3px solid var(--success, #28734d); }
   .problem { border-color: var(--error, #bc1227); }
 </style>
