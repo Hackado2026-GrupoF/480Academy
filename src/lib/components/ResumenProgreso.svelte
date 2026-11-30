@@ -35,7 +35,10 @@
   <section class="panel" aria-labelledby="resumen-videos">
     <h2 id="resumen-videos">Vídeos</h2>
     {#if progress.videos.length}
-      <p>{progress.seen} de {progress.videos.length} vistos</p>
+      <div class="video-progress">
+        <p>{progress.seen} de {progress.videos.length} vistos</p>
+        <progress max={progress.videos.length} value={progress.seen} aria-label="Progreso de vídeos"></progress>
+      </div>
       <ul class="lines">
         {#each progress.videos as video (video.id)}
           <li>
@@ -56,10 +59,20 @@
 <style>
   .summary { display: grid; gap: 16px; }
   .results, .lines { margin-block: 0; padding: 0; }
-  .results > div, .lines > li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; }
-  .results > div { justify-content: space-between; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 8px; }
+  .results > div { padding: 10px 12px; border-radius: 8px; background: var(--surface-container); }
+  .lines > li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; }
   .lines > li { border-top: 1px solid var(--border); }
   .lines > li strong { flex: 1 1 14rem; overflow-wrap: anywhere; }
-  dd { margin: 0; font-weight: 650; }
+  dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
   li span, dt { color: var(--muted); }
+  .video-progress { margin-block-end: 12px; }
+  .video-progress p { margin-block-end: 4px; }
+  progress {
+    display: block; width: 100%; max-width: 28rem; height: 8px; overflow: hidden; border: 0;
+    border-radius: 999px; background: var(--surface-container); accent-color: var(--primary);
+  }
+  progress::-webkit-progress-bar { background: var(--surface-container); }
+  progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
+  progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
 </style>

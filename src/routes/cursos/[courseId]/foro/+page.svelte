@@ -65,13 +65,16 @@
   header { margin-bottom: 16px; }
   h1 { margin-bottom: 2px; }
   .curso { display: inline-flex; align-items: center; min-height: 44px; }
-  .publicacion { margin-bottom: 16px; }
+  .publicacion { margin-bottom: 16px; padding-block: 4px; }
   .publicacion details + details { border-top: 1px solid var(--border); }
-  .publicaciones { display: grid; gap: 24px; padding: 0; margin: 0; list-style: none; }
-  .feedback { padding: 10px 14px; border-inline-start: 3px solid var(--success); }
-  .problema { border-color: var(--error); }
+  .publicaciones { display: grid; gap: 18px; padding: 0; margin: 0; list-style: none; }
+  .feedback {
+    padding: 10px 14px; border-inline-start: 3px solid var(--success);
+    border-radius: 8px; background: var(--success-soft); color: var(--success-ink);
+  }
+  .problema { border-color: var(--error); background: var(--error-soft); color: var(--error-ink); }
   summary { cursor: pointer; font-weight: 650; min-height: 44px; align-content: center; }
-  summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  summary:focus-visible { outline: 3px solid var(--focus, var(--primary)); outline-offset: 2px; }
   form { display: grid; gap: 12px; padding-block: 6px 12px; }
   label { display: grid; gap: 4px; font-weight: 650; }
   input, textarea {

@@ -30,6 +30,13 @@
     {/if}
   </header>
 
+  {#if items.length}
+    <div class="progreso">
+      <span>{progreso}</span>
+      <progress max={items.length} value={vistos} aria-label={progreso}></progress>
+    </div>
+  {/if}
+
   {#if learning?.initial}
     <section class="panel initial" aria-labelledby="test-inicial">
       <h2 id="test-inicial">Test inicial</h2>
@@ -52,18 +59,13 @@
       <a class="primary-button" href={courseHref + '/foro'}>Abrir el foro general</a>
     </article>
   {:else}
-    {#if items.length}
-      <div class="progreso">
-        <span>{progreso}</span>
-        <progress max={items.length} value={vistos} aria-label={progreso}></progress>
-      </div>
-    {/if}
-
     {#if topic}
       <div class="tema-layout">
         <section class="tema-actual panel" aria-labelledby="tema-titulo">
-          <h2 id="tema-titulo">{topic.title}</h2>
-          <p class="modo">{modos[topic.mode]}</p>
+          <header class="tema-cabecera">
+            <h2 id="tema-titulo">{topic.title}</h2>
+            <p class="modo">{modos[topic.mode]}</p>
+          </header>
           <ListaUnidades courseId={course.id} items={topic.items} />
         </section>
         <nav class="temas" aria-label="Temas">
@@ -138,7 +140,7 @@
     white-space: normal;
   }
 
-  .initial { margin-block: 16px; border-left: 3px solid var(--primary); }
+  .initial { margin-block: 16px; border-inline-start: 3px solid var(--primary); }
   .initial h2 { margin-top: 0; }
   .initial p { margin-bottom: 8px; }
   .initial p:last-child { margin-bottom: 0; }
@@ -147,7 +149,7 @@
     display: grid;
     gap: 5px;
     max-width: 30rem;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     font-size: 0.8125rem;
   }
 
@@ -158,22 +160,22 @@
     border: 0;
     border-radius: 12px;
     color: var(--primary);
-    background: #ebe9e9;
+    background: var(--surface-container);
     accent-color: var(--primary);
   }
 
   progress::-webkit-progress-bar {
-    background: #ebe9e9;
+    background: var(--surface-container);
   }
 
   progress::-webkit-progress-value {
     border-radius: 12px;
-    background: var(--brand-red);
+    background: var(--primary);
   }
 
   progress::-moz-progress-bar {
     border-radius: 12px;
-    background: var(--brand-red);
+    background: var(--primary);
   }
 
   .titulo-lista {
@@ -195,6 +197,21 @@
 
   .tema-layout > * {
     min-width: 0;
+  }
+
+  .tema-cabecera {
+    padding-block-end: 12px;
+    margin-block-end: 12px;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .tema-cabecera .modo {
+    margin: 0;
+  }
+
+  .temas h2 {
+    color: var(--muted);
+    font-size: 0.875rem;
   }
 
   @media (min-width: 850px) {
