@@ -129,10 +129,18 @@
     {/if}
     <p class="muted">La solicitud de acuñación registra tu interés. El piloto utiliza certificados propios de la academia.</p>
   </section>
+  <section class="panel sesion" aria-labelledby="titulo-sesion">
+    <h2 id="titulo-sesion">Sesión</h2>
+    <form action="/salir" method="POST">
+      <button class="secondary-button" type="submit">Cerrar sesión</button>
+    </form>
+  </section>
 </main>
 
 <style>
   .profile { display: grid; gap: 16px; max-width: 60rem; }
+  /* En la navegación clásica, cerrar sesión ya está en el menú flotante. */
+  :global(html:not([data-nav='nueva'])) .sesion { display: none; }
   .profile-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 16px; }
   .profile-header > a { grid-column: 1 / -1; justify-self: start; }
   .avatar { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface-container); overflow: hidden; }

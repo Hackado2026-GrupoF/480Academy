@@ -3,6 +3,9 @@
   import '$lib/components/interfaz.css';
   import { navigating, page } from '$app/state';
   import Apariencia from '$lib/components/Apariencia.svelte';
+  import NavegacionNueva from '$lib/components/NavegacionNueva.svelte';
+  import PestanasCurso from '$lib/components/PestanasCurso.svelte';
+  import SelectorNavegacion from '$lib/components/SelectorNavegacion.svelte';
   import { nombresDeRol } from '$lib/components/roles.mjs';
 
   let { data, children } = $props();
@@ -54,9 +57,18 @@
         <span class="session-role">{nombresDeRol[user.role]}</span>
       </div>
     {/if}
+    {#if user}
+      <SelectorNavegacion onchange={() => { menuOpen = false; }} />
+    {/if}
     <Apariencia />
   </div>
 </header>
+
+{#if user && course}
+  <div class="nav-nueva">
+    <PestanasCurso {course} pathname={page.url.pathname} />
+  </div>
+{/if}
 
 {#if navigating.to}
   <span class="sr-only" role="status">Cargando página</span>
@@ -114,6 +126,9 @@
         <button type="submit">Cerrar sesión</button>
       </form>
     </nav>
+  </div>
+  <div class="nav-nueva">
+    <NavegacionNueva {user} pathname={page.url.pathname} />
   </div>
 {/if}
 
@@ -204,6 +219,33 @@
 
   .with-menu {
     padding-block-end: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* Ambas navegaciones se renderizan; el selector decide cuál se muestra, sin parpadeo al cargar. */
+  :global(html:not([data-nav='nueva'])) .nav-nueva,
+  :global(html[data-nav='nueva']) .context {
+    display: none;
+  }
+
+  :global(html[data-nav='nueva']) .with-menu {
+    padding-block-end: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .nav-nueva {
+    display: contents;
+  }
+
+  /* En móvil, la identidad está en la pestaña Mi perfil y deja sitio al selector. */
+  @media (max-width: 479px) {
+    :global(html[data-nav='nueva']) .session {
+      display: none;
+    }
+  }
+
+  @media (max-width: 379px) {
+    .session {
+      display: none;
+    }
   }
 
   .context {
