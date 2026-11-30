@@ -1,6 +1,6 @@
 # Stitch · D15 capability contract
 
-**CAP-DESIGN** is an optional engineering aid. The bootstrap and demo implementation use [DESIGN.md](../DESIGN.md) and the [twenty local references](design/stitch/). The [manifest](mcp/stitch.json) identifies the board, scope, ZIP provenance and status of each check.
+**CAP-DESIGN** is an optional engineering aid. The bootstrap and demo implementation use the design specification and 28 local v02 references, including eight dark screens. The manifest records the board, scope, current ZIP provenance, previous snapshot and verification status. [Design specification](../DESIGN.md) · [Local references](design/stitch/) · [Manifest](mcp/stitch.json).
 
 | Operation authorized within the declared scope | Restriction |
 | --- | --- |
@@ -11,6 +11,8 @@
 ### Authorization and effective scope
 
 The board owner reported successful queries through Codex. Asset downloads remain unverified. The bootstrap has yet to verify the account and the key's effective scope. The repository declares only a reference to a credential managed by the operator. Keep values, signed URLs and authentication headers out of the repository, screenshots, command output and agent context.
+
+On 30 November 2026, the supplied v02 ZIP was used to update the local baseline. The live board's v02 correspondence remains unverified. [Evidence](UPDATES.md#30-november-2026--stitch-v02-and-profile-design).
 
 The board ID and operation filter define the intended scope. Resource-level argument validation and credential custody require a separate control. A value injected into the environment may be accessible to processes running under the same user. If Group F requires strict isolation, keep direct access disabled until provider permissions are verified or a control layer is verified to restrict the project and screen, hold the key and prevent direct access. Without strict isolation, the operator must accept the residual risk before enabling remote access.
 
