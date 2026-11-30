@@ -282,6 +282,8 @@ With operator authorization, the Production administrator previewed the reset wi
 
 The Node adapter build and 11 focused test results passed. The HTTP test exercises the new entry, scoped feedback, administrator-only actions and explicit confirmation. It checks that grades, certificates and saved progress survive and that a subsequent course visit adds a captured event to the initialized history. Bootstrap verified 217 local links, 52 stories and 20 local WebP references. The diff whitespace check passed.
 
+Vercel marked `c86e7c5` ready in protected Preview and denied Administration to the learner session. The matching application tree went live on the public domain with `7c7e0ac`. The Production administrator opened the new shortcut, saw the Production warning and previewed 301 events with the confirmation still visible at the generator anchor. The chart showed that a Welcome visit after initialization added one captured event alongside the 300 simulated events. [Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/4Vp9Xy8zeCVPzaWVWeFTmnSWFotf) · [Production deployment](https://vercel.com/catcrok-studio/hackado-480academy/FN5iKu2g8NEg7w5zFpjFcrwaPweQ)
+
 ## 30 November 2026 · Stitch v02 and profile design
 
 Group F authorized a documentation update directly on `main`. The v02 ZIP adds a notebook canvas and dark variants. The application handoff prioritizes the desktop Administration sidebar with the published destinations from `7c7e0ac`, including the direct metrics generator link. The requested profile extension adds a default graduate silhouette and a clearer summary. Application implementation awaits Group F's review of the parallel work plan. [Design](../DESIGN.md) · [Administration](../DESIGN.md#administration-navigation) · [Profile](../DESIGN.md#profile-extension) · [V-14](TEST_PLAN.md).
@@ -295,3 +297,25 @@ Tailwind 3.4.17 rebuilt the 28 stylesheets from the export's configuration data.
 Static contrast calculations found minima of 5.69:1 for light text, 5.47:1 for dark text and 3.41:1 for control outlines across their documented surfaces. All documented semantic container pairs met 4.5:1. Rendered application contrast, input states and video overlays remain part of V-05 and V-14.
 
 The local export supplied the design evidence for this update. Live comparison with the declared project remains pending under D15, which requires verified isolation or operator acceptance of the residual scope risk. [MCP contract](MCP.md).
+
+## 30 November 2026 · Stitch v02 implementation
+
+Group F approved implementation and release with the two-state appearance switch at the top right. The candidate at `83002b5` integrates appearance and profile (`2e36766`), Administration (`2c98903`), learning (`5259b55`), playback (`255fa42`) and teaching (`be6a833`). The switch reads the current browser preference before hydration, uses light mode when detection is unavailable and stores a manual choice in that browser. [Appearance](../DESIGN.md#appearance) · [Test plan](TEST_PLAN.md).
+
+Administration uses the Stitch sidebar layout with the five destinations already in Production. The lesson player keeps a light translucent palette over the image and adopts the selected theme for cards below or beside the video. The thematic course view uses an authorized course projection for the topic list and retains one logged visit for a valid topic. Teaching surfaces keep the canonical order, existing actions, and the three individual report states. [Administration](../DESIGN.md#administration-navigation) · [Player](../DESIGN.md#player-and-attention-questions).
+
+The default profile avatar was generated with built-in ImageGen and encoded to a 160 × 160 WebP with transparency for the 64 px and 80 px slots. [Avatar](../static/avatar-graduado.webp) · [Profile](../DESIGN.md#profile-extension).
+
+```text
+Use case: illustration-story. Asset type: small default account avatar for an educational website. Make a simple monochrome charcoal silhouette of a generic gender-neutral person from the shoulders up, facing forward, wearing a clearly recognizable square graduation cap with a small tassel. Flat filled icon-like silhouette, smooth clean shapes, no facial features, no outlines, no shading, no gradients, no text, no frame, and genuine transparent background. Center the square composition and use generous even transparent margins so it remains legible when shown as a 64-pixel circular avatar.
+```
+
+| Check | Observed result |
+| --- | --- |
+| Node adapter build | The complete candidate compiled successfully |
+| Direct and HTTP tests | 63 direct tests and nine HTTP results passed. The HTTP checks covered access denial, scoped teaching, topic navigation and recording one authorized visit, video activity, certificate verification, forum handover, metrics preview and confirmation, and recovery |
+| Bootstrap and Git whitespace | `python scripts/check-bootstrap.py` verified 245 local links, 52 stories, 28 WebP references and the static D15 scope. `git diff --check` passed |
+| Edge with synthetic accounts | Confirmed initial system theme before hydration, light fallback, the top-right keyboard and pointer switch, browser persistence across navigation, reload and sign-out, the default profile silhouette, and the desktop course master–detail view. Checked the Administration sidebar in both themes, the keyboard and direct generator link, denial with other roles and reflow at 320 and 390 px |
+| Teaching and playback | The teacher views passed checks in both themes at 320, 390 and 1440 px. The local rehearsal observed a persisted canonical reorder, an insufficient-data report and denial to an unassigned administrator. Playback in Edge retained the same video node, dimensions, time and pending question in all four placements and in container fullscreen. Native iOS fullscreen remains pending |
+
+Vercel marked `b17404d` ready in protected Preview. Chrome opened the hosted sign-in page in the device's dark theme. The switch changed it to light and the choice persisted on reload. [Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/CRdo9fvp7eZES9FhPvzzkzMHM2Zx).

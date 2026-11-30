@@ -16,8 +16,15 @@
   {#if !raiz}<input type="hidden" name="replyId" value={mensaje.id} />{/if}
 {/snippet}
 
-<article class:panel={raiz} class:respuesta={!raiz} class:fijada={mensaje.pinned}
-  style:--sangria={Math.min(nivel, 3)}>
+<article class:panel={raiz} class:respuesta={!raiz} class:fijada={mensaje.pinned}>
+  <p class="meta">
+    <strong>{mensaje.author}</strong>
+    <time datetime={mensaje.createdAt}>{fecha(mensaje.createdAt)}</time>
+    {#if !raiz && mensaje.rating != null}
+      <span class="valoracion">Valoración docente · {mensaje.rating}/10</span>
+    {/if}
+  </p>
+
   {#if raiz}
     {#if mensaje.kind === 'announcement'}
       <p class="estado">{mensaje.pinned ? 'Anuncio fijado' : 'Anuncio desactivado'}</p>
@@ -29,10 +36,6 @@
     <h2>{mensaje.title}</h2>
   {/if}
 
-  <p class="meta">
-    <strong>{mensaje.author}</strong>
-    <time datetime={mensaje.createdAt}>{fecha(mensaje.createdAt)}</time>
-  </p>
   <p class="texto">{mensaje.body}</p>
 
   {#if mensaje.editedAt}
@@ -94,10 +97,6 @@
     </form>
   {/if}
 
-  {#if !raiz && mensaje.rating != null}
-    <p class="edicion">Valoración docente · {mensaje.rating}/10</p>
-  {/if}
-
   <div class="acciones">
     <details>
       <summary>Responder</summary>
@@ -146,7 +145,7 @@
 </article>
 
 {#if mensaje.replies.length}
-  <ol class="respuestas" aria-label={raiz ? 'Respuestas al hilo' : 'Respuestas anidadas'}>
+  <ol class="respuestas" class:sangrada={nivel < 3} aria-label={raiz ? 'Respuestas al hilo' : 'Respuestas anidadas'}>
     {#each mensaje.replies as respuesta (respuesta.id)}
       <li><ForoMensaje mensaje={respuesta} {hilo} {requestId} {docente} nivel={nivel + 1} /></li>
     {/each}
@@ -158,18 +157,27 @@
   h2 { margin-bottom: 8px; }
   h3 { font-size: 1rem; margin: 14px 0 4px; }
   .fijada { border-inline-start: 4px solid var(--primary); }
-  .estado { margin-bottom: 4px; color: var(--primary-ink); font-weight: 650; }
-  .util { color: var(--success); }
-  .meta { display: flex; gap: 4px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .estado, .valoracion {
+    width: fit-content; max-width: 100%; padding: 2px 8px; border-radius: 999px;
+    color: var(--primary-ink); background: var(--primary-soft); font-size: 0.75rem; font-weight: 650;
+  }
+  .estado { margin-bottom: 8px; }
+  .util { color: var(--success-ink); background: var(--success-soft); }
+  .valoracion { color: var(--warning-ink); background: var(--warning-soft); }
+  .meta { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; margin-bottom: 8px; }
+  .meta strong { color: var(--text); }
   .texto { white-space: pre-wrap; margin-bottom: 8px; }
   .meta, .edicion, .historial { color: var(--muted); font-size: 0.9rem; }
   .edicion { margin-bottom: 4px; }
   .respuesta {
-    margin: 8px 0 0 calc(var(--sangria) * 0.5rem); padding: 12px;
-    border: 1px solid var(--border); border-inline-start: 3px solid var(--control-border);
-    border-radius: var(--radius-card); background: var(--surface);
+    margin-block-start: 8px; padding: 12px; border: 1px solid var(--border);
+    border-radius: var(--radius-card); background: var(--surface-container);
   }
   .respuestas { list-style: none; margin: 0; padding: 0; }
+  .respuestas.sangrada {
+    margin-inline-start: 4px; padding-inline-start: clamp(5px, 1.5vw, 12px);
+    border-inline-start: 1px solid var(--control-border);
+  }
   .historial ol, .resultados { padding-inline-start: 1.25rem; margin-block: 4px 12px; }
   .historial li + li { border-top: 1px solid var(--border); padding-top: 6px; }
   .acciones { border-top: 1px solid var(--border); margin-top: 12px; }
@@ -178,7 +186,7 @@
   .lectura span { font-weight: 650; }
   .desactivar { padding-block: 8px; }
   summary { cursor: pointer; font-weight: 650; min-height: 44px; align-content: center; }
-  summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  summary:focus-visible { outline: 3px solid var(--focus, var(--primary)); outline-offset: 2px; }
   .campos { display: grid; gap: 10px; padding: 6px 0 12px; }
   .campos label { display: grid; gap: 4px; font-weight: 650; }
   .campos input, .campos textarea {

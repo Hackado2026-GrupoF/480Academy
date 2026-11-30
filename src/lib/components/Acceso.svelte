@@ -176,13 +176,13 @@
   }
 
   .error {
-    color: #410002;
-    background: #ffedea;
+    color: var(--error-ink);
+    background: var(--error-soft);
   }
 
   .confirmation {
-    color: #002109;
-    background: #c5ffc8;
+    color: var(--success-ink);
+    background: var(--success-soft);
   }
 
   .auth-switch, .local {

@@ -115,6 +115,28 @@ test('recorridos P0, P1 y P2 por HTTP, persistencia, recuperación y permisos po
     assert.deepEqual(listModes.rows, [{ id: 'comparar', mode: 'adaptive' }, { id: 'tecnica', mode: 'adaptive' }]);
     await status(teacher('/cursos/mecanica/editar?/move', { listId: '', unitId: 'movimiento', direction: 'up' }), 200);
     order((await status(student('/cursos/mecanica'), 200)).text, 'Segunda observación del movimiento', 'La caja diferencial');
+
+    const topicPath = '/cursos/pintura/temas/tecnica';
+    const topicGrant = (enable) => status(admin('/admin?/reading', { userId: studentId, courseId: 'pintura', enable }), 200);
+    const topicVisits = () => runtime.db.query(
+      'SELECT visited_at FROM academy.course_visits WHERE user_id = $1 AND course_id = $2', [studentId, 'pintura'],
+    );
+    const denied = await status(student(topicPath), [403, 404]);
+    assert.doesNotMatch(denied.text, /Observar la técnica|Comparar movimientos/u);
+    assert.equal((await topicVisits()).rows.length, 0);
+    await topicGrant('yes');
+    await status(student('/cursos/pintura/temas/no-existe'), 404);
+    assert.equal((await topicVisits()).rows.length, 0);
+    const topic = await status(student(topicPath), 200);
+    assert.match(topic.text, /href="\/cursos\/pintura\/temas\/tecnica"[^>]*aria-current="page"/u);
+    assert.match(topic.text, /href="\/cursos\/pintura\/temas\/comparar"/u);
+    assert.match(topic.text, /Observar un proceso de pintura/u);
+    const visited = (await topicVisits()).rows;
+    assert.equal(visited.length, 1);
+    await topicGrant('no');
+    await status(student(topicPath), [403, 404]);
+    assert.deepEqual((await topicVisits()).rows, visited);
+
     await status(admin('/admin?/teaching', { userId: 'docente-demo', courseId: 'pintura', enable: 'no' }), 200);
     await status(teacher('/cursos/pintura/editar'), [403, 404]);
     await status(otherTeacher('/cursos/pintura/editar'), 200);

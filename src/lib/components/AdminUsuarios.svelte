@@ -51,7 +51,8 @@
     </select></label>
   </div>
   <form method="POST" action="?/bulk" class="card">
-    <div class="table-scroll">
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (La región desplazable debe poder recibir el foco para recorrer la tabla con el teclado.) -->
+    <div class="table-scroll" role="region" aria-label="Tabla de usuarios" tabindex="0">
       <table>
         <thead><tr>
           <th scope="col"><input type="checkbox" aria-label="Seleccionar todos los usuarios visibles" checked={allVisible} disabled={!eligible.length} onchange={chooseVisible} /></th>
@@ -149,19 +150,36 @@
 </section>
 
 <style>
-  .card { display: grid; gap: 12px; }
+  .card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
   h2, h3, p, ul { margin: 0; }
   .filters, .purges li { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-  label { display: grid; gap: 4px; max-width: 100%; }
+  label { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
   .check { display: flex; align-items: center; min-height: 44px; }
-  :is(input, select):not([type='checkbox']) { min-height: 44px; padding: 6px 8px; max-width: 100%; }
+  :is(input, select):not([type='checkbox']) {
+    min-height: 44px;
+    padding: 6px 8px;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--primary); }
   .table-scroll { overflow: auto; max-height: 32rem; border: 1px solid var(--border); border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--border); }
-  th { position: sticky; top: 0; background: var(--surface); }
+  th { position: sticky; top: 0; background: var(--surface-container); }
+  tbody tr:focus-within { background: var(--surface-container); }
   td span { display: block; color: var(--muted); }
   td:first-child, th:first-child { width: 36px; }
   .purges { display: grid; gap: 8px; list-style: none; padding: 0; }
-  .warning { padding: 12px; background: #fff0d8; color: #3e2700; border-radius: 8px; }
-  .danger { color: #a31c24; }
+  .warning {
+    padding: 12px;
+    border-inline-start: 3px solid var(--warning, #904d00);
+    border-radius: 8px;
+    background: var(--warning-soft, #ffede3);
+    color: var(--warning-ink, #2f1500);
+  }
+  .danger { color: var(--error); }
 </style>

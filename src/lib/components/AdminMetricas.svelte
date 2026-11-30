@@ -13,7 +13,7 @@
     <div><h2 id="metrics-heading">Métricas de aprendizaje</h2><p>Historial activo del piloto</p></div>
     <div class="controls">
       <form method="GET" action="/admin#metricas" class="controls">
-        <label>Curso <select name="curso" value={selectedCourse ?? ''}>
+      <label>Curso <select name="curso" value={selectedCourse ?? ''}>
           <option value="">Todos los cursos</option>
           {#each courses as course (course.id)}<option value={course.id}>{course.title}</option>{/each}
         </select></label>
@@ -105,25 +105,38 @@
 </section>
 
 <style>
-  .section { display: grid; gap: 15px; }
+  .section { display: grid; gap: 16px; min-width: 0; }
   .heading, .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 20px; }
   .heading { justify-content: space-between; }
   h2, p, figure, dl, dd { margin: 0; }
   .heading p { color: var(--muted); }
-  label { display: grid; gap: 4px; }
-  input, select { min-height: 44px; padding: 6px 8px; max-width: 100%; }
-  .totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); gap: 12px; }
-  .totals div { border-inline-start: 3px solid #ff4950; padding-inline-start: 10px; }
+  label { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
+  input, select {
+    min-height: 44px;
+    padding: 6px 8px;
+    max-width: 100%;
+    border: 1px solid var(--control-border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+  .totals div {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-container);
+  }
   dt { color: var(--muted); }
-  dd { font-size: 1.4rem; font-weight: 700; }
+  dd { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .plot { display: flex; align-items: stretch; gap: 2px; height: 8rem; border-bottom: 1px solid var(--border); margin-block: 8px; }
   .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
-  .plot .seeded { background: #e5755e; }
-  .plot .observed { background: #147564; }
+  .seeded { --marker: repeating-linear-gradient(135deg, var(--primary) 0 3px, var(--surface) 3px 4px); }
+  .observed { --marker: var(--info, #0053db); }
+  .bar span { background: var(--marker); }
   .legend { margin-bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap; }
   .legend span { display: inline-flex; gap: 6px; align-items: center; }
-  .legend span::before { content: ''; width: 10px; height: 10px; background: #e5755e; border-radius: 2px; }
-  .legend .observed::before { background: #147564; }
+  .legend span::before { content: ''; width: 12px; height: 12px; background: var(--marker); border-radius: 2px; }
   .signals { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
   .signals li { padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; }
   table { border-collapse: collapse; }
@@ -131,7 +144,19 @@
   .models { display: grid; gap: 8px; padding-inline-start: 20px; }
   .models li span { display: block; }
   #generar-metricas { scroll-margin-block-start: 16px; }
-  .warning { background: #fff0d8; color: #3e2700; border-radius: 8px; padding: 12px; }
-  .feedback { padding: 12px; border-inline-start: 3px solid var(--success, #28734d); }
-  .problem { border-color: var(--error, #bc1227); }
+  .warning {
+    padding: 12px;
+    border-inline-start: 3px solid var(--warning, #904d00);
+    border-radius: 8px;
+    background: var(--warning-soft, #ffede3);
+    color: var(--warning-ink, #2f1500);
+  }
+  .feedback {
+    padding: 12px;
+    border-inline-start: 3px solid var(--success);
+    border-radius: 8px;
+    background: var(--success-soft, #c5ffc8);
+    color: var(--success-ink, #002109);
+  }
+  .problem { border-color: var(--error); background: var(--error-soft, #ffedea); color: var(--error-ink, #410002); }
 </style>

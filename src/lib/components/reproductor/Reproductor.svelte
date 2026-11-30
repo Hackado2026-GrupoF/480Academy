@@ -687,7 +687,7 @@
     align-content: start;
     gap: 1rem;
     inline-size: 100%;
-    color: #333;
+    color: var(--text, #333);
     --alto-video: min(76vh, 800px);
     --margen-controles: 4.5rem;
   }
@@ -702,7 +702,9 @@
     min-block-size: 8rem;
     overflow: hidden;
     border-radius: 10px;
-    background: #141414;
+    background: var(--brand-black, #141414);
+    outline: 1px solid var(--border, #e5e7eb);
+    outline-offset: -1px;
   }
 
   video {
@@ -710,6 +712,7 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: contain;
+    color-scheme: dark;
   }
 
   .detalles {
@@ -730,8 +733,12 @@
     line-height: 1.5;
   }
 
+  .atribucion {
+    color: var(--muted, #4d4d4d);
+  }
+
   .atribucion a {
-    color: #bc1227;
+    color: var(--primary, #bc1227);
     text-decoration: underline;
     text-underline-offset: 0.14em;
   }
@@ -749,10 +756,10 @@
     min-block-size: 44px;
     min-inline-size: 44px;
     padding: 0.46rem 0.72rem;
-    border: 1px solid #888;
+    border: 1px solid var(--control-border, #77777f);
     border-radius: 8px;
-    background: #fff;
-    color: #333;
+    background: var(--surface, #fff);
+    color: var(--text, #333);
     font: inherit;
     font-weight: 600;
     text-align: center;
@@ -760,14 +767,18 @@
   }
 
   button:hover:not(:disabled) {
-    background: #fff0f0;
+    background: var(--primary-soft, #fff0f0);
   }
 
   button:focus-visible,
-  video:focus-visible,
   a:focus-visible {
-    outline: 3px solid #bc1227;
+    outline: 3px solid var(--focus, #bc1227);
     outline-offset: 2px;
+  }
+
+  video:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
   }
 
   button:disabled {
@@ -779,9 +790,11 @@
     margin-top: 0.85rem;
   }
 
-  .visto {
-    color: #006e2d;
-    border-color: #006e2d;
+  .visto,
+  .visto:hover:not(:disabled) {
+    background: var(--success-soft, #c5ffc8);
+    color: var(--success-ink, #002109);
+    border-color: var(--success, #006e2d);
   }
 
   .zona-pregunta {
@@ -810,6 +823,21 @@
   }
 
   :is([data-disposicion='derecha'], [data-disposicion='inferior']) .zona-pregunta {
+    /* Sobre la imagen, las superficies y los controles tienen su propia paleta. */
+    color-scheme: light;
+    --surface: #fff;
+    --surface-container: #fff;
+    --text: #333;
+    --muted: #4d4d4d;
+    --border: #c8c6c5;
+    --control-border: #666;
+    --primary-soft: #fff0f0;
+    --focus: #bc1227;
+    --success-soft: #c5ffc8;
+    --success-ink: #002109;
+    --error-soft: #ffedea;
+    --error-ink: #410002;
+    --card-shadow: 0 2px 8px rgb(0 0 0 / 8%);
     position: absolute;
     grid-area: video;
     inset: 0.75rem 0.75rem var(--margen-controles);
@@ -851,26 +879,23 @@
     overflow: auto;
     overscroll-behavior: contain;
     padding: 0.9rem;
-    border: 1px solid #c8c6c5;
+    border: 1px solid var(--border, #e5e7eb);
     border-radius: 10px;
-    background: #fff;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+    background: var(--surface, #fff);
+    color: var(--text, #333);
+    box-shadow: var(--card-shadow, 0 2px 8px rgb(0 0 0 / 6%));
     overflow-wrap: anywhere;
   }
 
   :is([data-disposicion='derecha'], [data-disposicion='inferior']) .pregunta {
-    background: rgb(255 255 255 / 85%);
+    background: rgb(255 255 255 / 80%);
   }
 
   .pregunta-cabecera,
   .pie-pregunta {
     justify-content: space-between;
     font-size: 0.875rem;
-  }
-
-  .pregunta-cabecera button,
-  .pie-pregunta button {
-    background: rgb(255 255 255 / 90%);
+    color: var(--muted, #4d4d4d);
   }
 
   [data-disposicion='derecha'] :is(.pregunta-cabecera button, .recuperar) {
@@ -893,8 +918,11 @@
   }
 
   .opciones button {
+    background: var(--surface-container, #f3f0ef);
     text-align: start;
+    font-size: 0.9375rem;
     font-weight: 500;
+    line-height: 1.4;
   }
 
   .pie-pregunta {
@@ -905,13 +933,13 @@
   .problema {
     padding: 0.65rem;
     border-radius: 8px;
-    background: #ffedea;
-    color: #410002;
+    background: var(--error-soft, #ffedea);
+    color: var(--error-ink, #410002);
   }
 
   .respuesta.correcta {
-    background: #c5ffc8;
-    color: #002109;
+    background: var(--success-soft, #c5ffc8);
+    color: var(--success-ink, #002109);
   }
 
   .respuesta strong {
@@ -932,6 +960,7 @@
     text-align: center;
     background: rgb(20 20 20 / 70%);
     color: #fff;
+    --focus: #fff;
   }
 
   .cargando {
@@ -946,7 +975,7 @@
       max(0.5rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left));
     overflow: auto;
     color: #fff;
-    background: #141414;
+    background: var(--brand-black, #141414);
     --alto-video: calc(100vh - 80px);
   }
 
@@ -964,10 +993,6 @@
 
   .completa .acciones {
     margin-top: 0;
-  }
-
-  .completa .pregunta {
-    color: #333;
   }
 
   .completa .zona-pregunta {

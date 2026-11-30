@@ -60,12 +60,15 @@
     {@const apariciones = data.cues.filter((cue) => cue.bankId === bank.id)}
     <section class="panel">
       <h2>{bank.name}</h2>
-      <p>{bank.usage === 'assessments' ? 'Solo evaluaciones del curso' : 'Vídeos y evaluaciones del curso'}</p>
+      <p class="usage">{bank.usage === 'assessments' ? 'Solo evaluaciones del curso' : 'Vídeos y evaluaciones del curso'}</p>
       <h3>Preguntas</h3>
       {#each preguntas as question (question.id)}
         <details>
           <summary>
-            {question.prompt} · dificultad {question.difficulty}{question.origin === 'ai' ? ' · Generada con IA' : ''}{question.reviewed ? '' : ' · Por revisar'}
+            {question.prompt}
+            <span class="difficulty">· dificultad {question.difficulty}</span>
+            {#if question.origin === 'ai'}<span class="indicator ai">Generada con IA</span>{/if}
+            {#if !question.reviewed}<span class="indicator review">Por revisar</span>{/if}
           </summary>
           {#if !question.reviewed}
             <form method="POST" action="?/approveQuestion" class="archive" use:enhance>
@@ -171,23 +174,31 @@
   h1 { margin-block: 8px 24px; }
   h2, h3, p { margin-block: 0 12px; }
   h3 { margin-top: 20px; }
-  .panel { padding: 20px; }
+  .panel { padding: clamp(12px, 3vw, 20px); overflow-wrap: anywhere; }
   .panel + .panel { margin-top: 16px; }
   .fields, label, fieldset { display: grid; gap: 8px; min-width: 0; }
   .fields { gap: 12px; }
   label { font-weight: 650; }
-  input, textarea, select {
+  input:not([type='hidden']), textarea, select {
     width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box;
-    border: 1px solid var(--border, #d4d4d4); border-radius: 8px;
-    background: var(--surface, white); color: inherit; padding: 8px 10px; font: inherit;
+    border: 1px solid var(--control-border); border-radius: 8px;
+    background: var(--surface); color: var(--text); padding: 8px 10px; font: inherit;
   }
-  fieldset { margin: 0; padding: 8px 12px 12px; border: 1px solid var(--border, #d4d4d4); border-radius: 8px; }
+  fieldset { margin: 0; padding: 8px 12px 12px; border: 1px solid var(--border); border-radius: 8px; }
   button { justify-self: start; min-height: 44px; }
-  summary { cursor: pointer; overflow-wrap: anywhere; padding-block: 12px; }
-  details { border-top: 1px solid var(--border, #d4d4d4); }
+  summary { cursor: pointer; overflow-wrap: anywhere; min-height: 44px; padding-block: 12px; }
+  summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  details { border-top: 1px solid var(--border); }
+  .usage, .difficulty { color: var(--muted); }
+  .indicator {
+    display: inline-block; margin-block: 2px; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.875rem; font-weight: 650;
+  }
+  .ai { background: var(--info-soft); color: var(--info-ink); }
+  .review { background: var(--warning-soft); color: var(--warning-ink); }
   .archive { margin-block: 10px 16px; }
   .cue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 8px; }
   .cue p { margin: 0; }
-  .feedback { padding: 12px; border-left: 3px solid var(--success, #28734d); }
-  .problem { border-color: var(--error, #bc1227); }
+  .feedback { padding: 12px; border-radius: 8px; background: var(--success-soft); color: var(--success-ink); }
+  .problem { background: var(--error-soft); color: var(--error-ink); }
 </style>
