@@ -33,7 +33,7 @@ En el acceso alojado puedes escribir el correo o usar `admin` y `docente` para l
 
 ## Operar los datos de P2
 
-El build manual de Vercel aplica las migraciones de la rama Neon vinculada a su entorno antes de compilar. Verifica el destino en Preview antes de promover a Producción. En Administración, crea alumnos sintéticos, selecciona el lote, concede lectura del curso de demostración y previsualiza el reinicio de métricas. Para demostrar el modelo hacen falta casos suficientes de las dos clases. Usa un curso con evaluación final y comprueba el estado del modelo tras recalibrar. [Contrato P2](docs/specs/p2.md)
+El build manual de Vercel aplica las migraciones de la rama Neon vinculada a su entorno antes de compilar. Verifica el destino en Preview antes de promover a Producción. En Administración, crea alumnos sintéticos, selecciona el lote y concede lectura del curso de demostración. Abre **Generar métricas sintéticas** desde el menú de Administración o desde Métricas. Pulsa **Previsualizar reinicio** para consultar su alcance. Escribe `REINICIAR` y pulsa **Aplicar reinicio** para generar el nuevo historial. Para demostrar el modelo hacen falta casos suficientes de las dos clases. Usa un curso con evaluación final y comprueba el estado del modelo tras recalibrar. [Contrato P2](docs/specs/p2.md)
 
 Los mismos flujos están disponibles desde la raíz del repositorio. Para un destino alojado, usa los valores `preview` o `production` y una conexión privada al entorno correspondiente. El script de lotes comprueba `ACADEMY_PILOT_TARGET`. El script de métricas comprueba `ACADEMY_METRICS_TARGET` y `ACADEMY_METRICS_HOST`.
 

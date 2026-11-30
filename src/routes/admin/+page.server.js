@@ -6,6 +6,8 @@ import { getMetricsOverview, lockAnalyticsForChange, previewMetricsReset, recali
 import { askModel, listAiProviders, runPatternReview, setAiModel } from '$lib/server/ia-p2.mjs';
 import { field, loadAuthorized, requireUser, toggle, withForm } from '$lib/server/rutas.js';
 
+const metricsEnvironments = { production: 'de Producción', preview: 'de Preview', development: 'de Desarrollo' };
+
 export function load(event) {
   return loadAuthorized(event, async (academia, user) => {
     const dashboard = await academia.getAdmin(user.id);
@@ -22,11 +24,14 @@ export function load(event) {
       const purges = await listAccountPurges(tx, user.id);
       return { metrics, models, patterns, purges };
     });
-    return { dashboard, courseId, ...operational, providers: listAiProviders(), verifiedEmail: user.emailVerified === true };
+    return {
+      dashboard, courseId, ...operational, providers: listAiProviders(), verifiedEmail: user.emailVerified === true,
+      metricsEnvironment: metricsEnvironments[process.env.VERCEL_ENV] ?? 'del entorno actual',
+    };
   });
 }
 
-function adminAction(submit, { analyticsWrite = false } = {}) {
+function adminAction(submit, { analyticsWrite = false, errorField } = {}) {
   return withForm(async (event, form) => {
     const { id } = requireUser(event);
     return getDatabase().transaction(async (tx) => {
@@ -34,7 +39,7 @@ function adminAction(submit, { analyticsWrite = false } = {}) {
       await requireActiveAdmin(tx, id);
       return submit(tx, id, form, event);
     });
-  });
+  }, { errorField });
 }
 
 function selection(form) {
@@ -129,12 +134,14 @@ export const actions = {
     return { message: `${preview ? 'Copia válida para' : 'Restaurados'} ${result.users} perfiles, ${result.events} eventos y ${result.certificates} certificados.`,
       restoreReady: preview };
   }, { analyticsWrite: true }),
-  previewMetrics: adminAction(async (tx, _actorId, form) => ({ metricsPreview: await previewMetricsReset(tx, { seed: field(form, 'seed') }) })),
+  previewMetrics: adminAction(async (tx, _actorId, form) => ({
+    metricsPreview: await previewMetricsReset(tx, { seed: field(form, 'seed') }),
+  }), { errorField: 'metricsError' }),
   resetMetrics: adminAction(async (tx, actorId, form) => {
     if (field(form, 'confirmation') !== 'REINICIAR') throw new AcademiaError(400, 'Escribe REINICIAR para sustituir el historial analítico.');
     const run = await resetMetrics(tx, { actorId, seed: field(form, 'seed'), requestId: field(form, 'requestId'), expected: field(form, 'expected') });
-    return { message: `Historial inicializado con ${run.inserted} eventos. Se sustituyeron ${run.removed}.` };
-  }, { analyticsWrite: true }),
+    return { metricsMessage: `Historial inicializado con ${run.inserted} eventos. Se sustituyeron ${run.removed}.` };
+  }, { analyticsWrite: true, errorField: 'metricsError' }),
   recalibrate: adminAction(async (tx, _actorId, form) => {
     const courseId = field(form, 'courseId');
     await recalibrateCourse(tx, courseId);
