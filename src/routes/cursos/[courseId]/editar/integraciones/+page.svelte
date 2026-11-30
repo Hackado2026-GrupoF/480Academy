@@ -13,7 +13,7 @@
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
   <section class="panel">
     <h2>Intervención y moderación del foro</h2>
-    {#if !data.forumAvailable}<p>Administración debe asignar un modelo de foro.</p>{/if}
+    {#if !data.forumAvailable}<p class="notice">Administración debe asignar un modelo de foro.</p>{/if}
     <form method="POST" action="?/forum">
       <label class="check"><input type="checkbox" name="enabled" value="yes" checked={data.forum.enabled && data.forumAvailable} disabled={!data.forumAvailable} /> Activar IA del foro</label>
       <label>Espera mínima en minutos <input type="number" name="minutes" min="15" max="10080" value={data.forum.minutes} required /></label>
@@ -22,7 +22,7 @@
   </section>
   <section class="panel">
     <h2>Mis informes de seguimiento</h2>
-    {#if !data.reportsAvailable}<p>Administración debe asignar un modelo de patrones.</p>{/if}
+    {#if !data.reportsAvailable}<p class="notice">Administración debe asignar un modelo de patrones.</p>{/if}
     <form method="POST" action="?/reports">
       <label class="check"><input type="checkbox" name="enabled" value="yes" checked={data.reports.enabled && data.reportsAvailable} disabled={!data.reportsAvailable} /> Recibir informes en la plataforma</label>
       <label>Periodicidad <select name="weeks" value={data.reports.weeks}>
@@ -54,9 +54,20 @@
 <style>
   .page { max-width: 52rem; display: grid; gap: 14px; }
   h1, h2 { margin: 0; }
-  form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+  .panel { display: grid; gap: 12px; min-width: 0; padding: clamp(12px, 3vw, 20px); overflow-wrap: anywhere; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
   label { display: grid; gap: 4px; }
-  .check { display: flex; align-items: center; min-height: 44px; }
-  select, input[type='number'] { min-height: 44px; padding-inline: 8px; max-width: 100%; }
-  li + li { margin-top: 10px; }
+  .check { display: flex; align-items: center; min-height: 44px; gap: 8px; }
+  input[type='checkbox'] { accent-color: var(--primary); }
+  select, input[type='number'] {
+    width: 100%; min-width: 0; min-height: 44px; padding-inline: 8px;
+    color: var(--text); background: var(--surface); border: 1px solid var(--control-border); border-radius: 8px;
+  }
+  ul { margin: 0; padding-inline-start: 20px; }
+  li + li, li form { margin-top: 8px; }
+  .notice, .feedback { margin: 0; padding: 12px; border-radius: 8px; }
+  .notice { background: var(--warning-soft); color: var(--warning-ink); }
+  .feedback { background: var(--success-soft); color: var(--success-ink); }
+  .problem { background: var(--error-soft); color: var(--error-ink); }
+  button:disabled { opacity: 0.6; cursor: default; }
 </style>
