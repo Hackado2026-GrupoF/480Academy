@@ -322,6 +322,10 @@ Vercel marked `b17404d` ready in protected Preview. Chrome opened the hosted sig
 
 Production release `da6e950` on `main` retained all four co-author trailers and matched the Preview application tree. Vercel marked the release ready and assigned the public domain. An anonymous HTTPS check received `200` from `/acceso` with the appearance switch and its first-paint script, `303` from `/admin` to sign-in and `200 image/webp` from `/avatar-graduado.webp`. Signed-in role and metrics checks used the synthetic local rehearsal. The previous `7c7e0ac` deployment is the recovery point for reassigning the public domain. [Production deployment](https://vercel.com/catcrok-studio/hackado-480academy/BJDnHNZzYXG5pCdpEtu1xGkNiMji) · [Public pilot](https://hackado-480academy.vercel.app/) · [Recovery deployment](https://vercel.com/catcrok-studio/hackado-480academy/FN5iKu2g8NEg7w5zFpjFcrwaPweQ).
 
+## 30 November 2026 · Post-pilot avatar backlog
+
+Group F added TASK-18 for profile avatar personalization and its display on platform-issued certificates. Implementation is outside the pilot and depends on reviewing storage and delivery costs for user-uploaded images. `python scripts/check-bootstrap.py` and `git diff --check` passed. [Backlog](BACKLOG.md#post-pilot--profile-and-certificates).
+
 ## 30 November 2026 · Hosted P2 integration rehearsal
 
 The operator added the OpenAI key in Vercel Preview. The `dev` configuration allowlists `gpt-4.1-mini` through Chat Completions and specifies the HTTPS origin for Google. Vercel deployed `e2c327f` to protected Preview. The administrator could select the OpenAI model and the initial connection check returned the generic `502`. The test used a synthetic payload. Google credentials are pending. [Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/7sZjZjzyJiKr1pQPia4hZCeuFsWh).
