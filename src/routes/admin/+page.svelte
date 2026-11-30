@@ -1,5 +1,6 @@
 <script>
   import { page } from '$app/state';
+  import AdminCursos from '$lib/components/AdminCursos.svelte';
   import AdminMetricas from '$lib/components/AdminMetricas.svelte';
   import AdminUsuarios from '$lib/components/AdminUsuarios.svelte';
 
@@ -18,7 +19,6 @@
   let assigned = $derived(data.models.find((model) => model.courseId === courseId && model.purpose === purpose));
   const purposeLabels = { forum: 'Foro', patterns: 'Patrones e informes', questions: 'Banco de preguntas' };
   const courseName = (id) => data.dashboard.courses.find((course) => course.id === id)?.title ?? id;
-  const userName = (id) => data.dashboard.users.find((user) => user.id === id)?.name ?? id;
   const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'Europe/Madrid' });
 </script>
 
@@ -95,30 +95,7 @@
       {/if}
     </section>
 
-    <section class="panel section" id="cursos" aria-labelledby="cursos-titulo" tabindex="-1">
-      <h2 id="cursos-titulo">Nuevo curso</h2>
-      <form method="POST" action="?/create" class="controls">
-        <label>Título <input name="title" required maxlength="120" /></label>
-        <label>Identificador <input name="courseId" required maxlength="60" pattern="[a-z0-9][a-z0-9-]*" /></label>
-        <label>Descripción <input name="summary" maxlength="300" /></label>
-        <label>Formato <select name="kind"><option value="flat">Curso plano</option><option value="thematic">Curso con temas</option></select></label>
-        <button class="primary-button">Crear borrador</button>
-      </form>
-      <details><summary>Concesiones de lectura y asignaciones docentes</summary>
-        <dl class="memberships">
-          <div><dt>Concesiones de lectura</dt><dd>
-            <ul class="compact">{#each data.dashboard.readGrants as grant (grant.userId + '/' + grant.courseId)}
-              <li>{userName(grant.userId)} · {courseName(grant.courseId)}</li>
-            {:else}<li>Sin concesiones adicionales.</li>{/each}</ul>
-          </dd></div>
-          <div><dt>Asignaciones docentes</dt><dd>
-            <ul class="compact">{#each data.dashboard.teachingAssignments as assignment (assignment.userId + '/' + assignment.courseId)}
-              <li>{userName(assignment.userId)} · {courseName(assignment.courseId)}</li>
-            {:else}<li>Sin docentes asignados.</li>{/each}</ul>
-          </dd></div>
-        </dl>
-      </details>
-    </section>
+    <AdminCursos dashboard={data.dashboard} actorId={data.user.id} pilotCoursesRemaining={data.pilotCoursesRemaining} {form} />
   </div>
 </main>
 
@@ -146,10 +123,9 @@
   .sections-nav [aria-current='location'] { background: #323232; border-inline-start-color: var(--brand-red); }
   .sections-nav .metrics-shortcut { text-decoration: underline; text-underline-offset: 0.18em; }
   .sections-nav .back { width: fit-content; text-decoration: underline; text-underline-offset: 0.18em; }
-  .controls, .memberships { display: flex; flex-wrap: wrap; gap: 10px 20px; }
-  .controls { align-items: end; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; }
   .controls label { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
-  .controls :is(input, select) {
+  .controls select {
     min-height: 44px;
     max-width: 100%;
     padding: 6px 8px;
@@ -160,8 +136,6 @@
   }
   .compact { margin: 6px 0; padding-inline-start: 20px; }
   .compact li + li { margin-top: 5px; }
-  .memberships dt { font-weight: 650; }
-  .memberships dd { margin: 0; }
   .feedback {
     padding: 12px;
     border-inline-start: 3px solid var(--success);

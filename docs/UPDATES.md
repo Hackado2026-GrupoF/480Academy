@@ -322,6 +322,10 @@ Vercel marked `b17404d` ready in protected Preview. Chrome opened the hosted sig
 
 Production release `da6e950` on `main` retained all four co-author trailers and matched the Preview application tree. Vercel marked the release ready and assigned the public domain. An anonymous HTTPS check received `200` from `/acceso` with the appearance switch and its first-paint script, `303` from `/admin` to sign-in and `200 image/webp` from `/avatar-graduado.webp`. Signed-in role and metrics checks used the synthetic local rehearsal. The previous `7c7e0ac` deployment is the recovery point for reassigning the public domain. [Production deployment](https://vercel.com/catcrok-studio/hackado-480academy/BJDnHNZzYXG5pCdpEtu1xGkNiMji) · [Public pilot](https://hackado-480academy.vercel.app/) · [Recovery deployment](https://vercel.com/catcrok-studio/hackado-480academy/FN5iKu2g8NEg7w5zFpjFcrwaPweQ).
 
+## 30 November 2026 · Post-pilot avatar backlog
+
+Group F added TASK-18 for profile avatar personalization and its display on platform-issued certificates. Implementation is outside the pilot and depends on reviewing storage and delivery costs for user-uploaded images. `python scripts/check-bootstrap.py` and `git diff --check` passed. [Backlog](BACKLOG.md#post-pilot--profile-and-certificates).
+
 ## 30 November 2026 · Hosted P2 integration rehearsal
 
 The operator added the OpenAI key in Vercel Preview. The `dev` configuration allowlists `gpt-4.1-mini` through Chat Completions and specifies the HTTPS origin for Google. Vercel deployed `e2c327f` to protected Preview. The administrator could select the OpenAI model and the initial connection check returned the generic `502`. The test used a synthetic payload. Google credentials are pending. [Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/7sZjZjzyJiKr1pQPia4hZCeuFsWh).
@@ -356,3 +360,10 @@ Branch `joel/alta-videos` from `dev` at `32818a6`. The assigned teacher can add 
 | Node build and HTTP | The Node adapter build passed. `npm run test:app` passed all nine results, including denial to the unassigned administrator, rejection of an unauthorized origin and the learner seeing the new video last |
 
 **Open checks.** The form was not checked in a browser or on mobile. Creating topics in an empty thematic course, editing or removing a video and uploading files remain outside this change. Hosted environments need `ACADEMY_VIDEO_ORIGINS` only to allow origins other than Wikimedia.
+## 30 November 2026 · Demonstration catalog and course administration
+
+Administration shows publication state and opens the assigned editor from each course row. An administrator can take the assignment from the same row. The appendix import creates and publishes five courses with four topics, 18 clips and 23 reviewed questions, including an assessment-only bank per course. The initial test uses difficulty 1, the final uses up to difficulty 3 and allows two attempts. Four courses require a best final score of at least 70% for the certificate. The mechanisms course requires all videos to be watched. [Catalog contract](specs/catalog.md#course-administration) · [Appendix](bitacora/480Academy-anexo-videos-demostrativos.md).
+
+Public range requests returned 206 with the expected video types for the 18 selected files, including the two Internet Archive MP4s. Wikimedia's video metadata provides verified 480p variants for the two drawing clips. The history films are labeled for the adult demonstration. [Wikimedia video metadata API](https://www.mediawiki.org/wiki/Extension:TimedMediaHandler/API) · [Democracy metadata](https://archive.org/metadata/democracy_1945) · [Despotism metadata](https://archive.org/metadata/Despotis1946).
+
+The Node build, 64 direct tests and 10 HTTP tests passed. V-15 verified the draft-to-published workflow, the repeatable import, edit and read permissions, denial of unauthorized and stale deletions, and permanent removal of a course with activity and an issued certificate in a disposable database. Welcome and the adjacent course remained accessible. [V-15](TEST_PLAN.md) · [HTTP checks](../tests/integration/p0-http.test.mjs).
