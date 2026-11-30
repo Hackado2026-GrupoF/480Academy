@@ -329,6 +329,74 @@ test('recorridos P0, P1 y P2 por HTTP, persistencia, recuperación y permisos po
     assert.deepEqual(await counts(), { total: after.total + 1, captured: 1 });
   });
 
+  await t.test('V-15 publicación, importación y eliminación de cursos desde Administración', async () => {
+    const draftId = 'publicacion-de-prueba';
+    const draft = { courseId: draftId, title: 'Publicación de prueba', kind: 'flat' };
+    await status(admin('/admin?/create', draft), 200);
+    await status(student('/cursos/' + draftId), 404);
+    await status(teacher('/admin?/assignEditor', { courseId: draftId }), 403);
+    const assignment = await status(admin('/admin?/assignEditor', { courseId: draftId }), 303);
+    assert.equal(assignment.headers.get('location'), '/cursos/' + draftId + '/editar');
+    assert.match((await status(admin(assignment.headers.get('location')), 200)).text, /Publicar curso/u);
+    await status(admin(assignment.headers.get('location') + '?/publish', {}), 200);
+    assert.match((await status(student('/mis-cursos'), 200)).text, /Publicación de prueba/u);
+    await status(student('/cursos/' + draftId), 403);
+
+    const importRoute = '/admin?/importPilotCourses';
+    const participants = { teacherId: 'docente-demo', learnerId: studentId };
+    const courseId = 'fundamentos-desarrollo-web';
+    const course = '/cursos/' + courseId;
+    await status(teacher(importRoute, participants), 403);
+    await status(admin(importRoute, { ...participants, teacherId: studentId }), 409);
+    const imported = await status(admin(importRoute, participants), 200);
+    assert.match(imported.text, /5 cursos demostrativos publicados/u);
+    const repeated = await status(admin(importRoute, participants), 200);
+    assert.match(repeated.text, /El catálogo del anexo ya está disponible/u);
+    const lesson = course + '/videos/c01-v01';
+    assert.match((await status(student(lesson), 200)).text, /Introducción a HTML.*Renepick/su);
+    await status(teacher(course + '/editar/preguntas'), 200);
+    assert.match((await status(student(course + '/evaluaciones'), 200)).text, /Test inicial.*Test final/su);
+    const { rows: [final] } = await runtime.db.query(
+      "SELECT id, questions FROM academy.assessment_versions WHERE kind = 'final' AND course_id = $1", [courseId]);
+    const answers = new URLSearchParams({ kind: 'final', versionId: final.id, requestId: randomUUID() });
+    for (const question of final.questions) answers.append('answer', String(question.correct));
+    await status(student(course + '/evaluaciones?/submit', answers), 200);
+    await status(student(course + '/evaluaciones?/certificate', {}), 200);
+    const { rows: [certificate] } = await runtime.db.query(
+      'SELECT public_token FROM academy.certificates WHERE course_id = $1', [courseId]);
+    await status(anonymous('/certificados/' + certificate.public_token), 200);
+    await status(activity(student, { action: 'seen', seen: true, revision: 0 }, lesson + '/actividad'), 200);
+    const { rows: [cue] } = await runtime.db.query('SELECT id FROM academy.video_question_cues WHERE video_id = $1', ['c01-v01']);
+    const appearance = await status(activity(student,
+      { action: 'question', cueId: cue.id, requestId: randomUUID() }, lesson + '/actividad'), 200);
+    const appearanceId = JSON.parse(appearance.text).id;
+    await status(activity(student, { action: 'answer', appearanceId, optionId: '1' }, lesson + '/actividad'), 200);
+    await status(teacher(course + '/foro?/publicar', {
+      kind: 'poll', requestId: randomUUID(), title: 'Pregunta para el foro', body: 'Elige una opción.', options: 'HTML\nHTTP',
+    }), 200);
+    const { rows: [{ id: threadId }] } = await runtime.db.query('SELECT id FROM academy.forum_posts WHERE course_id = $1', [courseId]);
+    await status(student(course + '/foro?/votar', { threadId, position: '1' }), 200);
+    await status(student(course + '/foro?/responder', { threadId, requestId: randomUUID(), body: 'Prefiero HTML.' }), 200);
+
+    const reviewRoute = '/admin?/reviewCourseDeletion';
+    await status(admin(reviewRoute, { courseId: 'bienvenida' }), 409);
+    const review = await status(admin(reviewRoute, { courseId }), 200);
+    assert.match(review.text, /Eliminar Fundamentos de desarrollo web.*Vídeos 3 · Accesos concedidos 1 · Intentos 1 · Certificados 1/su);
+    const stamp = review.text.match(/name="stamp" value="([^"]+)"/u)?.[1];
+    assert.ok(stamp);
+    const removal = { courseId, stamp, confirmation: courseId };
+    await status(teacher('/admin?/deleteCourse', removal), 403);
+    await status(admin('/admin?/deleteCourse', { ...removal, stamp: 'obsoleto' }), 409);
+    await status(admin('/admin?/deleteCourse', { ...removal, confirmation: 'otro-curso' }), 400);
+    await status(student(lesson), 200);
+    await status(admin('/admin?/deleteCourse', removal), 200);
+    await status(student(course), 404);
+    await status(anonymous('/certificados/' + certificate.public_token), 404);
+    await status(student('/cursos/mecanica/videos/diferencial'), 200);
+    const { rows: [points] } = await runtime.db.query('SELECT count(*)::integer AS count FROM academy.reputation_sources WHERE source_id = $1', [appearanceId]);
+    assert.equal(points.count, 0);
+  });
+
   await t.test('restauración del respaldo del piloto local', async () => {
     await runtime.stopWeb();
     const copy = await runtime.db.dumpDataDir();
