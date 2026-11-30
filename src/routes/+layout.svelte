@@ -77,7 +77,19 @@
       <a href="/mis-cursos" aria-current={page.url.pathname === '/mis-cursos' ? 'page' : undefined}>
         Mis cursos
       </a>
+      <a href="/perfil" aria-current={page.url.pathname === '/perfil' && !page.url.hash ? 'page' : undefined}>
+        Mi perfil
+      </a>
+      <a href="/perfil#certificados" onclick={() => { menuOpen = false; }}>Mis certificados</a>
       {#if courseHref}
+        <a href={courseHref + '/evaluaciones'}
+          aria-current={page.url.pathname === courseHref + '/evaluaciones' ? 'page' : undefined}>
+          Evaluaciones
+        </a>
+        <a href={courseHref + '/progreso'}
+          aria-current={page.url.pathname === courseHref + '/progreso' ? 'page' : undefined}>
+          Mi progreso
+        </a>
         <a href={courseHref + '/foro'}
           aria-current={page.url.pathname === courseHref + '/foro' ? 'page' : undefined}>
           {course.kind === 'welcome' ? 'Foro general' : 'Foro del curso'}

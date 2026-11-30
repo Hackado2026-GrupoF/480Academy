@@ -42,9 +42,16 @@ export function preguntaAlAvanzar(preguntas, [inicio, fin], azar = Math.random) 
   let punto = -Infinity;
   let banco = [];
   for (const pregunta of preguntas) {
-    if (pregunta.atSeconds <= inicio || pregunta.atSeconds > fin || pregunta.atSeconds < punto) continue;
-    if (pregunta.atSeconds > punto) {
-      punto = pregunta.atSeconds;
+    const { atSeconds, everySeconds, untilSeconds = Infinity } = pregunta;
+    if (atSeconds > fin || (everySeconds && atSeconds >= untilSeconds)) continue;
+    const ultima = everySeconds
+      ? Math.min(Math.floor((fin - atSeconds) / everySeconds), Math.ceil((untilSeconds - atSeconds) / everySeconds) - 1)
+      : 0;
+    const instante = ultima ? atSeconds + ultima * everySeconds : atSeconds;
+    const alEmpezar = instante === 0 && inicio === 0;
+    if ((!alEmpezar && instante <= inicio) || instante >= untilSeconds || instante < punto) continue;
+    if (instante > punto) {
+      punto = instante;
       banco = [];
     }
     banco.push(pregunta);

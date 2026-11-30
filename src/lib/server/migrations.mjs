@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
-const migrations = ['001-academy', '002-admin-protection'];
+const migrationDirectory = new URL('../../../migrations/', import.meta.url);
 const lock = 'SELECT pg_advisory_xact_lock(48002)';
 
 function executeScript(tx, sql) {
@@ -9,9 +9,17 @@ function executeScript(tx, sql) {
 }
 
 export async function migrateDatabase(db) {
-  const scripts = await Promise.all(migrations.map(async (id) => ({
-    id,
-    sql: await readFile(new URL(`../../../migrations/${id}.sql`, import.meta.url), 'utf8'),
+  const files = (await readdir(migrationDirectory, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && /^\d{3}-[a-z0-9-]+\.sql$/u.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  const versions = new Set(files.map((file) => file.slice(0, 3)));
+  if (files.length === 0 || versions.size !== files.length) {
+    throw new Error('Las migraciones deben tener versiones únicas.');
+  }
+  const scripts = await Promise.all(files.map(async (file) => ({
+    id: file.slice(0, -4),
+    sql: await readFile(new URL(file, migrationDirectory), 'utf8'),
   })));
   await db.transaction(async (tx) => {
     await tx.query(lock);

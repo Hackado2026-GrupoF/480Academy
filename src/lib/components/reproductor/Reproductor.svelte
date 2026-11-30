@@ -1,5 +1,6 @@
 <script>
   import { onMount, tick, untrack } from 'svelte';
+  import { crearObservacion } from './observacion.mjs';
   import {
     disposicion,
     gestoDePregunta,
@@ -9,7 +10,7 @@
     unirIntervalos,
   } from './reproduccion.mjs';
 
-  let { video, progress, questionsEnabled, questions, onProgress, onSeen, onPreference, onAnswer } = $props();
+  let { video, progress, questionsEnabled, questions, onProgress, onSeen, onPreference, onQuestion, onAnswer } = $props();
 
   let reproductor = $state();
   let medio = $state();
@@ -47,6 +48,10 @@
   let muestra = null;
   let intervalos = [];
   let medicionesFallidas = [];
+  let observacion = crearObservacion();
+  let observacionesFallidas = [];
+  let historialLocal = [];
+  let repeticionPendiente = false;
   let finFallido = null;
   let inicioFallido = false;
   let inicioInformado = false;
@@ -68,6 +73,11 @@
     muestra = null;
     intervalos = [];
     medicionesFallidas = [];
+    observacion = crearObservacion();
+    observacionesFallidas = [];
+    historialLocal = [];
+    repeticionPendiente = false;
+    if (montado) medirEstancia();
     finFallido = null;
     inicioFallido = false;
     inicioInformado = false;
@@ -122,6 +132,22 @@
     muestra = { segundos: medio.currentTime, instante: performance.now() };
   }
 
+  function medirEstancia(ahora = performance.now()) {
+    observacion.medir(ahora, !document.hidden, !medio || medio.paused || medio.ended);
+  }
+
+  async function abrirPregunta(cueId) {
+    cerrarPregunta(true);
+    const id = ++idAparicion;
+    pendiente = { id, pregunta: null, oculta: false, procesando: false, resultado: null, error: '' };
+    try {
+      const pregunta = await onQuestion({ cueId, requestId: crypto.randomUUID() });
+      if (pendiente?.id === id) pendiente.pregunta = pregunta;
+    } catch {
+      if (pendiente?.id === id) cerrarPregunta();
+    }
+  }
+
   function observar(actualizacionFinal = false) {
     if (!medioPreparado || buscando || reanudando || medio.seeking) return;
     if (!actualizacionFinal && medio.paused) return;
@@ -132,12 +158,14 @@
     if (!intervalo) return;
 
     intervalos.push(intervalo);
+    observacion.registrarVelocidad(medio.playbackRate);
+    if (repeticionPendiente) {
+      observacion.registrarRepeticion();
+      repeticionPendiente = false;
+    }
     if (!preferenciaActiva || suspendida) return;
     const pregunta = preguntaAlAvanzar(questions, intervalo);
-    if (pregunta) {
-      cerrarPregunta(true);
-      pendiente = { pregunta, id: ++idAparicion, oculta: false, procesando: false, resultado: null, error: '' };
-    }
+    if (pregunta) void abrirPregunta(pregunta.id);
   }
 
   function guardarAvance(forzar = false, ended = false, started = false) {
@@ -145,11 +173,15 @@
     const ahora = performance.now();
     const resumeSeconds = medio.currentTime;
     if (!forzar && ahora - ultimoEnvio < 5000) return;
-    if (!started && !ended && intervalos.length === 0 && resumeSeconds === ultimaPosicionEnviada && !errorAvance) return;
 
     const observados = unirIntervalos(intervalos);
+    medirEstancia(ahora);
+    const resumen = observacion.extraer({ resumeSeconds, intervals: observados, ended, started });
+    if (!resumen && resumeSeconds === ultimaPosicionEnviada && !errorAvance) return;
+
     const persistir = onProgress;
     const id = idMedio;
+    historialLocal = unirIntervalos([...historialLocal, ...observados]);
     intervalos = [];
     ultimoEnvio = ahora;
     ultimaPosicionEnviada = resumeSeconds;
@@ -157,6 +189,8 @@
     void encolar(async () => {
       const mismoVideo = idMedio === id;
       const guardarIntervalos = unirIntervalos(mismoVideo ? [...medicionesFallidas, ...observados] : observados);
+      const guardarObservaciones = mismoVideo ? [...observacionesFallidas] : [];
+      if (resumen) guardarObservaciones.push(resumen);
       const guardarFin = ended || (mismoVideo && finFallido === resumeSeconds);
       const guardarInicio = started || (mismoVideo && inicioFallido);
       try {
@@ -164,10 +198,12 @@
           resumeSeconds,
           intervals: guardarIntervalos,
           ended: guardarFin,
+          ...(guardarObservaciones.length && { observations: guardarObservaciones }),
           ...(guardarInicio && { started: true }),
         });
         if (idMedio === id) {
           medicionesFallidas = [];
+          observacionesFallidas = [];
           finFallido = null;
           inicioFallido = false;
           if (montado) {
@@ -178,6 +214,7 @@
       } catch {
         if (idMedio === id) {
           medicionesFallidas = guardarIntervalos;
+          observacionesFallidas = guardarObservaciones.slice(-7);
           finFallido = guardarFin ? resumeSeconds : null;
           inicioFallido = guardarInicio;
           if (montado) errorAvance = true;
@@ -188,6 +225,7 @@
 
   function alReproducir() {
     cargando = false;
+    medirEstancia();
     if (!medioPreparado && medio.readyState >= 1) alCargarMetadatos();
     iniciarMuestra();
     if (!inicioInformado && muestra) {
@@ -211,14 +249,23 @@
     buscando = false;
     muestra = null;
     if (reanudando) reanudando = false;
-    else guardarAvance(true);
+    else {
+      observacion.registrarSalto();
+      const vistos = unirIntervalos([...historialLocal, ...intervalos]);
+      repeticionPendiente = vistos.some(([inicio, fin]) => medio.currentTime >= inicio && medio.currentTime < fin);
+      guardarAvance(true);
+    }
     iniciarMuestra();
   }
 
   function alPausar() {
     observar(true);
     muestra = null;
-    if (!medio.ended && !medio.seeking && !buscando && !reanudando) guardarAvance(true);
+    medirEstancia();
+    if (!medio.ended && !medio.seeking && !buscando && !reanudando) {
+      if (inicioInformado) observacion.registrarPausa();
+      guardarAvance(true);
+    }
   }
 
   function alTerminar() {
@@ -235,7 +282,7 @@
   async function cambiarVisto() {
     if (guardandoVisto) return;
     observar();
-    guardarAvance(true);
+    if (intervalos.length || errorAvance) guardarAvance(true);
     const marcar = !visto;
     const persistir = onSeen;
     const id = idMedio;
@@ -304,7 +351,7 @@
     pregunta.procesando = true;
     pregunta.error = '';
     try {
-      const respuesta = await onAnswer({ questionId: pregunta.pregunta.id, optionId });
+      const respuesta = await onAnswer({ appearanceId: pregunta.pregunta.id, optionId });
       if (pendiente?.id !== pregunta.id) return;
       if (pregunta.oculta) {
         cerrarPregunta(true);
@@ -448,6 +495,7 @@
 
   onMount(() => {
     montado = true;
+    medirEstancia();
     medirEspacio();
     if (medio?.error) falloMedio();
     else if (medio?.readyState >= 1) alCargarMetadatos();
@@ -459,6 +507,7 @@
       guardarAvance(true);
     }
     function alOcultarPagina() {
+      medirEstancia();
       if (document.hidden) alSalir();
     }
     function alPulsarEscape(event) {
@@ -581,7 +630,7 @@
   </div>
 
   <div class="zona-pregunta" bind:this={zonaPregunta}>
-    {#if pendiente && preferenciaActiva && !suspendida}
+    {#if pendiente?.pregunta && preferenciaActiva && !suspendida}
       {#if pendiente.oculta}
         <button
           type="button"
@@ -607,6 +656,7 @@
             <p class="respuesta" class:correcta={pendiente.resultado.correct} role="status">
               <strong>{pendiente.resultado.correct ? 'Respuesta correcta' : 'Respuesta incorrecta'}</strong>
               {pendiente.resultado.feedback}
+              {#if pendiente.resultado.points}<span>+1 punto de reputación</span>{/if}
             </p>
           {:else}
             <div class="opciones">

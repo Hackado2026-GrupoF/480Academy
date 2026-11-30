@@ -1,5 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { ordenarLista, proyectarCatalogo, resumirTema } from '../domain/catalogo.mjs';
+import { videoQuestionCues } from './bancos-preguntas.mjs';
+import { verifyCertificate } from './certificados.mjs';
+import { forumView } from './foro.mjs';
+import { recordCourseObservation } from './observaciones.mjs';
 
 const roles = new Set(['student', 'teacher', 'admin']);
 const modes = new Set(['fixed', 'adaptive']);
@@ -128,6 +132,7 @@ async function recordVisit(tx, userId, courseId) {
     'INSERT INTO academy.course_visits AS visits (user_id, course_id) VALUES ($1,$2) ON CONFLICT (user_id,course_id) DO UPDATE SET visited_at = GREATEST(visits.visited_at, EXCLUDED.visited_at)',
     [userId, courseId],
   );
+  await recordCourseObservation(tx, userId, courseId);
 }
 
 function videoView(row) {
@@ -233,6 +238,8 @@ export function createAcademia(db) {
   return {
     withCourseAccess,
     withVideoAccess,
+    withProfileAccess: (userId, callback) => db.transaction(async (tx) => callback(tx, await requireUser(tx, userId))),
+    verifyCertificate: (token) => verifyCertificate(db, token),
 
     provision: (identity) => db.transaction((tx) => provisionProfile(tx, identity)),
 
@@ -309,10 +316,7 @@ export function createAcademia(db) {
         const { rows: [preference] } = await tx.query(
           'SELECT enabled FROM academy.question_preferences WHERE user_id = $1', [userId],
         );
-        const { rows } = await tx.query(
-          'SELECT q.id, q.at_seconds, q.prompt, q.options FROM academy.questions q LEFT JOIN academy.question_answers a ON a.user_id = $1 AND a.question_id = q.id WHERE q.video_id = $2 AND a.user_id IS NULL ORDER BY q.at_seconds, q.id',
-          [userId, videoId],
-        );
+        const questions = await videoQuestionCues(tx, video);
         await recordVisit(tx, userId, courseId);
         return {
           course,
@@ -323,9 +327,7 @@ export function createAcademia(db) {
             seenOrigin: stored?.seen_origin ?? null,
             revision: stored?.revision ?? 0,
           },
-          questions: rows.map(({ id, at_seconds, prompt, options }) => ({
-            id, atSeconds: at_seconds, prompt, options: options.map(({ id: optionId, text }) => ({ id: optionId, text })),
-          })),
+          questions,
           questionsEnabled: preference?.enabled ?? true,
         };
       });
@@ -333,14 +335,8 @@ export function createAcademia(db) {
 
     async getForum(userId, courseId) {
       return withCourseAccess(userId, courseId, 'read', async (tx, course) => {
-        const { rows } = await tx.query(
-          'SELECT p.id, p.title, p.body, p.created_at, u.name AS author FROM academy.forum_posts p JOIN academy.users u ON u.id = p.user_id WHERE p.course_id = $1 ORDER BY p.created_at DESC, p.id',
-          [courseId],
-        );
         await recordVisit(tx, userId, courseId);
-        return { course, posts: rows.map(({ id, title, body, author, created_at }) => ({
-          id, title, body, author, createdAt: iso(created_at),
-        })) };
+        return forumView(tx, course, userId);
       });
     },
 

@@ -214,3 +214,28 @@ The Git convention requires deleting your own local auxiliary branches after ver
 Translated 12 Markdown documents and the descriptive text in the D15 manifest and Codex example. Renamed the catalog contract to `docs/specs/catalog.md` and updated its internal references. Kept the Spanish anchors used by both README files. The bootstrap check now covers the spike README and resolves explicitly named anchors.
 
 `python3 scripts/check-bootstrap.py` verified 175 local links, 52 traceable stories, 20 WebP references and the static D15 scope. A broader audit checked 187 local links across all 19 Markdown files, including the historical project log. `git diff --check` passed. The translation is ready for local review on `main`.
+
+## 30 November 2026 · P1 · Local candidate
+
+Integrated assessments (`cb2ea9f`), video banks and observations (`21b99a2`), and the human forum (`709abc7`) into `dev` with merge commits. Profile, certificate verification and individual progress use the same course permission policy and reputation ledger. The [P1 contracts](specs/p1.md) document current assignment, revision visibility, pinned announcements, timed or manual poll closure and teacher handover. Interests are editable. Weighted recommendations for HU-23/24 await approved ranking weights and signal sufficiency.
+
+| Check | Observed result |
+| --- | --- |
+| Node 22 build and focused tests | The `adapter-node` build and all 49 tests passed. Fresh and upgraded schemas preserved existing video answers and permissions. Repeating migrations and the seed preserved persisted data |
+| Local HTTP | All seven subcases passed. V-06/V-07 issued one certificate after replaying the final attempt and served its minimal verification anonymously. V-08 checked a reader's current message and edit date, a handover teacher's prior versions and control of pre-existing special posts, denial after revocation, one vote, and reputation from video and forum |
+| Recovery and migration rehearsal | Reopened the same session after app restart, restored a temporary local database copy and retained progress. The exact P1 migration batch and two synthetic Paint assessments applied successfully to a P0 schema in PGlite |
+| Production baseline | Vercel reported `86236ac` ready and serving the public domain. The existing `preview/dev` database reported P0 migrations `001-academy` and `002-admin-protection`. [P0 recovery deployment](https://vercel.com/catcrok-studio/hackado-480academy/3Zxt8LeCotZ3fZyKTfmbSSaPsYPp) |
+
+**Handoff.** Rehearse and verify the integrated candidate in the protected Preview. Record the hosted sessions, V-10 on the delivery domain and the actual browser and device used. [Delivery rehearsal](TEST_PLAN.md#rehearsal-script-and-delivery-decision)
+
+### Protected Preview
+
+Vercel marked `9208f73` ready in Preview from `dev`. On Neon `480AcademyDB-pilot`, the `preview/dev` editor confirmed `COMMIT` for migrations `003` through `006`, two imported video banks and two synthetic Paint assessments. The deployment uses the project’s existing access protection and the preview branch's `neondb`. [Vercel Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/7GKG8vYqDwwNthu5YbLwhqhdXuLP) · [Neon preview branch](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-young-glitter-bb4xh85c)
+
+Using the existing Neon Auth session in desktop Chrome, Carmen Demo opened Paint and both teaching editors. The forum accepted an announcement and a timed poll and displayed both above discussions. Editing the announcement added a disclosure labelled with the latest edit date, which opened the previous text. Carmen Demo completed the synthetic final test with a score of 100 percent and one attempt. After signing out of the application, the verification route displayed the issued certificate within the protected Preview. [Preview branch URL](https://hackado-480academy-git-dev-catcrok-studio.vercel.app)
+
+Admin Demo opened the administration panel with an authenticated Preview session. Paint denied course editing until Admin Demo received a temporary teaching assignment. The new assignment revealed the earlier revision of Carmen Demo's existing announcement and allowed Admin Demo to unpin it. After removing the temporary assignment, the same forum URL denied access again. Alumno Preview received read access to Paint for the learner rehearsal.
+
+Alumno Preview signed in with Neon Auth and opened Paint through the read grant. The forum showed the announcement's current text and edit date. The body omitted the earlier version and staff publication controls. A timed poll had expired and displayed its results. The student could still post a reply and received an access denial when opening the course editor directly. The final test scored 100 percent on the first attempt. Progress showed an unknown initial assessment, the final grade and an issued certificate alongside the video completion counts.
+
+The three roles completed the hosted Preview rehearsal. The production candidate uses the application tree from `9208f73`. Before the migration, Neon confirmed `001-academy` and `002-admin-protection` on the primary branch's `neondb`. The recovery point was `2026-11-30 02:56:03.768965 UTC`, within the six-hour history window shown in Neon. [Neon Production branch](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-proud-night-bbe2vo56)

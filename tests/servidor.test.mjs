@@ -74,7 +74,7 @@ test('la ruta de recurso revalida el curso real y conserva las visitas bajo revo
   assert.equal((await academy.getCatalog(student)).find(({ id }) => id === 'mecanica').group, 4);
   const video = await academy.getVideo(student, 'mecanica', 'diferencial');
   assert.deepEqual(video.progress, { resumeSeconds: 0, seen: false, seenOrigin: null, revision: 0 });
-  assert.deepEqual(Object.keys(video.questions[0]).sort(), ['atSeconds', 'id', 'options', 'prompt']);
+  assert.deepEqual(video.questions[0], { id: 'p0:diferencial:8', atSeconds: 8, everySeconds: null, untilSeconds: 45.79 });
   await academy.setReadGrant(admin, student, 'mecanica', false);
   await assert.rejects(academy.withVideoAccess(student, 'mecanica', 'diferencial', () => 'inesperado'), status(403));
   assert.equal((await academy.getCatalog(student)).find(({ id }) => id === 'mecanica').group, 5);
@@ -115,7 +115,9 @@ test('una base existente conserva al menos un administrador vinculado al cambiar
   await migrateDatabase(existing);
   await migrateDatabase(existing);
   const upgraded = await existing.query('SELECT id FROM academy.schema_migrations ORDER BY id');
-  assert.deepEqual(upgraded.rows, [{ id: '001-academy' }, { id: '002-admin-protection' }]);
+  assert.deepEqual(upgraded.rows.slice(0, 3), [
+    { id: '001-academy' }, { id: '002-admin-protection' }, { id: '003-p1-profile' },
+  ]);
 
   const service = createAcademia(existing);
   const protectedAdmin = { code: '23514', constraint: 'academy_keep_linked_admin' };

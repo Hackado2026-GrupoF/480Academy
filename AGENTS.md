@@ -7,6 +7,7 @@ Repository for Group F's prototype for 30 November 2026. Start with the assignme
 | Scope, dependencies or first task | [PRD](docs/PRD.md) · [Backlog](docs/BACKLOG.md) |
 | Interface and playback | [DESIGN.md](DESIGN.md) · [Tests](docs/TEST_PLAN.md) |
 | Catalog and ordering | [Catalog contract](docs/specs/catalog.md) |
+| Assessments, profiles and forum handover | [P1 contracts](docs/specs/p1.md) |
 | Permissions, persistence and deployment | [Architecture](docs/ARCHITECTURE.md) |
 | Collaboration and handoff | [Conventions](docs/PROJECT_CONVENTIONS.md) · [Evidence](docs/UPDATES.md) |
 | Stitch reference | [MCP contract](docs/MCP.md) · [Local design](DESIGN.md#screens-and-local-references) |
