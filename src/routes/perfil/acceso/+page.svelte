@@ -53,6 +53,6 @@
   header p, section p { color: var(--muted); }
   form, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   input { width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--control-border); border-radius: 8px; color: var(--text); background: var(--surface); }
-  .feedback { padding: 8px 12px; border-radius: 8px; background: #c5ffc8; color: #002109; }
-  .error { background: #ffedea; color: #410002; }
+  .feedback { padding: 8px 12px; border-radius: 8px; background: var(--success-soft); color: var(--success-ink); }
+  .error { background: var(--error-soft); color: var(--error-ink); }
 </style>

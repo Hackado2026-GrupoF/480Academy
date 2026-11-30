@@ -3,6 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        try {
+          const saved = localStorage.getItem('480academy:theme');
+          if (saved === 'light' || saved === 'dark') {
+            root.dataset.theme = saved;
+            root.dataset.themeOverride = '';
+            return;
+          }
+        } catch {
+          // Storage can be unavailable in a restricted browser context.
+        }
+        const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body>

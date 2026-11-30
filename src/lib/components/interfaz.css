@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   font-family: 'Figtree Variable', 'Figtree', system-ui, sans-serif;
   color: var(--text);
   background: var(--canvas);
@@ -7,20 +8,66 @@
   --brand-black: #141414;
   --brand-red: #ff4950;
   --primary: #bc1227;
+  --on-primary: #fff;
+  --primary-hover: #930019;
   --primary-soft: #fff0f0;
   --primary-ink: #930019;
+  --focus: #bc1227;
   --surface: #fff;
   --canvas: #f7f8fa;
   --surface-container: #f3f0ef;
   --text: #333333;
   --muted: #4d4d4d;
   --border: #e5e7eb;
-  --control-border: #848086;
+  --control-border: #77777f;
   --success: #006e2d;
+  --success-soft: #c5ffc8;
+  --success-ink: #002109;
+  --warning: #904d00;
+  --warning-soft: #ffede3;
+  --warning-ink: #2f1500;
+  --info: #0053db;
+  --info-soft: #eef0ff;
+  --info-ink: #00174b;
   --error: #ba1a1a;
+  --error-soft: #ffedea;
+  --error-ink: #410002;
   --radius-card: 10px;
   --card-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+  --floating-shadow: 0 8px 24px rgb(20 20 20 / 14%);
+  --grid-opacity: 9%;
   --content-width: 1120px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #ff6b70;
+  --on-primary: #141414;
+  --primary-hover: #ff9295;
+  --primary-soft: #3b1216;
+  --primary-ink: #ffb3b6;
+  --focus: #ff6b70;
+  --surface: #1e1e1e;
+  --canvas: #141414;
+  --surface-container: #262626;
+  --text: #f3f4f6;
+  --muted: #b3b3b8;
+  --border: #2e2e32;
+  --success: #4ade80;
+  --success-soft: #0d331b;
+  --success-ink: #a7f3c0;
+  --warning: #fbbf24;
+  --warning-soft: #392a12;
+  --warning-ink: #fde68a;
+  --info: #93c5fd;
+  --info-soft: #172554;
+  --info-ink: #bfdbfe;
+  --error: #ffb4ab;
+  --error-soft: #401a1a;
+  --error-ink: #ffdad6;
+  --card-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  --floating-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  --grid-opacity: 11%;
 }
 
 * {
@@ -29,6 +76,11 @@
 
 body {
   margin: 0;
+  min-block-size: 100vh;
+  background-image:
+    linear-gradient(to right, rgb(255 73 80 / var(--grid-opacity)) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 73 80 / var(--grid-opacity)) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 button,
@@ -53,7 +105,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -112,6 +164,15 @@ h2 {
 
 .primary-button:hover:not(:disabled) {
   background: #323232;
+}
+
+:root[data-theme='dark'] .primary-button {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+:root[data-theme='dark'] .primary-button:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 .secondary-button {

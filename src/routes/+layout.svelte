@@ -2,6 +2,7 @@
   import '@fontsource-variable/figtree';
   import '$lib/components/interfaz.css';
   import { navigating, page } from '$app/state';
+  import Apariencia from '$lib/components/Apariencia.svelte';
   import { nombresDeRol } from '$lib/components/roles.mjs';
 
   let { data, children } = $props();
@@ -46,12 +47,15 @@
       <span>480<span class="brand-accent">Academy</span></span>
     </a>
   </div>
-  {#if user}
-    <div class="session" title={user.name}>
-      <span class="session-name">{user.name}</span>
-      <span class="session-role">{nombresDeRol[user.role]}</span>
-    </div>
-  {/if}
+  <div class="header-end">
+    {#if user}
+      <div class="session" title={user.name}>
+        <span class="session-name">{user.name}</span>
+        <span class="session-role">{nombresDeRol[user.role]}</span>
+      </div>
+    {/if}
+    <Apariencia />
+  </div>
 </header>
 
 {#if navigating.to}
@@ -144,11 +148,13 @@
     outline-color: #fff;
   }
 
-  .header-leading {
+  .header-leading, .header-end {
     display: flex;
     align-items: center;
     gap: 10px;
   }
+
+  .header-end { min-width: 0; }
 
   .brand, .back {
     display: inline-flex;
@@ -222,13 +228,20 @@
     border-radius: 50%;
     color: #fff;
     background: var(--brand-black);
-    box-shadow: 0 8px 24px rgb(20 20 20 / 14%);
+    box-shadow: var(--floating-shadow);
     cursor: pointer;
   }
 
   .context-toggle:hover {
     background: #323232;
   }
+
+  :global(html[data-theme='dark']) .context-toggle {
+    background: var(--surface-container);
+    border: 1px solid var(--control-border);
+  }
+
+  :global(html[data-theme='dark']) .context-toggle:hover { background: var(--surface); }
 
   .dots {
     width: 19px;
@@ -263,7 +276,7 @@
     border-radius: 24px;
     color: var(--text);
     background: var(--surface);
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--floating-shadow);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.875rem;
