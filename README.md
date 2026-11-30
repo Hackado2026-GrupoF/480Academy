@@ -10,6 +10,7 @@ El bootstrap prepara el desarrollo de la demo del **lunes 30 de noviembre de 202
 | Identidad visual, pantallas y reproductor | [DESIGN.md](DESIGN.md) |
 | Permisos, datos y despliegue propuesto | [Arquitectura](docs/ARCHITECTURE.md) |
 | Tareas y guion de comprobación | [Backlog](docs/BACKLOG.md) · [Plan de pruebas](docs/TEST_PLAN.md) |
+| Evaluación, métricas, cuentas e integraciones P2 | [Contrato P2](docs/specs/p2.md) |
 | Colaboración humana y con agentes | [CONTRIBUTING.md](CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) |
 
 ## Ejecutar el piloto en el portátil
@@ -29,6 +30,31 @@ Abre [el acceso local](http://127.0.0.1:4173/acceso). El ensayo vincula la web y
 La publicación alojada documentada usa el proyecto de Vercel y Neon Free. El operador configura `DATABASE_URL`, `NEON_AUTH_BASE_URL` y `NEON_AUTH_COOKIE_SECRET` como referencias privadas por entorno. En el destino aprobado, `node scripts/academia-db.mjs migrate` aplica las migraciones y `node scripts/academia-db.mjs seed` prepara los datos sintéticos. `ACADEMY_DEMO_SUBJECTS` vincula los identificadores de cuenta del [seed](src/lib/fixtures/p0.mjs) con identidades sintéticas de Neon Auth creadas por el operador.
 
 En el acceso alojado puedes escribir el correo o usar `admin` y `docente` para las dos cuentas de ensayo vinculadas. En ambos casos se introduce la contraseña privada de la identidad de Neon Auth. El alcance y el SHA de la publicación se validan antes de usar la [URL del piloto](https://hackado-480academy.vercel.app/).
+
+## Operar los datos de P2
+
+El build manual de Vercel aplica las migraciones de la rama Neon vinculada a su entorno antes de compilar. Verifica el destino en Preview antes de promover a Producción. En Administración, crea alumnos sintéticos, selecciona el lote, concede lectura del curso de demostración y previsualiza el reinicio de métricas. Para demostrar el modelo hacen falta casos suficientes de las dos clases. Usa un curso con evaluación final y comprueba el estado del modelo tras recalibrar. [Contrato P2](docs/specs/p2.md)
+
+Los mismos flujos están disponibles desde la raíz del repositorio. Para un destino alojado, usa los valores `preview` o `production` y una conexión privada al entorno correspondiente. El script de lotes comprueba `ACADEMY_PILOT_TARGET`. El script de métricas comprueba `ACADEMY_METRICS_TARGET` y `ACADEMY_METRICS_HOST`.
+
+```sh
+node scripts/generar-alumnos-sinteticos.mjs --count 72 --target local
+node scripts/generar-alumnos-sinteticos.mjs --count 72 --target local --apply
+node scripts/generar-metricas-sinteticas.mjs --destino local --semilla piloto-p2
+node scripts/generar-metricas-sinteticas.mjs --destino local --semilla piloto-p2 --confirmar HUELLA --operacion ID
+```
+
+El CSV de alumnos sale por la salida estándar o por la ruta elegida con `--csv`. Usa el identificador devuelto con `--batch` para repetir el mismo lote. La confirmación del reinicio toma `expected` como huella y `requestId` como operación. **El reinicio sustituye todas las métricas del entorno.** Ensaya primero en Preview. El despliegue conserva el control explícito de ese paso.
+
+| Integración alojada | Configuración privada por entorno |
+| --- | --- |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `ACADEMY_GOOGLE_ORIGINS` para los dominios aprobados y el callback `/acceso/google/retorno` |
+| Proveedores de IA | `P2_AI_PROVIDERS` contiene la lista aprobada de `id`, `endpoint`, `secretRef` y `models`. Cada referencia tiene formato `P2_AI_*_KEY`. Asigna desde Administración un modelo por curso y función |
+| Programación | `CRON_SECRET` protege el procesador de Producción. La acción docente de ensayo procesa los pendientes con las mismas reglas |
+| Copia de baja | `P2_BACKUP_ENCRYPTION_KEY`, `P2_BACKUP_NAMESPACE`, `P2_BACKUP_ORIGIN`, `P2_BACKUP_MAIL_ENDPOINT`, `P2_BACKUP_MAIL_KEY` y `P2_BACKUP_MAIL_FROM`. Conserva la clave del entorno para restaurar el mismo archivo descargado |
+| Baja de identidades Neon | `P2_NEON_PROJECT_ID`, `P2_NEON_BRANCH_ID` y `P2_NEON_MANAGEMENT_TOKEN` con alcance al destino aprobado |
+
+La aceptación alojada requiere pruebas reales de las integraciones configuradas en Preview. Los detalles de las verificaciones y el SHA publicado quedan en [UPDATES.md](docs/UPDATES.md).
 
 Comprobación local del bootstrap con Python 3.11 o posterior, sin servicios externos.
 

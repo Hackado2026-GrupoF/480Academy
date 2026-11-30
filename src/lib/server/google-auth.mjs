@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import {
   AcademiaError, assertAuthSubjectAllowed, assertEmailAvailable, grantWelcome,
-  lockRegistrationEmail, normalizeEmail, requireName, withTrustedEmail,
+  lockRegistrationEmail, normalizeEmail, requireName, restoredStudentForRecovery, withTrustedEmail,
 } from './academia.mjs';
 import { ensureSameOrigin } from './demo-local.mjs';
 
@@ -97,18 +97,26 @@ function checkGoogleUser(user, identity, userId) {
   return user.id;
 }
 
-export async function provisionGoogleIdentity(tx, identity, { userId = null, startedAt = new Date() } = {}) {
+export async function provisionGoogleIdentity(tx, identity, { userId = null, startedAt = new Date(), recover = false } = {}) {
   const email = normalizeEmail(identity.email);
   const verifiedIdentity = { ...identity, email };
   const known = await findGoogleUser(tx, identity.subject);
-  if (known) return checkGoogleUser(known, verifiedIdentity, userId);
+  if (known) {
+    if (recover) throw new AcademiaError(409, 'Google ya está vinculado. Usa el inicio de sesión habitual.');
+    return checkGoogleUser(known, verifiedIdentity, userId);
+  }
   const { rows: [revoked] } = await tx.query(`
     SELECT 1 FROM academy.auth_revocations
     WHERE subject_hash = $1 AND expires_at > now() AND revoked_at >= $2`, [hash('google:' + identity.subject), startedAt]);
   if (revoked) throw new AcademiaError(401, 'La solicitud de Google ha caducado.');
 
   let target;
-  if (userId) {
+  if (recover) {
+    if (userId || !identity.authoritative) {
+      throw new AcademiaError(403, 'Necesitas un correo verificado por Google para recuperar esta cuenta.');
+    }
+    target = (await restoredStudentForRecovery(tx, email, startedAt)).id;
+  } else if (userId) {
     const { rows: [user] } = await tx.query(`
       SELECT id, email, pending_delete_at FROM academy.users WHERE id = $1 FOR UPDATE`, [userId]);
     if (!user) throw new AcademiaError(401, 'La cuenta no está disponible.');
@@ -137,6 +145,7 @@ export async function provisionGoogleIdentity(tx, identity, { userId = null, sta
     if (concurrent && concurrent.id === target) return target;
     throw new AcademiaError(409, 'La cuenta o la identidad de Google ya está vinculada.');
   }
+  if (recover) await tx.query('UPDATE academy.users SET restored_at = NULL WHERE id = $1', [target]);
   return target;
 }
 
@@ -216,9 +225,10 @@ export function createGoogleAuth(event, db, env = process.env, exchange = exchan
       await db.transaction((tx) => linkNeonPassword(tx, userId, identity));
     },
 
-    async start(userId = null) {
+    async start(userId = null, { recover = false } = {}) {
       ensureSameOrigin(event);
       if (!config) throw new AcademiaError(503, 'El acceso con Google no está configurado.');
+      if (recover && userId) throw new AcademiaError(400, 'Inicia la recuperación desde la pantalla de acceso.');
       const state = randomToken();
       const verifier = randomToken();
       const nonce = randomToken();
@@ -226,9 +236,9 @@ export function createGoogleAuth(event, db, env = process.env, exchange = exchan
         if (userId) await readAccountMethods(tx, userId);
         await tx.query('DELETE FROM academy.google_oauth_requests WHERE expires_at <= now()');
         await tx.query(`
-          INSERT INTO academy.google_oauth_requests (state_hash, verifier, nonce, origin, user_id, expires_at)
-          VALUES ($1,$2,$3,$4,$5,now() + interval '10 minutes')`,
-        [hash(state), verifier, nonce, event.url.origin, userId]);
+          INSERT INTO academy.google_oauth_requests (state_hash, verifier, nonce, origin, user_id, recover, expires_at)
+          VALUES ($1,$2,$3,$4,$5,$6,now() + interval '10 minutes')`,
+        [hash(state), verifier, nonce, event.url.origin, userId, recover === true]);
       });
       event.cookies.set(stateCookie, state, { ...secureCookie, maxAge: stateSeconds });
       const url = new URL(authorizationEndpoint);
@@ -254,7 +264,7 @@ export function createGoogleAuth(event, db, env = process.env, exchange = exchan
       clearState();
       const { rows: [request] } = await db.query(`
         DELETE FROM academy.google_oauth_requests WHERE state_hash = $1 AND origin = $2 AND expires_at > now()
-        RETURNING verifier, nonce, user_id, created_at`, [hash(state), event.url.origin]);
+        RETURNING verifier, nonce, user_id, recover, created_at::text AS created_at`, [hash(state), event.url.origin]);
       const code = event.url.searchParams.get('code');
       if (!request || !code || code.length > 4096 || event.url.searchParams.has('error')) {
         throw new AcademiaError(401, 'La solicitud de Google no se completó. Inténtalo de nuevo.');
@@ -269,7 +279,8 @@ export function createGoogleAuth(event, db, env = process.env, exchange = exchan
       const priorSession = readToken(event, sessionCookie);
       const token = randomToken();
       await db.transaction(async (tx) => {
-        const userId = await provisionGoogleIdentity(tx, identity, { userId: request.user_id, startedAt: request.created_at });
+        const userId = await provisionGoogleIdentity(tx, identity,
+          { userId: request.user_id, startedAt: request.created_at, recover: request.recover });
         await tx.query('DELETE FROM academy.google_sessions WHERE expires_at <= now()');
         if (priorSession) {
           await tx.query('DELETE FROM academy.google_sessions WHERE token_hash = $1', [hash(priorSession)]);

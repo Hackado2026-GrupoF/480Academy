@@ -67,3 +67,26 @@ export async function recommendationScores(tx, userId, rows) {
   }
   return new Map(candidates.map((row) => [row.id, fit(categories(row), profile, level.get(row.id), activity)]));
 }
+
+export async function unitRecommendationScores(tx, userId, courseId) {
+  const { rows: [profile] } = await tx.query(`
+    SELECT (SELECT interests FROM academy.profile_interests WHERE user_id = $1) AS interests,
+      (SELECT score_bps::float8 / 100.0 FROM academy.assessment_attempts
+        WHERE user_id = $1 AND course_id = $2 AND kind = 'initial') AS "priorScore"
+  `, [userId, courseId]);
+  if (!profile.interests?.length && profile.priorScore === null) return new Map();
+  const { rows: videos } = await tx.query(`
+    SELECT v.id, v.title, t.title AS topic_title,
+      string_agg(DISTINCT k.competency, ' ') AS competencies, avg(k.difficulty)::float8 AS difficulty
+    FROM academy.videos v LEFT JOIN academy.topics t ON t.id = v.topic_id
+    LEFT JOIN academy.video_question_cues c ON c.course_id = v.course_id AND c.archived_at IS NULL
+      AND (c.video_id = v.id OR (c.video_id IS NULL AND c.topic_id = v.topic_id))
+    LEFT JOIN academy.video_bank_questions q ON q.bank_id = c.bank_id AND q.archived_at IS NULL
+    LEFT JOIN academy.video_bank_question_versions k ON k.question_id = q.id AND k.version = q.version AND k.reviewed
+    WHERE v.course_id = $1 GROUP BY v.id, t.title
+  `, [courseId]);
+  const noActivity = new Map();
+  return new Map(videos.map((row) => [row.id, fit(categories({
+    id: row.id, title: row.title, summary: [row.topic_title, row.competencies].filter(Boolean).join(' '),
+  }), profile, row.difficulty ?? undefined, noActivity)]));
+}

@@ -28,12 +28,27 @@ To work in parallel, keep catalog changes in `src/lib/domain/`, UI changes in ro
 
 ## P2 · Model and integrations
 
+[P2 contract](specs/p2.md) · [Preview and delivery checks](TEST_PLAN.md)
+
 | ID | Work and acceptance | Dependencies |
 | --- | --- | --- |
-| TASK-10 | Capture with a time cutoff, versioned estimates, manual recalibration and individual monitoring. Add the insufficient-data case. REQ-09, V-09 | TASK-04/07/09, defined outcomes and sufficiency criteria, synthetic data and compatible infrastructure |
+| TASK-10 | One dataset for seeded and observed metrics. Confirmed reset, live capture after the reset, cutoff-based recalibration, scalar teacher report, dashboard charts and deterministic course recommendations. Check the insufficient-data case. REQ-03/09, V-03/09/12 | TASK-04/07/09, at least 40 eligible learner examples with both outcome classes for a demonstrated model, and the configured database |
 | TASK-12 · Optional | Verify Stitch reads, ID mapping and asset retrieval, with a local fallback. CAP-DESIGN | Execution authorization, account and scope, and controls documented in [MCP.md](MCP.md). Independent of Monday's delivery |
-| TASK-13 | Automated forum intervention after an interval and with data minimization. Add one verifiable AI intervention without duplicates. REQ-06/HU-18/43, V-08 | TASK-09, authorization and provider, clear intervals and data handling |
-| TASK-14 · Enhancements | REQ-10 proposals, Google, blockchain, notifications and advanced administration. Prioritize according to user stories and Group F | Confirmed scope and review of external capabilities. Blockchain requires group consent and an explicit user request |
+| TASK-13 | Assign a model per course and purpose. Verify one due, identifiable forum reply, private alerts, per-teacher app notices and manual pattern review. Check opt-in, deduplication and data minimization. REQ-06/09/10, V-08/13 | TASK-09/10, compatible authorized provider, and delivery or manual execution path |
+| TASK-15 | Google registration and explicit same-email linking, unique normalized email, student batches and CSV. Verify account operations and permission separation. REQ-01/02/10, V-01/02/11/12 | TASK-02, configured Google callback and a Preview identity for the live check |
+| TASK-16 | Mixed and assessment-only banks, manual and AI-assisted questions, separate difficulty ceilings, initial closure, configurable final attempts and learner-requested certificates. Record the pilot mint-interest action. REQ-05/07/08/10, V-06/07/13 | TASK-04/07/08 and a provider assignment for question suggestions |
+| TASK-17 | Search and select users, update roles or reading permissions and purge profiles with their histories. Deliver an optional encrypted backup and restore the same file. REQ-02/10, V-12 | TASK-02/09/10/15/16 where their records are present. Hosted identity removal and email require verified environment settings |
+| TASK-14 · Remaining enhancements | Review the remaining REQ-10 proposals using their original priorities and evidence from the pilot | Group F's scope decision and review of external capabilities |
+
+### Post-pilot blockchain
+
+These tasks concern actual on-chain issuance. The pilot records the learner's interest on the existing certificate.
+
+| ID and scope | Implementation and acceptance | Dependencies |
+| --- | --- | --- |
+| TASK-14A · Custodial minting | Administration enables or disables minting per course and chooses the supported blockchain, contract and custody wallet. Resolve each request against an explicit configuration revision and retain the selected chain, contract and wallet on the issuance record. The learner verifies the certificate data and confirms the operation. Put a commitment on chain with only the minimum public data. After final confirmation, send a public verification link by email and show it in the certificate profile. The institution's wallet holds the minted record. Preserve a global uniqueness key per issued certificate across retries and configuration changes | TASK-08/16, Group F approval of custody, chains, contracts, fees, signing authority, public verification and support ownership |
+| TASK-14A.1 · Recovery and corrections | Exercise failed or interrupted transactions and retry idempotently. Once issued on chain, the certificate has one mint record. Changes go through a platform contact and authorized administrative correction, with an auditable link to the original certificate. Specify correction, revocation or replacement semantics for each chain and contract, including any ERC restrictions, before supporting it | Selected contracts with documented capabilities, on-chain finality threshold and written correction policy |
+| TASK-14B · Soulbound issuance | Offer a later nontransferable issuance path to a learner-owned wallet. Verify control by signature over a single-use, expiry-bound challenge tied to the profile and chain. Verify replay rejection, issuance uniqueness, public verification and the policy for wallet loss or correction. Reconcile this path with any existing custodial mint | TASK-14A decisions, approved nontransferable contract, supported verification and a defined migration policy |
 
 ## Rehearsal and release
 

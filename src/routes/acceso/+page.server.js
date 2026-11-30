@@ -15,6 +15,12 @@ export const actions = {
     await locals.auth.signIn({ email: field(form, 'email'), password: field(form, 'password', false) });
     redirect(303, '/mis-cursos');
   }),
+  recuperar: withForm(async ({ locals }, form) => {
+    if (locals.user) redirect(303, '/mis-cursos');
+    if (locals.localDemo) throw new AcademiaError(404, 'Recuperación no disponible en el ensayo local.');
+    await locals.auth.recover({ email: field(form, 'email'), password: field(form, 'password', false) });
+    redirect(303, '/mis-cursos');
+  }),
   local: withForm(async ({ locals }, form) => {
     if (!locals.localDemo) throw new AcademiaError(404, 'Acceso de ensayo no disponible.');
     await locals.auth.signInLocal(field(form, 'accountId'));

@@ -4,6 +4,7 @@ import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { createAcademia } from '../src/lib/server/academia.mjs';
+import { createNeonAuth } from '../src/lib/server/auth.mjs';
 import { createStudentBatch, recordNeonRevocation } from '../src/lib/server/cuentas-p2.mjs';
 import {
   createGoogleAuth, googleConfig, linkNeonPassword, provisionGoogleIdentity, readAccountMethods,
@@ -169,4 +170,68 @@ test('una baja bloquea sesiones y un Google administrador vinculado cuenta para 
   const startedBeforeDeletion = new Date(Date.now() - 60_000);
   await db.query('DELETE FROM academy.google_identities WHERE subject = $1', [google.subject]);
   await assert.rejects(db.transaction((tx) => provisionGoogleIdentity(tx, google, { startedAt: startedBeforeDeletion })), status(401));
+});
+
+test('la recuperación explícita de Google conserva el perfil restaurado y su acceso', async () => {
+  const existing = randomUUID();
+  const restored = { subject: 'google-restore-fixture', name: 'Nombre externo', email: 'alumno.restaurado@gmail.com', authoritative: true };
+  await db.query(`
+    INSERT INTO academy.users (id, email, name, restored_at)
+    VALUES ($1,$2,'Nombre restaurado',now())`, [existing, restored.email]);
+  await db.query('INSERT INTO academy.read_grants (user_id, course_id) VALUES ($1,$2)', [existing, 'pintura']);
+  await assert.rejects(db.transaction((tx) => provisionGoogleIdentity(tx, restored)), status(409));
+  await assert.rejects(db.transaction((tx) => provisionGoogleIdentity(tx, restored, { recover: true, startedAt: new Date(0) })),
+    status(409));
+  await assert.rejects(db.transaction((tx) => provisionGoogleIdentity(tx, { ...restored, authoritative: false }, { recover: true })),
+    status(403));
+
+  const browser = new Map();
+  const login = createGoogleAuth(eventOf('/acceso/google', browser), db, fakeConfiguration);
+  const authorization = new URL(await login.start(null, { recover: true }));
+  const path = '/acceso/google/retorno?code=restore-fixture&state=' + authorization.searchParams.get('state');
+  const callback = createGoogleAuth(eventOf(path, browser, 'GET'), db, fakeConfiguration, async (_config, _code, request) => {
+    assert.equal(request.recover, true);
+    return restored;
+  });
+  assert.equal(await callback.finish(), '/mis-cursos');
+  const session = await createGoogleAuth(eventOf('/mis-cursos', browser, 'GET'), db, fakeConfiguration).getUser();
+  assert.equal(session.id, existing);
+  assert.equal(session.name, 'Nombre restaurado');
+  assert.equal((await academia.getCatalog(existing)).find(({ id }) => id === 'pintura').access, 'read');
+  const { rows: [row] } = await db.query('SELECT restored_at FROM academy.users WHERE id = $1', [existing]);
+  assert.equal(row.restored_at, null);
+  await assert.rejects(db.transaction((tx) => provisionGoogleIdentity(tx, restored, { recover: true })), status(409));
+});
+
+test('la recuperación por contraseña requiere una identidad Neon verificada y un perfil de alumno', async (t) => {
+  const profile = randomUUID();
+  const privileged = randomUUID();
+  const email = 'restaurado-neon@480academy.example';
+  const teacherEmail = 'docente-restaurado@480academy.example';
+  const remote = { id: randomUUID(), name: 'Identidad externa', email, emailVerified: false };
+  await db.query(`
+    INSERT INTO academy.users (id, email, name, role, restored_at) VALUES
+      ($1,$2,'Perfil de copia','student',now()), ($3,$4,'Docente de copia','teacher',now())`,
+  [profile, email, privileged, teacherEmail]);
+  const configuration = {
+    NEON_AUTH_BASE_URL: 'https://neon-fixture.480academy.example/auth',
+    NEON_AUTH_COOKIE_SECRET: randomBytes(32).toString('hex'),
+  };
+  const credentials = { email, password: randomBytes(24).toString('hex') };
+  const upstreamSession = randomBytes(32).toString('hex');
+  t.mock.method(globalThis, 'fetch', async (resource, options) => {
+    const request = new Request(resource, options);
+    assert.equal(request.url, configuration.NEON_AUTH_BASE_URL + '/sign-in/email');
+    assert.equal((await request.json()).email, email);
+    return Response.json({ token: upstreamSession, user: remote });
+  });
+  const auth = createNeonAuth(eventOf('/acceso'), academia, configuration);
+  await assert.rejects(auth.recover(credentials), status(403));
+  remote.emailVerified = true;
+  await assert.rejects(auth.signIn(credentials), status(409));
+  await assert.rejects(academia.recoverNeon({ ...remote, email: teacherEmail }), status(409));
+  await auth.recover(credentials);
+  assert.equal((await academia.provision(remote)).id, profile);
+  const { rows: [restored] } = await db.query('SELECT restored_at FROM academy.users WHERE id = $1', [profile]);
+  assert.equal(restored.restored_at, null);
 });

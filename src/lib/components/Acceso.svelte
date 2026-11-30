@@ -67,11 +67,23 @@
       <button type="submit" class="primary-button" disabled={enviando !== ''}>
         {enviando === 'cuenta' ? 'Enviando…' : registro ? 'Crear mi cuenta' : 'Entrar en 480Academy'}
       </button>
+      {#if !registro && !localDemo}
+        <button type="submit" formaction="?/recuperar" class="secondary-button" disabled={enviando !== ''}>
+          Recuperar con correo verificado
+        </button>
+      {/if}
     </form>
 
     {#if googleEnabled}
       <form class="social" method="POST" action="/acceso/google">
-        <button type="submit" class="secondary-button" disabled={enviando !== ''}>Continuar con Google</button>
+        <button type="submit" name="intent" value="access" class="secondary-button" disabled={enviando !== ''}>
+          Continuar con Google
+        </button>
+        {#if !registro}
+          <button type="submit" name="intent" value="recover" class="secondary-button" disabled={enviando !== ''}>
+            Recuperar con Google
+          </button>
+        {/if}
       </form>
     {/if}
 

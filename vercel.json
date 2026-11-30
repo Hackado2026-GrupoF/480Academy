@@ -1,4 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": false }
+  "git": { "deploymentEnabled": false },
+  "buildCommand": "node scripts/academia-db.mjs migrate && npm run build",
+  "schedules": {
+    "academy-p2": { "schedule": "*/15 * * * *", "path": "/api/p2/programacion", "requestMethod": "POST" }
+  }
 }

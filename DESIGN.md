@@ -68,21 +68,21 @@ The screenshots are derived from the twenty HTML files in the ZIP and preserve t
 
 | Screen or variant | Reference | Application |
 | --- | --- | --- |
-| Sign-in | [Mobile](docs/design/stitch/acceso.webp) | Login and access to email registration. Add registration, validation and accessible errors |
+| Sign-in | [Mobile](docs/design/stitch/acceso.webp) | Email access and registration, with Google when configured. Put the explicit same-email link in the signed-in profile. Show validation and accessible errors |
 | My Courses | [Mobile](docs/design/stitch/mis-cursos-movil.webp) · [Desktop](docs/design/stitch/mis-cursos-escritorio.webp) | One list with five logical groups and no visible sections. Add a simulated purchase notice and refresh after a grant |
-| Flat course | [Mobile](docs/design/stitch/curso-plano.webp) | Direct video list, resume and watched state. Show ordinals only in fixed mode and keep watched items in the same section |
-| Topic-based course | [Mobile](docs/design/stitch/curso-tematico-movil.webp) · [Desktop](docs/design/stitch/curso-tematico-escritorio.webp) | Topics and videos have independent modes. Use a master–detail layout on desktop |
+| Flat course | [Mobile](docs/design/stitch/curso-plano.webp) | Direct video list, resume and watched state. Give the enabled initial test a block above content. Show ordinals only in fixed mode and keep watched items in the same section |
+| Topic-based course | [Mobile](docs/design/stitch/curso-tematico-movil.webp) · [Desktop](docs/design/stitch/curso-tematico-escritorio.webp) | Topics and videos have independent modes. Use a master–detail layout on desktop. Keep the initial assessment's available, submitted or closed status by the course header |
 | Landscape video in a portrait area | [Mobile](docs/design/stitch/video-horizontal-vertical.webp) | Card and actions below the video |
 | Landscape video in a landscape area | [Desktop](docs/design/stitch/video-horizontal-horizontal.webp) | Card overlaid on the right |
 | Portrait video in a portrait area | [Mobile](docs/design/stitch/video-vertical-vertical.webp) | Card overlaid from the bottom |
 | Portrait video in a landscape area | [Desktop](docs/design/stitch/video-vertical-horizontal.webp) | Card outside the video in the free space beside it |
 | Fullscreen | [Desktop](docs/design/stitch/pantalla-completa-escritorio.webp) · [Landscape mobile](docs/design/stitch/pantalla-completa-movil-horizontal.webp) | Custom container. Add portrait mode and restoration after native fullscreen using the rules above |
-| Assessments | [Initial and final](docs/design/stitch/evaluaciones.webp) | Access via menu. Add questionnaire, best score and remaining attempts |
+| Assessments | [Initial and final](docs/design/stitch/evaluaciones.webp) | Enter from the course block or contextual menu. Show the questionnaire, best final score and remaining attempts. Compare only published equivalent versions |
 | Forum | [Threads and replies](docs/design/stitch/foro.webp) | Nesting, roles, replies and propagated activity. Identify AI interventions and simulated data |
-| Progress, profile and certificates | [Mobile](docs/design/stitch/progreso-perfil-certificados.webp) | Progress, passing and issuance are distinct states. Add public verification |
-| Teacher editing | [Mobile](docs/design/stitch/docente-edicion-movil.webp) · [Desktop](docs/design/stitch/docente-edicion-escritorio.webp) | Canonical order, publishing, per-list toggles and a question bank for assigned teachers only |
-| Teacher monitoring | [Mobile](docs/design/stitch/docente-seguimiento-movil.webp) · [Desktop](docs/design/stitch/docente-seguimiento-escritorio.webp) | Individual report. Distinguish facts, estimates, confidence and missing data |
-| Administration | [Desktop](docs/design/stitch/administracion.webp) | Side navigation. Add users, roles, course records and grants before expanding AI |
+| Progress, profile and certificates | [Mobile](docs/design/stitch/progreso-perfil-certificados.webp) | Show progress, final grade, eligibility, certificate request and issuance as distinct states. Link to public verification and record the owner's mint interest |
+| Teacher editing | [Mobile](docs/design/stitch/docente-edicion-movil.webp) · [Desktop](docs/design/stitch/docente-edicion-escritorio.webp) | Show canonical order, publishing and per-list toggles. Give assigned teachers mixed and assessment-only banks, separate difficulty limits and final attempt and certificate controls |
+| Teacher monitoring | [Mobile](docs/design/stitch/docente-seguimiento-movil.webp) · [Desktop](docs/design/stitch/docente-seguimiento-escritorio.webp) | Show one observed or estimated score, or `Datos insuficientes`. Label estimates with confidence and cutoff |
+| Administration | [Desktop](docs/design/stitch/administracion.webp) | Keyboard-operable profile filters and selection, with clear previews for bulk changes and purge. Show charts with counts and an origin legend. Warn before resetting the active metrics dataset |
 
 ## Alignment with the specifications
 
@@ -92,7 +92,7 @@ The screenshots are derived from the twenty HTML files in the ZIP and preserve t
 | The board generally omits ordinals, and some lists group watched items | Fixed mode generates ordinals and shows the full canonical order. Adaptive mode omits ordinals, puts the item to resume first and watched items last in the same list. The editor uses canonical order. HU-37/39/49 |
 | The My Courses mockup shows illustrative ordering and Welcome lacks its own view | Follow the exact [catalog order](docs/specs/catalog.md) for all three roles. Provide text-based Welcome and a general forum with automatic read access. A locked card is operable and shows a notice without opening course details or recording a visit. HU-06/08/52 |
 | Administration emphasizes AI, and the monitoring menu draws “Panel admin (PC)” | Show that link only to administrators. Implement permissions and multiple assignments first. Editing and reporting require an explicit assignment even for administrators. HU-02/42/44/50/51 |
-| Certification appears to be manual, and the mockup omits external verification | Issue once on passing the final assessment. “Copiar enlace” (Copy link) opens public verification. Use minimal synthetic identification. Blockchain remains an optional group proposal. HU-13/32/33/34 |
-| Google, AI integrations, course names, values, badges and photos are examples | Use email and password. Support both trial aliases in hosted sign-in. Follow the scope levels in the [PRD](docs/PRD.md) and use the [media appendix](docs/bitacora/480Academy-anexo-videos-demostrativos.md) and synthetic data. Distinguish “Datos insuficientes” from calculated experimental figures |
+| Certification appears to be manual, and the mockup omits external verification | In a P2 course, issue once after an eligible request. “Copiar enlace” (Copy link) opens public verification with minimum synthetic identification. The pilot's mint action records interest. HU-13/32/33/34 |
+| The Google and AI mockups include example accounts, models and values | Show Google and provider-dependent actions when server configuration permits them. Follow the [P2 contract](docs/specs/p2.md) for explicit account linking and model assignments. Use the [media appendix](docs/bitacora/480Academy-anexo-videos-demostrativos.md) and identify experimental figures |
 
 Use these references during implementation. Test text and focus with long content, unauthorized states, cards without images and all player positions. Use that review to refine menu geometry, opacity and gesture thresholds.

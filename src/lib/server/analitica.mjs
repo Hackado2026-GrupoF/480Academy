@@ -143,6 +143,8 @@ export async function resetMetrics(tx, { seed = defaultSeed, requestId, actorId 
 
   await tx.query('DELETE FROM academy.learning_reports');
   await tx.query('DELETE FROM academy.learning_model_versions');
+  await tx.query('DELETE FROM academy.course_pattern_runs');
+  await tx.query('DELETE FROM academy.course_report_notices');
   await tx.query('DELETE FROM academy.learning_events');
   await tx.query('DELETE FROM academy.course_observations');
   await tx.query('DELETE FROM academy.video_observation_batches');
@@ -179,7 +181,7 @@ export async function getMetricsOverview(tx, { courseId = null } = {}) {
     FROM academy.learning_events WHERE ${where}
   `, [courseId]);
   const { rows: days } = await tx.query(`
-    SELECT to_char(occurred_at AT TIME ZONE 'UTC','YYYY-MM-DD') AS day,
+    SELECT to_char(occurred_at AT TIME ZONE 'Europe/Madrid','YYYY-MM-DD') AS day,
       count(*)::integer AS total, count(*) FILTER (WHERE origin = 'observed')::integer AS observed,
       count(*) FILTER (WHERE origin = 'seeded')::integer AS seeded
     FROM academy.learning_events

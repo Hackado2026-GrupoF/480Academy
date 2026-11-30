@@ -4,6 +4,7 @@ import { videoQuestionCues } from './bancos-preguntas.mjs';
 import { verifyCertificate } from './certificados.mjs';
 import { forumView } from './foro.mjs';
 import { recordCourseObservation } from './observaciones.mjs';
+import { recommendationScores, unitRecommendationScores } from './recomendaciones.mjs';
 
 const roles = new Set(['student', 'teacher', 'admin']);
 const modes = new Set(['fixed', 'adaptive']);
@@ -82,6 +83,37 @@ function identityProfile(row, identity) {
   return withTrustedEmail({ id, name, role }, email, matchesEmail && identity.emailVerified === true);
 }
 
+export async function restoredStudentForRecovery(tx, email, startedAt = null) {
+  await lockRegistrationEmail(tx, email);
+  const { rows: [user] } = await tx.query(`
+    SELECT u.id, u.email, u.name, u.role FROM academy.users u
+    WHERE u.email = $1 AND u.role = 'student' AND u.pending_delete_at IS NULL
+      AND u.restored_at IS NOT NULL AND u.auth_subject IS NULL
+      AND ($2::timestamptz IS NULL OR u.restored_at <= $2)
+      AND NOT EXISTS (SELECT 1 FROM academy.google_identities g WHERE g.user_id = u.id)
+    FOR UPDATE OF u`, [email, startedAt]);
+  if (!user) throw new AcademiaError(409, 'No se encontró una cuenta de alumno disponible para recuperar con ese correo.');
+  return user;
+}
+
+async function recoverNeonProfile(tx, identity) {
+  if (identity.emailVerified !== true || typeof identity.id !== 'string' ||
+      !identity.id.trim() || identity.id.length > 255 || identity.id.startsWith('local:')) {
+    throw new AcademiaError(403, 'Verifica el correo de tu acceso antes de recuperar la cuenta.');
+  }
+  const email = normalizeEmail(identity.email);
+  const restored = await restoredStudentForRecovery(tx, email);
+  await assertAuthSubjectAllowed(tx, identity.id);
+  try {
+    await tx.query('UPDATE academy.users SET auth_subject = $2, restored_at = NULL WHERE id = $1',
+      [restored.id, identity.id]);
+  } catch (failure) {
+    if (failure?.code === '23505') throw new AcademiaError(409, 'Ese acceso por correo ya está vinculado a otra cuenta.');
+    throw failure;
+  }
+  return identityProfile(restored, identity);
+}
+
 export async function provisionProfile(tx, identity) {
   const { id: subject } = identity;
   if (typeof subject !== 'string' || !subject.trim() || subject.length > 255) {
@@ -124,7 +156,7 @@ export async function provisionProfile(tx, identity) {
 
 async function requireUser(tx, id) {
   const { rows } = await tx.query(
-    'SELECT id, name, role FROM academy.users WHERE id = $1 AND pending_delete_at IS NULL FOR SHARE', [id],
+    "SELECT u.id, u.name, u.role FROM academy.users u WHERE u.id = $1 AND to_jsonb(u)->>'pending_delete_at' IS NULL FOR SHARE", [id],
   );
   if (!rows[0]) throw new AcademiaError(401, 'Inicia sesión para continuar.');
   return rows[0];
@@ -216,6 +248,7 @@ async function authorizedVideo(tx, course, videoId) {
 }
 
 async function videosWithProgress(tx, userId, courseId) {
+  const scores = await unitRecommendationScores(tx, userId, courseId);
   const { rows } = await tx.query(
     'SELECT v.id, v.topic_id, v.title, v.position, p.seen, p.last_started_at, p.resume_seconds FROM academy.videos v LEFT JOIN academy.video_progress p ON p.video_id = v.id AND p.user_id = $1 WHERE v.course_id = $2',
     [userId, courseId],
@@ -228,7 +261,7 @@ async function videosWithProgress(tx, userId, courseId) {
     seen: row.seen ?? false,
     lastStartedAt: iso(row.last_started_at),
     resumeSeconds: row.resume_seconds ?? 0,
-    interest: null,
+    interest: scores.get(row.id) ?? null,
   }));
 }
 
@@ -280,7 +313,10 @@ async function editMembership(db, actorId, userId, courseId, enabled, teaching) 
 
 export function createAcademia(db) {
   function withCourseAccess(userId, courseId, scope, callback) {
-    return db.transaction(async (tx) => callback(tx, await authorizedCourse(tx, userId, courseId, scope)));
+    return db.transaction(async (tx) => {
+      await tx.query('SELECT pg_advisory_xact_lock_shared(48008)');
+      return callback(tx, await authorizedCourse(tx, userId, courseId, scope));
+    });
   }
 
   function withVideoAccess(userId, courseId, videoId, callback) {
@@ -296,6 +332,7 @@ export function createAcademia(db) {
     verifyCertificate: (token) => verifyCertificate(db, token),
 
     provision: (identity) => db.transaction((tx) => provisionProfile(tx, identity)),
+    recoverNeon: (identity) => db.transaction((tx) => recoverNeonProfile(tx, identity)),
 
     async registerEmail(email, sendRegistration) {
       const address = normalizeEmail(email);
@@ -333,6 +370,7 @@ export function createAcademia(db) {
           [userId],
         );
         const cards = new Map(rows.map(({ id, title, summary, kind }) => [id, { title, summary, kind }]));
+        const scores = await recommendationScores(tx, userId, rows);
         return proyectarCatalogo(rows.map((row) => ({
           id: row.id,
           createdAt: iso(row.created_at),
@@ -342,7 +380,7 @@ export function createAcademia(db) {
           hasReadGrant: row.granted_at != null,
           grantedAt: iso(row.granted_at),
           visitedAt: iso(row.visited_at),
-          interest: null,
+          interest: scores.get(row.id) ?? null,
         }))).map((entry) => ({ ...entry, ...cards.get(entry.id) }));
       });
     },
@@ -360,9 +398,13 @@ export function createAcademia(db) {
             );
             const byTopic = new Map(rows.map(({ id }) => [id, []]));
             for (const video of videos) byTopic.get(video.topicId)?.push(video);
-            const topics = rows.map((row) => ({
-              ...row, ...resumirTema(byTopic.get(row.id)), interest: null,
-            }));
+          const topics = rows.map((row) => {
+            const videos = byTopic.get(row.id);
+            const pending = videos.filter(({ seen }) => !seen);
+            const interest = pending.length && pending.every((video) => Number.isFinite(video.interest)) ?
+              pending.reduce((total, video) => total + video.interest, 0) / pending.length : null;
+            return { ...row, ...resumirTema(videos), interest };
+          });
             items = ordenarLista(course.mode, topics).map((item) => ({ ...item, kind: 'topic' }));
           }
         }

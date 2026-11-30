@@ -24,6 +24,7 @@
 <main class="page-shell profile">
   <header>
     <h1>Mi perfil</h1>
+    <a href="/perfil/acceso">Métodos de acceso</a>
     <p>{profile.name}</p>
     {#if form?.error}<p class="feedback error" role="alert">{form.error}</p>{/if}
   </header>

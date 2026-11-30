@@ -70,6 +70,7 @@ export function createNeonAuth(event, academy, env = process.env) {
     return {
       getUser: () => null, signIn: unavailable, signUp: unavailable,
       signOut: unavailable, signInLocal: localUnavailable, isRecent: () => false, connectPassword: unavailable,
+      recover: unavailable,
     };
   }
 
@@ -102,6 +103,25 @@ export function createNeonAuth(event, academy, env = process.env) {
     }
   }
 
+  async function passwordSignIn({ email, password }, recover = false) {
+    ensureSameOrigin(event);
+    const fields = { email: signInEmail(email), password: validatePassword(password) };
+    const result = await request((auth) => auth.signIn.email(fields));
+    if (result.error || !result.data?.user) {
+      throw authError(result.error, 'Revisa el correo, la contraseña o la verificación del correo.');
+    }
+    const authenticated = identity(result.data.user);
+    if (recover) {
+      if (!result.data.token || normalizeEmail(authenticated.email) !== fields.email) {
+        throw new AcademiaError(401, 'No se ha podido confirmar la identidad del correo.');
+      }
+      await academy.recoverNeon(authenticated);
+    } else {
+      await academy.provision(authenticated);
+    }
+    result.applyCookies();
+  }
+
   let recentUser = null;
   return {
     async getUser() {
@@ -125,16 +145,8 @@ export function createNeonAuth(event, academy, env = process.env) {
 
     isRecent: (userId) => recentUser === userId,
 
-    async signIn({ email, password }) {
-      ensureSameOrigin(event);
-      const fields = { email: signInEmail(email), password: validatePassword(password) };
-      const result = await request((auth) => auth.signIn.email(fields));
-      if (result.error || !result.data?.user) {
-        throw authError(result.error, 'Revisa el correo, la contraseña o la verificación del correo.');
-      }
-      await academy.provision(identity(result.data.user));
-      result.applyCookies();
-    },
+    signIn: (fields) => passwordSignIn(fields),
+    recover: (fields) => passwordSignIn(fields, true),
 
     async signUp({ email, name, password }) {
       ensureSameOrigin(event);

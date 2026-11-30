@@ -251,3 +251,15 @@ Neon committed `003-p1-profile`, `004-p1-assessments`, `005-p1-video-activities`
 | Playback, progress and reputation | The vertical Paint video played through the attention cue and reached 21.84 seconds. The answer produced one video reputation point and the first-video-answer badge in the profile. Progress showed an unknown initial assessment, a 100 percent final grade, the issued certificate and the watched video count |
 
 **Remaining verification.** V-10 on a physical mobile device is pending. Teacher handover and revision visibility were verified in protected Preview. Poll voting, rating correction and reputation idempotency were exercised by the local suite. [Test plan](TEST_PLAN.md#rehearsal-script-and-delivery-decision)
+
+## 30 November 2026 · P2 · Integrated candidate
+
+Integrated analytics (`976c902`), identity (`2aac64f`) and learning (`3892b61`) with merge commits. The controlled seed and the active capture path share the same learning event store. The release includes the administration charts and account table, per-course model assignments, Google linking, encrypted account recovery, mixed question banks and the certificate request. The [P2 contract](specs/p2.md) records the changes to pupil and staff projections. The [post-pilot backlog](BACKLOG.md#post-pilot-blockchain) records the two blockchain phases.
+
+| Check | Observed result |
+| --- | --- |
+| Node 22, serialized PGlite suite | All 62 direct tests passed with the Wasm compiler limited on the Windows host. Focused runs exercised old-schema upgrade, cutoff isolation, append after reset, reproducible model and grade, Google account binding, shared banks, initial lockout, both certificate rules, account backup and restoration, and scheduled forum race checks |
+| Local HTTP | All seven subcases passed, eight test results including the parent. The report shows the authorized learner's scalar grade. Public verification, forum handover and the existing student and teacher restrictions passed |
+| Bootstrap | The Windows `python` launcher verified 214 local links, 52 stories, 20 local WebP references and the static D15 scope. `git diff --check` passed |
+
+**Hosted acceptance.** Vercel builds apply the additive migrations against the Neon branch assigned to that environment before compilation. Run the protected Preview and verify the release before publishing. Hosted Google, provider traffic, backup mail and the scheduler require configured private references and separate evidence. Initialization is an explicit operator action because it replaces the active analytics history. [Operations](../README.md#operar-los-datos-de-p2)

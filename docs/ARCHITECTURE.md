@@ -8,10 +8,10 @@ One web process with a responsive UI, domain services and a relational database.
 
 | Module | Responsibility and boundary |
 | --- | --- |
-| Identity and access | Registration, session, global role and per-resource permissions. Ensure unique email and grant Welcome access in the registration transaction. Verify the current session and permissions each time. Use password hashes, secure session cookies, write protection and rate limits on attempts |
+| Identity and access | Registration, session, global role and per-resource permissions. Ensure unique email and grant Welcome access in the registration transaction. A verified Google subject or linked Neon identity resolves to the same academy profile. Verify current sessions and resource permissions on every operation |
 | Courses and learning | Courses, topics, videos and canonical lists. Project the catalog using the access policy. Progress and pseudonymized observations. Deterministic ordering without network access. [Contract](specs/catalog.md) |
 | Activities | Question bank and cues, assessments, forum and reputation. Verify course membership and update reputation without duplicates. Issue certificates and serve a minimal public view |
-| Monitoring | Keep facts and derived results separate. Run inference against an active version. Persist manual recalibration transactionally. Scope individual reports by course and teacher |
+| Monitoring | Feed one active learning-event dataset from the authorized writes. Run inference against an active version. Persist manual recalibration transactionally. Scope scalar reports by course and assigned teacher |
 | Presentation | Shared routes for students and teachers, and an administrator dashboard. Consume only authorized views and use the states in the [design](../DESIGN.md) |
 
 ### Identity and permissions
@@ -38,7 +38,7 @@ Recommended service model. The names illustrate entities. The first migration de
 
 Use a consistent response for denied operations that protects course and student privacy. Authorization applies even when the client requests the resource directly. For concurrent role or permission changes, validate integrity within the same transaction. Make seeding repeatable without deleting unrelated data. Keep privileged demo credentials in the operator's configuration under reference names such as `DEMO_ADMIN_PASSWORD` and `DEMO_TEACHER_PASSWORD`.
 
-Account deletion is outside the P0 routes. Migration `002-admin-protection` protects changes to and deletion of administrator profiles in PostgreSQL. It shares a transaction lock with the role service and verifies that another administrator with a linked identity remains.
+Migration `002-admin-protection` established the shared transaction lock for administrator role changes and deletions. The P2 account removal workflow also checks active Google-linked administrators and denies access to accounts pending removal. [P2 account operations](specs/p2.md#identity-batches-and-account-management)
 
 ### Progress and questions
 
@@ -55,6 +55,15 @@ Administrative video metadata includes `mediaUrl`, `sourceUrl`, `creator`, `titl
 - Keep deterministic recommendations separate. Generate predictions from observations before the cutoff and train with outcomes after it. Treat missing signals as unknown. A reversible candidate is regularized regression for each defined outcome. Per-student testing, sufficiency and confidence still need definition with the team. Store the active version alongside the report. Distinguish reliability from the availability of signals. The demo uses reproducible synthetic observations.
 - Protect reports by teacher and course and avoid exposing granular telemetry. Separate analytics data from identity where appropriate. For a generative integration, minimize and filter identifiers and free text. Skip transmission when the data cannot be sanitized. Label AI posts as such. Record a scheduled intervention only once its publication is observed. Label illustrative views.
 - For demo diagnostics, log service errors, the action and a request correlation ID. Keep passwords, private text and identifying data out of logs. Before opening to real students, Group F must agree on certificate exposure, retention, processing and operation, especially for minors.
+
+### P2 persistence and integration boundaries
+
+- Versions of questions, course assessments and observed submissions make grading reproducible. The learner–course assessment lock serializes distinct submissions and content completion. A certificate may reference a qualifying attempt or a nonempty course's fully watched set. Its opaque identifier stays stable after issuance.
+- PostgreSQL projects domain writes and the one-time P1 backfill into pseudonymous learning events. The analytics lock coordinates capture, reset and destructive operations. Preview uses the current enrollments and an operation fingerprint. Reset invalidates derived reports and model versions. Successful seeding and subsequent capture write to the same dataset.
+- Identity, application records and external email are separate failure domains. An administrative removal checks eligibility, prepares the optional encrypted archive, and marks accounts pending. A retryable operation delivers the private link and removes linked identities before completing the application purge. Restore verifies the same format and applies records transactionally. Public verification depends on the issued certificate record. Account access also requires an authorized identity and a valid session.
+- Forum and reports share a bounded scheduler. Administration assigns provider and model availability by course and purpose. Teaching assignments govern preferences and controls. The worker checks current configuration and forum state before publication. Manual execution follows the same eligibility rules.
+
+[P2 contract and external dependencies](specs/p2.md)
 
 <a name="adr-01--runtime-y-persistencia-para-el-lunes"></a>
 

@@ -15,6 +15,10 @@ function hostedAuth(event, academia, google) {
       await password.signIn(fields);
       await google.signOut();
     },
+    async recover(fields) {
+      await password.recover(fields);
+      await google.signOut();
+    },
     async signUp(fields) {
       const registration = await password.signUp(fields);
       await google.signOut();
