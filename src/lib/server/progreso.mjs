@@ -42,8 +42,9 @@ export async function getCourseProgress(tx, courseId, learnerId) {
 export async function getCourseLearnerSelection(tx, course, requestedId) {
   const { rows: learners } = await tx.query(
     `SELECT u.id, u.name FROM academy.users u
-      WHERE $2 OR EXISTS (SELECT 1 FROM academy.read_grants g
-                           WHERE g.user_id = u.id AND g.course_id = $1 AND g.revoked_at IS NULL)
+      WHERE to_jsonb(u)->>'pending_delete_at' IS NULL
+        AND ($2 OR EXISTS (SELECT 1 FROM academy.read_grants g
+                           WHERE g.user_id = u.id AND g.course_id = $1 AND g.revoked_at IS NULL))
       ORDER BY u.name, u.id`,
     [course.id, course.kind === 'welcome'],
   );
