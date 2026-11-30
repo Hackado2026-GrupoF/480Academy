@@ -319,3 +319,7 @@ Use case: illustration-story. Asset type: small default account avatar for an ed
 | Teaching and playback | The teacher views passed checks in both themes at 320, 390 and 1440 px. The local rehearsal observed a persisted canonical reorder, an insufficient-data report and denial to an unassigned administrator. Playback in Edge retained the same video node, dimensions, time and pending question in all four placements and in container fullscreen. Native iOS fullscreen remains pending |
 
 Vercel marked `b17404d` ready in protected Preview. Chrome opened the hosted sign-in page in the device's dark theme. The switch changed it to light and the choice persisted on reload. [Preview deployment](https://vercel.com/catcrok-studio/hackado-480academy/CRdo9fvp7eZES9FhPvzzkzMHM2Zx).
+
+## 30 November 2026 · Post-pilot avatar backlog
+
+Group F added TASK-18 for profile avatar personalization and its display on platform-issued certificates. Implementation is outside the pilot and depends on reviewing storage and delivery costs for user-uploaded images. `python scripts/check-bootstrap.py` and `git diff --check` passed. [Backlog](BACKLOG.md#post-pilot--profile-and-certificates).

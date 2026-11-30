@@ -50,6 +50,12 @@ These tasks concern actual on-chain issuance. The pilot records the learner's in
 | TASK-14A.1 · Recovery and corrections | Exercise failed or interrupted transactions and retry idempotently. Once issued on chain, the certificate has one mint record. Changes go through a platform contact and authorized administrative correction, with an auditable link to the original certificate. Specify correction, revocation or replacement semantics for each chain and contract, including any ERC restrictions, before supporting it | Selected contracts with documented capabilities, on-chain finality threshold and written correction policy |
 | TASK-14B · Soulbound issuance | Offer a later nontransferable issuance path to a learner-owned wallet. Verify control by signature over a single-use, expiry-bound challenge tied to the profile and chain. Verify replay rejection, issuance uniqueness, public verification and the policy for wallet loss or correction. Reconcile this path with any existing custodial mint | TASK-14A decisions, approved nontransferable contract, supported verification and a defined migration policy |
 
+## Post-pilot · Profile and certificates
+
+| ID and status | Work and acceptance | Dependencies |
+| --- | --- | --- |
+| TASK-18 · Planned | Let users add, replace or remove their profile avatar and show their chosen avatar on certificates issued by 480Academy. Agree how changes affect issued certificates and when the image may appear in public verification. [Profile design](../DESIGN.md#profile-extension) | TASK-08/16. The pilot backend has no storage for user-uploaded media. Compare the cost of storing and serving avatar images at expected usage and agree on a hosting option before implementation |
+
 ## Rehearsal and release
 
 **TASK-11 · P0 deployed to Production from `main`.** Sessions, permissions and desktop playback were checked in Preview. All three synthetic Production profiles signed in and out on the public domain. The catalog opened for all three, and Administration enforced permissions for each role. Measuring authenticated-flow resource usage and completing V-10 on the audience's device are pending. The rehearsal requires TASK-06, the SPIKE-01 result and V-01 through V-05 and V-10 at the target, including accessibility and fallback checks. Add tests for the P1/P2 flows presented. [Preview evidence](UPDATES.md#29-november-2026--p0--protected-preview) · [Production access](UPDATES.md#restoring-access-in-production) · [Rehearsal script](TEST_PLAN.md#rehearsal-script-and-delivery-decision)
