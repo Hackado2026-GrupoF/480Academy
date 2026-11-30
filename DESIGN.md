@@ -35,7 +35,7 @@ Use `#FFFFFF` on solid semantic fills in light mode and `#141414` in dark mode. 
 ## Appearance
 
 - **Notebook canvas.** Draw a 1 px red `#FF4950` grid every 24 px over `surface-alt` at 9% opacity in light mode and 11% in dark mode. Keep cards and secondary panels solid. Use the plain brand-black canvas for the video frame and fullscreen.
-- **Theme control.** Offer “Sistema”, “Claro” and “Oscuro” in an accessible appearance control on the shared frame, including sign-in. Default to the system preference and follow changes while “Sistema” is selected. Remember the choice in the current browser, apply it at first paint and keep it across navigation, reload and sign-out. The export supplies visual states. This behavior is proposed for the implementation review.
+- **Theme control.** Place a single accessible light and dark switch in the top-right corner of the shared header, including sign-in. Each press immediately alternates the theme. Apply the device or browser preference before the first paint and use light mode if the preference is unavailable. Follow device changes until the first manual choice. Save the last manual choice in the current browser and restore it across navigation, reload and sign-out.
 - **Coverage.** Apply semantic theme tokens to controls, panels, inputs, dialogs, focus and feedback across every role and route. This includes light-only reference views such as access, assessments, profile, certificates and teacher monitoring. Use the dark board variants to guide treatment in those views.
 
 ## Typography and layout
