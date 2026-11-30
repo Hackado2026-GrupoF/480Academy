@@ -44,7 +44,6 @@
       <p>Inicia sesión con Google para añadir una contraseña a esta cuenta.</p>
     {/if}
   </section>
-  <a href="/perfil">Volver a mi perfil</a>
 </main>
 
 <style>

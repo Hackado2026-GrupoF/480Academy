@@ -129,6 +129,12 @@
     {/if}
     <p class="muted">La solicitud de acuñación registra tu interés. El piloto utiliza certificados propios de la academia.</p>
   </section>
+  <section class="panel sesion" aria-labelledby="titulo-sesion">
+    <h2 id="titulo-sesion">Sesión</h2>
+    <form action="/salir" method="POST">
+      <button class="secondary-button" type="submit">Cerrar sesión</button>
+    </form>
+  </section>
 </main>
 
 <style>

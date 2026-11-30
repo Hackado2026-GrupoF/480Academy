@@ -16,7 +16,6 @@
 <svelte:head><title>Editar evaluaciones · {data.course.title} · 480Academy</title></svelte:head>
 
 <main class="page-shell editor">
-  <a href={courseHref + '/editar'}>Volver a la edición del curso</a>
   <h1>Editar evaluaciones</h1>
   <p class="context">{data.course.title} · <a href={courseHref + '/editar/preguntas'}>Gestionar bancos de preguntas</a></p>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}

@@ -35,7 +35,6 @@
 {/snippet}
 
 <main class="page-shell editor">
-  <a href={courseUrl + '/editar'}>Volver al editor del curso</a>
   <h1>Bancos de preguntas</h1>
   <p><a href={courseUrl + '/editar/evaluaciones'}>Configurar test inicial, final y certificado</a></p>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}

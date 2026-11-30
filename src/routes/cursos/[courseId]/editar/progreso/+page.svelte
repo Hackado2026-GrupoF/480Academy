@@ -8,7 +8,6 @@
 
 <main class="page-shell progress">
   <header>
-    <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/editar'}>Volver a la edición del curso</a>
     <h1>Progreso de alumnos</h1>
     <p>{data.course.title}</p>
   </header>

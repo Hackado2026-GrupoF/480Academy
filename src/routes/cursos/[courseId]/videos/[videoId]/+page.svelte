@@ -16,16 +16,11 @@
       questionsEnabled={data.questionsEnabled}
     />
   {/key}
-  <nav aria-label="Navegación de la lección">
-    <a href={'/cursos/' + encodeURIComponent(data.course.id)}>{data.course.title}</a>
-    {#if data.video.topicId}
-      <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/temas/' + encodeURIComponent(data.video.topicId)}>Volver al tema</a>
-    {/if}
-    <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/foro'}>Foro del curso</a>
-    {#if data.course.mayEdit}
+  {#if data.course.mayEdit}
+    <nav aria-label="Edición de la lección">
       <a href={'/cursos/' + encodeURIComponent(data.course.id) + '/editar/preguntas'}>Editar banco de preguntas</a>
-    {/if}
-  </nav>
+    </nav>
+  {/if}
 </main>
 
 <style>
