@@ -21,6 +21,14 @@ The [catalogo.mjs](../../src/lib/domain/catalogo.mjs) module accepts string IDs 
 | `resumirTema(videos)` | `{ seen, lastStartedAt }` for composing a unit in the topic list. `lastStartedAt` is `null` if no unwatched video has been started |
 | `AVISO_CURSO_BLOQUEADO` | Notice text displayed for `action: 'notice'` |
 
+## Course administration
+
+Administration lists drafts and published courses. An administrator can take a teaching assignment and open the editor from the same row. The editor publishes the course under the existing assignment rule. Publication exposes the card and keeps content under the read access policy.
+
+Administration can load the five [appendix courses](../bitacora/480Academy-anexo-videos-demostrativos.md) together with their media, banks and assessments. It assigns the requesting administrator to the new courses. The operator can specify an additional teacher and a student with read access. A repeated import only creates missing course IDs.
+
+Permanent deletion requires an active administrator, an impact review and the exact course ID. A transaction removes the course, its content, access relationships, learner records, certificates and course analytics. The Welcome course is protected.
+
 ## Exact order of My Courses
 
 Assign the first matching row. Within each row, sort descending by the specified keys, with nulls last and ascending ID as the final tie-breaker. Compare IDs consistently and independently of locale.

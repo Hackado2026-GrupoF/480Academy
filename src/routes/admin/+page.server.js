@@ -1,7 +1,10 @@
+import { redirect } from '@sveltejs/kit';
+import { pilotCourses } from '$lib/fixtures/cursos-demostrativos.mjs';
 import { AcademiaError } from '$lib/server/academia.mjs';
 import { getDatabase } from '$lib/server/database.mjs';
 import { archiveLimit, finishAccountPurge, listAccountPurges, previewAccountPurge, requireActiveAdmin, restoreAccounts, startAccountPurge } from '$lib/server/bajas-p2.mjs';
 import { createStudentBatch } from '$lib/server/cuentas-p2.mjs';
+import { deleteCourse, importPilotCourses, reviewCourseDeletion } from '$lib/server/cursos-admin.mjs';
 import { getMetricsOverview, lockAnalyticsForChange, previewMetricsReset, recalibrateCourse, resetMetrics } from '$lib/server/analitica.mjs';
 import { askModel, listAiProviders, runPatternReview, setAiModel } from '$lib/server/ia-p2.mjs';
 import { field, loadAuthorized, requireUser, toggle, withForm } from '$lib/server/rutas.js';
@@ -27,6 +30,7 @@ export function load(event) {
     return {
       dashboard, courseId, ...operational, providers: listAiProviders(), verifiedEmail: user.emailVerified === true,
       metricsEnvironment: metricsEnvironments[process.env.VERCEL_ENV] ?? 'del entorno actual',
+      pilotCoursesRemaining: pilotCourses.filter((course) => !dashboard.courses.some(({ id }) => id === course.id)).length,
     };
   });
 }
@@ -88,8 +92,30 @@ export const actions = {
       summary: field(form, 'summary'),
       kind: field(form, 'kind'),
     });
-    return { message: 'Registro del curso creado como borrador.' };
-  }),
+    return { courseMessage: 'Registro del curso creado como borrador.' };
+  }, { errorField: 'courseError' }),
+  assignEditor: withForm(async (event, form) => {
+    const { id } = requireUser(event);
+    const courseId = field(form, 'courseId');
+    await event.locals.academia.setTeachingAssignment(id, id, courseId, true);
+    redirect(303, '/cursos/' + encodeURIComponent(courseId) + '/editar');
+  }, { errorField: 'courseError' }),
+  importPilotCourses: adminAction(async (tx, actorId, form) => {
+    const installed = await importPilotCourses(tx, actorId, {
+      teacherId: field(form, 'teacherId'), learnerId: field(form, 'learnerId'),
+    });
+    return { courseMessage: installed.length === 0 ? 'El catálogo del anexo ya está disponible.' :
+      `${installed.length} cursos demostrativos publicados.` };
+  }, { analyticsWrite: true, errorField: 'courseError' }),
+  reviewCourseDeletion: adminAction(async (tx, _id, form) => ({
+    courseDeletion: await reviewCourseDeletion(tx, field(form, 'courseId')),
+  }), { errorField: 'courseError' }),
+  deleteCourse: adminAction(async (tx, _id, form) => {
+    const title = await deleteCourse(tx, field(form, 'courseId'), {
+      confirmation: field(form, 'confirmation'), stamp: field(form, 'stamp'),
+    });
+    return { courseMessage: `Se eliminó «${title}».` };
+  }, { analyticsWrite: true, errorField: 'courseError' }),
   bulk: withForm(async (event, form) => {
     const user = requireUser(event);
     await getDatabase().transaction((tx) => requireActiveAdmin(tx, user.id));
