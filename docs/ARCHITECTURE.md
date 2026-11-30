@@ -32,7 +32,7 @@ Recommended service model. The names illustrate entities. The first migration de
 | --- | --- |
 | Read card metadata | Authenticated user and published course, or authorized editing for a draft |
 | Read content and access the forum | Published course with read access, including automatic Welcome access, or a valid teaching assignment. Child routes verify the course that owns the resource |
-| Edit course content, publish, inspect forum revisions, manage special posts, rate or view an individual report | Teacher or administrator role and a current assignment to the owning course. The student in the report belongs to the course. A new assignment enables teacher actions on existing and future records. The UI uses the same decision when showing actions |
+| Edit course content, add videos from authorized HTTPS origins (`ACADEMY_VIDEO_ORIGINS`, Wikimedia by default) at the end of a list, publish, inspect forum revisions, manage special posts, rate or view an individual report | Teacher or administrator role and a current assignment to the owning course. The student in the report belongs to the course. A new assignment enables teacher actions on existing and future records. The UI uses the same decision when showing actions |
 | Create course records, manage roles, grant read access, assign teachers or recalibrate | Administrator role. Role changes apply to other accounts only. Editing an administrator's role requires another administrator with a linked identity. Revoking an assignment affects that user only. A read grant remains usable after edit access is lost |
 | Verify a certificate | Look up an opaque public token without email in the URL or a directory. Show a record with minimal synthetic data. An invalid ID shows an unverified state |
 
