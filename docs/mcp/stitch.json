@@ -38,11 +38,18 @@
   },
   "fallback": {
     "paths": ["DESIGN.md", "docs/design/stitch/"],
-    "source": "stitch_480academy_design_system.zip",
-    "snapshot_date": "2026-11-28",
-    "sha256": "c11ab61c1d3870b3e45df5f5018970d883530b88e5535c70cebe9a231402d554",
-    "screen_count": 20,
-    "authority": "Export supplied for the bootstrap. The PRD and current project log define behavior"
+    "source": "stitch_480academy_design_system_v02.zip",
+    "snapshot_date": "2026-11-30",
+    "sha256": "46ce8c362659b8e74db0bfd7d4b6d0888d1a10b4c05627b5f0215991e1610128",
+    "screen_count": 28,
+    "dark_screen_count": 8,
+    "authority": "Group F's supplied v02 export is the visual baseline. The PRD and current project log define behavior",
+    "previous_snapshot": {
+      "source": "stitch_480academy_design_system.zip",
+      "snapshot_date": "2026-11-28",
+      "sha256": "c11ab61c1d3870b3e45df5f5018970d883530b88e5535c70cebe9a231402d554",
+      "screen_count": 20
+    }
   },
   "readiness": {
     "required_for_current_task": false,

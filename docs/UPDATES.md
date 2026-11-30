@@ -281,3 +281,17 @@ Vercel marked the correction merge `6af77f7` on `main` ready in Production and a
 With operator authorization, the Production administrator previewed the reset with seed `piloto-p2`. The preview counted 14 existing events and four eligible profiles across two courses. The confirmation replaced those 14 events with 300 simulated events. The existing control was below the charts. **Generar métricas sintéticas** now has a direct entry in the Administration menu and the metrics overview. The generator shows the scope of the replacement up front and keeps the preview, confirmation and result together. [Pilot generator](https://hackado-480academy.vercel.app/admin#generar-metricas) · [V-12](TEST_PLAN.md)
 
 The Node adapter build and 11 focused test results passed. The HTTP test exercises the new entry, scoped feedback, administrator-only actions and explicit confirmation. It checks that grades, certificates and saved progress survive and that a subsequent course visit adds a captured event to the initialized history. Bootstrap verified 217 local links, 52 stories and 20 local WebP references. The diff whitespace check passed.
+
+## 30 November 2026 · Stitch v02 and profile design
+
+Group F authorized a documentation update directly on `main`. The v02 ZIP adds a notebook canvas and dark variants. The application handoff prioritizes the desktop Administration sidebar with the published destinations from `7c7e0ac`, including the direct metrics generator link. The requested profile extension adds a default graduate silhouette and a clearer summary. Application implementation awaits Group F's review of the parallel work plan. [Design](../DESIGN.md) · [Administration](../DESIGN.md#administration-navigation) · [Profile](../DESIGN.md#profile-extension) · [V-14](TEST_PLAN.md).
+
+The ZIP contained 20 light HTML screens, eight dark HTML screens and three Markdown files. The archive checksum, CRC, relative paths and absence of symlinks were verified. Its design and extracted requirements informed the specification. The original snapshot's checksum is preserved under `fallback.previous_snapshot`. [Manifest](mcp/stitch.json).
+
+Tailwind 3.4.17 rebuilt the 28 stylesheets from the export's configuration data. Edge rendered with the export scripts disabled, remote requests blocked, local Figtree and Material Symbols, and eight neutral video frames in place of hosted stills. All 28 WebPs decoded. The light and dark canvases, fullscreen canvas, expanded menu and the Administration sidebar were visually checked. [Local inventory](../DESIGN.md#screens-and-local-references).
+
+`python scripts/check-bootstrap.py` on Windows verified 239 local links, 52 traceable stories, 28 WebP references and the static D15 scope. `git diff --check` passed. The documentation diff contains no application or deployment files.
+
+Static contrast calculations found minima of 5.69:1 for light text, 5.47:1 for dark text and 3.41:1 for control outlines across their documented surfaces. All documented semantic container pairs met 4.5:1. Rendered application contrast, input states and video overlays remain part of V-05 and V-14.
+
+The local export supplied the design evidence for this update. Live comparison with the declared project remains pending under D15, which requires verified isolation or operator acceptance of the residual scope risk. [MCP contract](MCP.md).
