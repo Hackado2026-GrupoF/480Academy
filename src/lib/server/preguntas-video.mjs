@@ -23,7 +23,9 @@ export async function startVideoQuestion(tx, userId, video, { cueId, requestId }
       `INSERT INTO academy.video_question_appearances (id, subject_id, request_id, video_id, cue_id, question_id, version)
        SELECT $1, $2, $3, $4, c.id, q.id, q.version
          FROM academy.video_question_cues c
+         JOIN academy.video_question_banks b ON b.id = c.bank_id AND b.usage = 'playback'
          JOIN academy.video_bank_questions q ON q.bank_id = c.bank_id AND q.archived_at IS NULL
+         JOIN academy.video_bank_question_versions v ON v.question_id = q.id AND v.version = q.version AND v.reviewed
         WHERE c.id = $5 AND c.course_id = $6 AND (c.video_id = $4 OR c.topic_id = $7)
           AND c.archived_at IS NULL AND c.at_seconds < $8
         ORDER BY random() LIMIT 1 ON CONFLICT (subject_id, request_id) DO NOTHING`,
