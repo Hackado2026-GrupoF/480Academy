@@ -3,6 +3,7 @@ import { field, withForm } from '$lib/server/rutas.js';
 
 export function load({ locals }) {
   if (locals.user) redirect(303, '/mis-cursos');
+  return { googleEnabled: locals.google.enabled };
 }
 
 export const actions = {

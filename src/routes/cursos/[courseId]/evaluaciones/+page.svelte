@@ -1,5 +1,6 @@
 <script>
   import { enhance } from '$app/forms';
+  import CertificadoCurso from '$lib/components/CertificadoCurso.svelte';
 
   let { data, form } = $props();
   let courseHref = $derived('/cursos/' + encodeURIComponent(data.course.id));
@@ -40,18 +41,21 @@
             {/each}
           </ul>
         {/if}
-        {#if data.progress.final.passed}
-          <p class="issued">Certificado emitido · <a href="/perfil#certificados">Ver mis certificados</a></p>
-        {/if}
         {#if data.progress.improvement !== null}
           <p>Variación desde el test inicial · {grade.format(data.progress.improvement)} puntos porcentuales</p>
+        {:else if data.progress.final.attempts.length}
+          <p>Mejora desconocida.</p>
         {/if}
       {/if}
 
-      {#if !test}
+      {#if isInitial && data.learning.initial?.status === 'closed'}
+        <p>El test inicial se cerró al completar el primer contenido del curso.</p>
+      {:else if isInitial && data.progress.initial}
+        <p>Ya has enviado tu test inicial.</p>
+      {:else if !test}
         <p>La evaluación todavía no está disponible.</p>
       {:else if remaining > 0}
-        <p>{isInitial ? 'Evaluación voluntaria' : `Intentos disponibles · ${remaining} de 2. Nota mínima · ${test.threshold} %.`}</p>
+        <p>{isInitial ? 'Evaluación voluntaria' : `Intentos disponibles · ${remaining} de ${data.progress.final.limit}. Nota mínima · ${test.threshold} %.`}</p>
         <form method="POST" action="?/submit" use:enhance>
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="versionId" value={test.id} />
@@ -72,10 +76,11 @@
           <button class="primary-button">Enviar {title.toLowerCase()}</button>
         </form>
       {:else if !isInitial}
-        <p>Has utilizado los dos intentos del test final.</p>
+        <p>Has utilizado los intentos disponibles del test final.</p>
       {/if}
     </section>
   {/each}
+  <CertificadoCurso certificate={data.learning.certificate} />
 </main>
 
 <style>
@@ -84,7 +89,6 @@
   .panel + .panel { margin-top: 16px; }
   .panel p:last-child { margin-bottom: 0; }
   .attempts { padding-inline-start: 24px; }
-  .issued { color: var(--success); font-weight: 650; }
   form, label { display: grid; gap: 12px; min-width: 0; }
   label { gap: 6px; font-weight: 650; }
   select {

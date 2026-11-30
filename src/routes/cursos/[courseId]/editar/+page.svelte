@@ -15,6 +15,7 @@
     <a class="secondary-button" href={editor + '/evaluaciones'}>Editar evaluaciones</a>
     <a class="secondary-button" href={editor + '/preguntas'}>Bancos de preguntas</a>
     <a class="secondary-button" href={editor + '/progreso'}>Progreso de alumnos</a>
+    <a class="secondary-button" href={editor + '/integraciones'}>Integraciones y avisos</a>
   </nav>
 
   <section class="panel">

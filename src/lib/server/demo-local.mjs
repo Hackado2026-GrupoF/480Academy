@@ -67,7 +67,7 @@ export function createLocalAuth(event, db, env = process.env) {
       const token = readToken();
       if (!token) return null;
       const { rows } = await db.query(
-        'SELECT u.id, u.name, u.role FROM academy.local_sessions s JOIN academy.users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now()',
+        'SELECT u.id, u.name, u.role FROM academy.local_sessions s JOIN academy.users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.expires_at > now() AND u.pending_delete_at IS NULL',
         [hashToken(token)],
       );
       return rows[0] ?? null;
@@ -80,7 +80,8 @@ export function createLocalAuth(event, db, env = process.env) {
       }
       const token = await db.transaction(async (tx) => {
         const { rows } = await tx.query(
-          'SELECT id FROM academy.users WHERE id = $1 AND auth_subject = $2 FOR SHARE', [accountId, localSubject(accountId)],
+          'SELECT id FROM academy.users WHERE id = $1 AND auth_subject = $2 AND pending_delete_at IS NULL FOR SHARE',
+          [accountId, localSubject(accountId)],
         );
         if (!rows[0]) throw new AcademiaError(404, 'La cuenta sintética necesita el seed local.');
         return newSession(tx, accountId);
@@ -93,7 +94,7 @@ export function createLocalAuth(event, db, env = process.env) {
       const address = normalizeEmail(email);
       const secret = validatePassword(password);
       const { rows: [row] } = await db.query(
-        'SELECT p.user_id, p.salt, p.password_hash FROM academy.local_passwords p JOIN academy.users u ON u.id = p.user_id WHERE u.email = $1',
+        'SELECT p.user_id, p.salt, p.password_hash FROM academy.local_passwords p JOIN academy.users u ON u.id = p.user_id WHERE u.email = $1 AND u.pending_delete_at IS NULL',
         [address],
       );
       if (!row) throw new AcademiaError(401, 'Correo o contraseña incorrectos.');

@@ -29,7 +29,7 @@ function identity(user) {
   if (typeof user?.id !== 'string' || user.id.startsWith('local:')) {
     throw new AcademiaError(401, 'La identidad de la sesión no es válida.');
   }
-  return { id: user.id, email: user.email, name: user.name };
+  return { id: user.id, email: user.email, name: user.name, emailVerified: user.emailVerified === true };
 }
 
 function authError(failure, fallback) {
@@ -69,7 +69,8 @@ export function createNeonAuth(event, academy, env = process.env) {
     };
     return {
       getUser: () => null, signIn: unavailable, signUp: unavailable,
-      signOut: unavailable, signInLocal: localUnavailable,
+      signOut: unavailable, signInLocal: localUnavailable, isRecent: () => false, connectPassword: unavailable,
+      recover: unavailable,
     };
   }
 
@@ -102,6 +103,26 @@ export function createNeonAuth(event, academy, env = process.env) {
     }
   }
 
+  async function passwordSignIn({ email, password }, recover = false) {
+    ensureSameOrigin(event);
+    const fields = { email: signInEmail(email), password: validatePassword(password) };
+    const result = await request((auth) => auth.signIn.email(fields));
+    if (result.error || !result.data?.user) {
+      throw authError(result.error, 'Revisa el correo, la contraseña o la verificación del correo.');
+    }
+    const authenticated = identity(result.data.user);
+    if (recover) {
+      if (!result.data.token || normalizeEmail(authenticated.email) !== fields.email) {
+        throw new AcademiaError(401, 'No se ha podido confirmar la identidad del correo.');
+      }
+      await academy.recoverNeon(authenticated);
+    } else {
+      await academy.provision(authenticated);
+    }
+    result.applyCookies();
+  }
+
+  let recentUser = null;
   return {
     async getUser() {
       const incoming = extractNeonAuthCookies(event.request.headers.get('cookie') ?? '');
@@ -115,31 +136,48 @@ export function createNeonAuth(event, academy, env = process.env) {
         return null;
       }
       const user = await academy.provision(identity(result.data.user));
+      const sessionStarted = new Date(result.data.session.createdAt).getTime();
+      const age = Date.now() - sessionStarted;
+      if (age >= 0 && age <= 15 * 60 * 1000) recentUser = user.id;
       result.applyCookies();
       return user;
     },
 
-    async signIn({ email, password }) {
-      ensureSameOrigin(event);
-      const fields = { email: signInEmail(email), password: validatePassword(password) };
-      const result = await request((auth) => auth.signIn.email(fields));
-      if (result.error || !result.data?.user) {
-        throw authError(result.error, 'Revisa el correo, la contraseña o la verificación del correo.');
-      }
-      await academy.provision(identity(result.data.user));
-      result.applyCookies();
-    },
+    isRecent: (userId) => recentUser === userId,
+
+    signIn: (fields) => passwordSignIn(fields),
+    recover: (fields) => passwordSignIn(fields, true),
 
     async signUp({ email, name, password }) {
       ensureSameOrigin(event);
       const safeName = typeof name === 'string' ? name.trim() : '';
       if (!safeName || safeName.length > 120) throw new AcademiaError(400, 'Introduce un nombre válido.');
       const fields = { email: normalizeEmail(email), name: safeName, password: validatePassword(password) };
-      const result = await request((auth) => auth.signUp.email(fields));
-      if (result.error || !result.data?.user) throw authError(result.error, 'Revisa los datos del alta.');
-      if (result.data.token) await academy.provision(identity(result.data.user));
+      let result;
+      const registration = await academy.registerEmail(fields.email, async () => {
+        result = await request((auth) => auth.signUp.email(fields));
+        if (result.error || !result.data?.user) throw authError(result.error, 'Revisa los datos del alta.');
+        return { identity: identity(result.data.user), verified: Boolean(result.data.token) };
+      });
       result.applyCookies();
-      return { requiresVerification: !result.data.token };
+      return registration;
+    },
+
+    async connectPassword({ email, name, password, confirm }) {
+      ensureSameOrigin(event);
+      const fields = { email: normalizeEmail(email), password: validatePassword(password) };
+      const result = await request((auth) => confirm
+        ? auth.signIn.email(fields)
+        : auth.signUp.email({ ...fields, name }));
+      if (result.error || !result.data?.user) {
+        throw authError(result.error, confirm
+          ? 'Verifica el correo y comprueba la contraseña.'
+          : 'Revisa los datos del alta. Si ya has creado la contraseña, usa la opción de vincular.');
+      }
+      return {
+        identity: result.data.token && result.data.user ? identity(result.data.user) : null,
+        requiresVerification: !result.data.token,
+      };
     },
 
     async signOut() {

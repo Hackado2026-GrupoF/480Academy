@@ -3,8 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { createAcademia } from '../src/lib/server/academia.mjs';
+import { saveSeen } from '../src/lib/server/actividad.mjs';
 import {
-  getAssessmentEditor, getAssessmentPage, getAssessmentProgress, saveAssessment, seedDemoAssessments, submitAssessment,
+  approveBankQuestion, createQuestionBank, createQuestionCue, questionEditor, saveBankQuestion, saveGeneratedBankQuestions,
+} from '../src/lib/server/bancos-preguntas.mjs';
+import { listCertificates, requestCertificateMint } from '../src/lib/server/certificados.mjs';
+import {
+  getAssessmentEditor, getAssessmentPage, getAssessmentProgress, saveAssessment, saveLearningSettings, seedDemoAssessments,
+  solicitarCertificado, submitAssessment,
 } from '../src/lib/server/evaluaciones.mjs';
 import { migrateDatabase } from '../src/lib/server/migrations.mjs';
 import { seedDemo } from '../src/lib/server/seed.mjs';
@@ -166,4 +172,99 @@ test('el intento y su certificado se revierten juntos si falla la transacción',
   const { rows: [certificate] } = await db.query(
     'SELECT count(*)::integer AS count FROM academy.certificates WHERE user_id = $1 AND course_id = $2', [learner, painting]);
   assert.equal(certificate.count, 0);
+});
+
+const configure = (courseId, input) => academy.withCourseAccess(teacher, courseId, 'edit',
+  (tx) => saveLearningSettings(tx, courseId, {
+    revision: 0, initialEnabled: false, initialDifficulty: 1, finalDifficulty: 5,
+    finalAttempts: 3, minimumScore: 70, comparable: false, ...input,
+  }));
+
+const requestCertificate = (userId, courseId) => academy.withCourseAccess(userId, courseId, 'read',
+  (tx) => solicitarCertificado(tx, userId, courseId));
+
+test('el banco del curso mezcla preguntas manuales y generadas, y la nota se valida sobre su mejor intento', async () => {
+  const learner = await newLearner(mechanics);
+  await assert.rejects(configure(mechanics, { finalDifficulty: 1, certificateRule: 'final' }), status(400));
+
+  const topic = 'Movimiento';
+  const bank = await academy.withCourseAccess(teacher, mechanics, 'edit', async (tx, course) => {
+    const id = await createQuestionBank(tx, course, 'Comprensión del curso', 'assessments');
+    await saveBankQuestion(tx, course, {
+      bankId: id, prompt: 'Indica el movimiento', options: ['Giro', 'Color'],
+      correct: 1, difficulty: 1, competency: topic,
+    });
+    await assert.rejects(createQuestionCue(tx, course, { bankId: id, videoId: 'diferencial', atSeconds: 10 }), status(400));
+    return id;
+  });
+  const generate = (requestId, questions) => academy.withCourseAccess(teacher, mechanics, 'edit',
+    (tx, course) => saveGeneratedBankQuestions(tx, course, bank, requestId, questions));
+  await assert.rejects(generate(randomUUID(), [{ prompt: 'Sin opciones' }]), status(502));
+  const requestId = randomUUID();
+  assert.equal(await generate(requestId, [{
+    prompt: 'Identifica el eje', options: ['Color', 'Rotación'], correct: 1, difficulty: 4, competency: topic,
+  }]), 1);
+  assert.equal(await generate(requestId, []), 1);
+  const editor = await academy.withCourseAccess(teacher, mechanics, 'edit', questionEditor);
+  const generated = editor.questions.find(({ prompt }) => prompt === 'Identifica el eje');
+  assert.deepEqual({ origin: generated.origin, reviewed: generated.reviewed }, { origin: 'ai', reviewed: false });
+  assert.ok(!(await readEditor(teacher, mechanics)).poolDifficulties.includes(4));
+  await academy.withCourseAccess(teacher, mechanics, 'edit',
+    (tx, course) => approveBankQuestion(tx, course, generated.id, generated.version));
+
+  await configure(mechanics, { initialEnabled: true, certificateRule: 'final', comparable: true });
+  const page = await readPage(learner, mechanics);
+  assert.deepEqual(page.tests.initial.questions.map(({ prompt }) => prompt), ['Indica el movimiento']);
+  assert.ok(page.tests.final.questions.length >= 3);
+  assert.equal(page.tests.final.questions.filter(({ prompt }) => prompt === 'Identifica el eje').length, 1);
+  const finalQuestions = (await readEditor(teacher, mechanics)).tests.final.questions;
+  const correctAnswers = finalQuestions.map(({ correct }) => correct);
+  const wrongAnswers = finalQuestions.map(({ correct, options }) => (correct + 1) % options.length);
+  const submit = (kind, answers) => send(learner, { kind, versionId: page.tests[kind].id, requestId: randomUUID(), answers }, mechanics);
+  await submit('initial', [1]);
+  await submit('final', wrongAnswers);
+  await assert.rejects(requestCertificate(learner, mechanics), status(409));
+  await submit('final', correctAnswers);
+  await submit('final', wrongAnswers);
+  await assert.rejects(submit('final', correctAnswers), status(409));
+
+  const current = await readPage(learner, mechanics);
+  assert.equal(current.progress.improvement, 0);
+  assert.equal(current.progress.final.bestScore, 100);
+  assert.equal(await academy.withProfileAccess(learner, async (tx) => (await listCertificates(tx, learner)).length), 0);
+  await Promise.all([requestCertificate(learner, mechanics), requestCertificate(learner, mechanics)]);
+  const [certificate] = await academy.withProfileAccess(learner, (tx) => listCertificates(tx, learner));
+  await assert.rejects(academy.withProfileAccess(teacher,
+    (tx) => requestCertificateMint(tx, teacher, certificate.token)), status(404));
+  const mint = () => academy.withProfileAccess(learner, (tx) => requestCertificateMint(tx, learner, certificate.token));
+  assert.equal(await mint(), await mint());
+});
+
+test('el inicial del temario se cierra al terminar cualquier tema y la constancia por vídeos comprueba todos', async () => {
+  const learner = await newLearner(painting);
+  await configure(painting, { initialEnabled: true, initialDifficulty: 3, certificateRule: 'videos' });
+  const page = await readPage(learner, painting);
+  assert.equal(page.learning.initial.status, 'available');
+
+  const seen = (videoId, revision, value = true) => academy.withVideoAccess(learner, painting, videoId,
+    (tx) => saveSeen(tx, learner, videoId, { seen: value, revision }));
+  await seen('pinceladas', 0);
+  assert.equal((await readPage(learner)).learning.initial.status, 'available');
+  await seen('comparacion', 0);
+  await seen('comparacion', 1, false);
+  const closed = await readPage(learner);
+  assert.equal(closed.learning.initial.status, 'closed');
+  assert.equal(closed.tests.initial, null);
+  await assert.rejects(send(learner, {
+    kind: 'initial', versionId: page.tests.initial.id, requestId: page.tests.initial.requestId,
+    answers: page.tests.initial.questions.map(() => 0),
+  }), status(409));
+
+  await seen('comparacion', 2);
+  await assert.rejects(requestCertificate(learner, painting), status(409));
+  await seen('formas', 0);
+  await requestCertificate(learner, painting);
+  const { rows: [certificate] } = await db.query(
+    'SELECT source, attempt_id FROM academy.certificates WHERE user_id = $1 AND course_id = $2', [learner, painting]);
+  assert.deepEqual(certificate, { source: 'videos', attempt_id: null });
 });

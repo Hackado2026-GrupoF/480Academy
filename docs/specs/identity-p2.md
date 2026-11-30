@@ -1,0 +1,15 @@
+# P2 identity and synthetic profiles
+
+The pilot retains Neon Auth for password access. Google uses an application-owned OpenID Connect flow to make linking explicit. OAuth authorization binds the exact callback origin, a short-lived one-use state, PKCE and a nonce. The server verifies the Google ID token and retains the stable subject. Google access uses expiring application sessions with hashed session tokens.
+
+Register the exact HTTPS callback `/acceso/google/retorno` for each approved origin. The hosted runtime references `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ACADEMY_GOOGLE_ORIGINS`, the comma-separated list of those origins. When Google configuration is unavailable, password access remains available. [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
+
+On first Google access, a free verified Gmail or Workspace address creates one student profile and grants Welcome. For an address Google does not host, the learner creates and verifies password access first, then links Google from the authenticated profile. An existing address requires an explicit link from a recent session. Linking requires the same normalized email. The Google subject identifies the account at later sign-ins. A Google-first profile can attach Neon password access after a recent Google session and a successful Neon registration or verified password sign-in.
+
+Application email uniqueness applies to manual and Google registration, restored profiles and batches. An active pending email confirmation reserves its address for 24 hours. The server's trusted session metadata records verified ownership only when the provider verified the profile's canonical address. The public session projection exposes the profile ID, name and role.
+
+Run `node scripts/generar-alumnos-sinteticos.mjs --count 12 --target local` to preview. Add `--apply` to create a batch in the selected database. Supply `--batch <UUID>` to repeat or recover the result and `--csv <path>` to write a new file. Preview and Production require the matching private `ACADEMY_PILOT_TARGET` declaration. Synthetic profiles begin without course grants, password or Google links. The CSV contains profile fields and access status.
+
+Pending deletion blocks profile, course and session access. At deletion, short-lived revocation markers protect against in-flight auth callbacks and the provider identity is removed before the application profile. The last-admin guard counts active password or Google-linked administrators. Backup delivery can rely on verified session email or the operator's separately verified legacy address.
+
+After importing a copy, the Access screen offers explicit recovery of the original student profile. Google recovery requires a new OAuth exchange, the same verified address hosted by Google and a profile without an identity link. Email recovery requires a successful password sign-in to an already provisioned Neon identity that verified the same address. Recovery connects the existing record and its history and consumes the restore marker. Restored teachers and administrators require operator verification.

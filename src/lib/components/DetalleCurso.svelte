@@ -1,7 +1,8 @@
 <script>
   import ListaUnidades from './ListaUnidades.svelte';
+  import CertificadoCurso from './CertificadoCurso.svelte';
 
-  let { course, topic = null } = $props();
+  let { course, topic = null, learning = null, form = null } = $props();
   let items = $derived(course.items ?? []);
   let vistos = $derived(items.filter((item) => item.seen).length);
   let courseHref = $derived('/cursos/' + encodeURIComponent(course.id));
@@ -28,6 +29,22 @@
       <a class="secondary-button" href={courseHref + '/editar'}>Editar curso</a>
     {/if}
   </header>
+
+  {#if learning?.initial}
+    <section class="panel initial" aria-labelledby="test-inicial">
+      <h2 id="test-inicial">Test inicial</h2>
+      {#if learning.initial.status === 'available'}
+        <p>Esta evaluación opcional mide tu punto de partida. Puedes hacerla antes de completar el primer {tematico ? 'tema' : 'vídeo'} del curso.</p>
+        <a class="primary-button" href={courseHref + '/evaluaciones#assessment-initial'}>Abrir test inicial</a>
+      {:else if learning.initial.status === 'submitted'}
+        <p>Ya has enviado tu test inicial. <a href={courseHref + '/evaluaciones#assessment-initial'}>Consultar resultado</a></p>
+      {:else}
+        <p>El test inicial se cerró al completar el primer {tematico ? 'tema' : 'vídeo'} del curso.</p>
+      {/if}
+    </section>
+  {/if}
+
+  <CertificadoCurso certificate={learning?.certificate} {form} />
 
   {#if course.kind === 'welcome'}
     <article class="panel bienvenida">
@@ -120,6 +137,11 @@
   .bienvenida .primary-button {
     white-space: normal;
   }
+
+  .initial { margin-block: 16px; border-left: 3px solid var(--primary); }
+  .initial h2 { margin-top: 0; }
+  .initial p { margin-bottom: 8px; }
+  .initial p:last-child { margin-bottom: 0; }
 
   .progreso {
     display: grid;

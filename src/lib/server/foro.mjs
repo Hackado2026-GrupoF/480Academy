@@ -232,6 +232,7 @@ export async function rateReply(tx, course, userId, input) {
   requireTeacher(course);
   const thread = await lockThread(tx, course.id, input.threadId);
   const reply = await findReply(tx, thread, input.replyId);
+  if (!reply.user_id) throw new AcademiaError(400, 'Solo se pueden valorar aportaciones de alumnos.');
   if (reply.user_id === userId) throw new AcademiaError(403, 'No puedes valorar una respuesta propia.');
   const score = integer(input.score, 0, 10, 'Indica una puntuación entera del 0 al 10.');
   const revision = integer(input.revision, 0, 2 ** 31 - 1, 'Revisa la versión de la valoración.');
@@ -252,7 +253,8 @@ export async function rateReply(tx, course, userId, input) {
     points: earnsPoints ? score + Number(quick) : 0,
   });
   const { rows: [first] } = await tx.query(
-    `SELECT user_id FROM academy.forum_replies WHERE thread_id = $1 AND rating >= $2 AND user_id <> $3
+    `SELECT user_id FROM academy.forum_replies WHERE thread_id = $1 AND rating >= $2 AND user_id IS DISTINCT FROM $3
+      AND NOT EXISTS (SELECT 1 FROM academy.forum_replies WHERE thread_id = $1 AND ai_generated)
      ORDER BY created_at, id LIMIT 1`,
     [thread.id, usefulScore, thread.user_id],
   );
@@ -281,11 +283,11 @@ function messageView(row, canEdit) {
 
 export async function forumView(tx, course, userId) {
   const { rows: threads } = await tx.query(
-    `SELECT p.*, u.name AS author, COALESCE(p.last_activity_at, p.created_at) AS last_activity,
+    `SELECT p.*, COALESCE(u.name, 'Foro del curso') AS author, COALESCE(p.last_activity_at, p.created_at) AS last_activity,
        (p.kind = 'announcement' AND p.unpinned_at IS NULL) OR
        (p.kind = 'poll' AND p.poll_closed_at IS NULL AND
          (p.poll_ends_at IS NULL OR p.poll_ends_at > statement_timestamp())) AS pinned
-     FROM academy.forum_posts p JOIN academy.users u ON u.id = p.user_id
+     FROM academy.forum_posts p LEFT JOIN academy.users u ON u.id = p.user_id
      WHERE p.course_id = $1 ORDER BY pinned DESC, last_activity DESC, p.id`,
     [course.id],
   );
@@ -300,10 +302,10 @@ export async function forumView(tx, course, userId) {
   if (!posts.size) return { course, posts: [] };
   const threadIds = [...posts.keys()];
   const { rows: replies } = await tx.query(
-    `SELECT r.*, u.name AS author, (r.user_id <> $2 AND
+    `SELECT r.*, COALESCE(u.name, 'Respuesta generada por IA') AS author, (r.user_id IS DISTINCT FROM $2 AND
        (seen.last_read_at IS NULL OR r.created_at > seen.last_read_at)) AS is_new,
-       (r.user_id <> p.user_id AND r.rating >= $3) AS useful
-     FROM academy.forum_replies r JOIN academy.users u ON u.id = r.user_id
+       (r.user_id IS NOT NULL AND r.user_id IS DISTINCT FROM p.user_id AND r.rating >= $3) AS useful
+     FROM academy.forum_replies r LEFT JOIN academy.users u ON u.id = r.user_id
      JOIN academy.forum_posts p ON p.id = r.thread_id
      LEFT JOIN academy.forum_read_positions seen ON seen.thread_id = r.thread_id AND seen.user_id = $2
      WHERE r.thread_id = ANY($1::text[]) ORDER BY r.last_activity_at DESC, r.id`,
@@ -311,7 +313,7 @@ export async function forumView(tx, course, userId) {
   );
   const replyViews = new Map(replies.map((row) => [row.id, {
     ...messageView(row, row.user_id === userId), lastActivityAt: iso(row.last_activity_at), rating: row.rating,
-    ...(course.mayEdit && row.user_id !== userId ? { ratingRevision: row.rating_revision } : {}),
+    ...(course.mayEdit && row.user_id && row.user_id !== userId ? { ratingRevision: row.rating_revision } : {}),
   }]));
   for (const row of replies) {
     const thread = posts.get(row.thread_id);
