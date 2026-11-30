@@ -234,4 +234,6 @@ Vercel marked `9208f73` ready in Preview from `dev`. On Neon `480AcademyDB-pilot
 
 Using the existing Neon Auth session in desktop Chrome, Carmen Demo opened Paint and both teaching editors. The forum accepted an announcement and a timed poll and displayed both above discussions. Editing the announcement added a disclosure labelled with the latest edit date, which opened the previous text. Carmen Demo completed the synthetic final test with a score of 100 percent and one attempt. After signing out of the application, the verification route displayed the issued certificate within the protected Preview. [Preview branch URL](https://hackado-480academy-git-dev-catcrok-studio.vercel.app)
 
-At this checkpoint, the administrator and student sessions in Preview, the production release and the mobile device rehearsal are pending. The operator was asked to open the Admin Demo session for the remaining Preview checks.
+Admin Demo opened the administration panel with an authenticated Preview session. Paint denied course editing until Admin Demo received a temporary teaching assignment. The new assignment revealed the earlier revision of Carmen Demo's existing announcement and allowed Admin Demo to unpin it. After removing the temporary assignment, the same forum URL denied access again. Alumno Preview received read access to Paint for the learner rehearsal.
+
+At this checkpoint, the learner session in Preview, the production release and the mobile device rehearsal are pending.
