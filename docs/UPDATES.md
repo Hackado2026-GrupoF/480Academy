@@ -239,3 +239,15 @@ Admin Demo opened the administration panel with an authenticated Preview session
 Alumno Preview signed in with Neon Auth and opened Paint through the read grant. The forum showed the announcement's current text and edit date. The body omitted the earlier version and staff publication controls. A timed poll had expired and displayed its results. The student could still post a reply and received an access denial when opening the course editor directly. The final test scored 100 percent on the first attempt. Progress showed an unknown initial assessment, the final grade and an issued certificate alongside the video completion counts.
 
 The three roles completed the hosted Preview rehearsal. The production candidate uses the application tree from `9208f73`. Before the migration, Neon confirmed `001-academy` and `002-admin-protection` on the primary branch's `neondb`. The recovery point was `2026-11-30 02:56:03.768965 UTC`, within the six-hour history window shown in Neon. [Neon Production branch](https://console.neon.tech/app/projects/proud-cell-07049114/branches/br-proud-night-bbe2vo56)
+
+### Production release
+
+Neon committed `003-p1-profile`, `004-p1-assessments`, `005-p1-video-activities` and `006-p1-forum` on the primary `neondb` in one transaction. The verification query showed all six migrations, two imported video banks and two synthetic Paint assessments. The release merge `55f0944` was published to `main` with all four co-author trailers. Vercel marked that commit ready and assigned the public domain. [Production deployment](https://vercel.com/catcrok-studio/hackado-480academy/9adthCkjGjashvyqxDhBPu1CuRGY) · [Public pilot](https://hackado-480academy.vercel.app) · [P0 rollback deployment](https://vercel.com/catcrok-studio/hackado-480academy/3Zxt8LeCotZ3fZyKTfmbSSaPsYPp)
+
+| Production check | Observed result in desktop Chrome or a fresh HTTP request |
+| --- | --- |
+| Evaluations and certificate | Lucía Demo scored 100 percent on the first final attempt. The application issued the certificate and showed one attempt remaining. A fresh HTTP request without a session returned `200` with verified status and the synthetic holder. The rendered certificate omitted the email. An unknown identifier returned `404` |
+| Forum and course authorization | Lucía Demo created a synthetic thread and posted a reply. Both remained visible after reloading. Opening the teacher editor directly returned the access-denied screen |
+| Playback, progress and reputation | The vertical Paint video played through the attention cue and reached 21.84 seconds. The answer produced one video reputation point and the first-video-answer badge in the profile. Progress showed an unknown initial assessment, a 100 percent final grade, the issued certificate and the watched video count |
+
+**Remaining verification.** V-10 on a physical mobile device is pending. Teacher handover and revision visibility were verified in protected Preview. Poll voting, rating correction and reputation idempotency were exercised by the local suite. [Test plan](TEST_PLAN.md#rehearsal-script-and-delivery-decision)
