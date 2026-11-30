@@ -35,6 +35,9 @@
     {#if curso.summary}
       <span class="resumen">{curso.summary}</span>
     {/if}
+    {#if curso.group === 3 && curso.kind !== 'welcome'}
+      <span class="retomar">Continuar</span>
+    {/if}
   </span>
   {#if curso.action === 'notice'}
     <span class="candado" aria-hidden="true"></span>
@@ -93,7 +96,7 @@
     gap: 12px;
     width: 100%;
     height: 100%;
-    min-height: 98px;
+    min-height: 106px;
     padding: clamp(16px, 2.4vw, 24px);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
@@ -107,7 +110,7 @@
   }
 
   .tarjeta:hover {
-    border-color: #bc8c94;
+    border-color: var(--primary);
   }
 
   .bloqueado .tarjeta {
@@ -118,7 +121,7 @@
   .texto {
     display: grid;
     justify-items: start;
-    gap: 3px;
+    gap: 5px;
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -127,7 +130,7 @@
     padding: 2px 8px;
     border-radius: 24px;
     color: var(--muted);
-    background: #f0eeec;
+    background: var(--surface-container);
     font-size: 0.75rem;
     font-weight: 650;
   }
@@ -141,14 +144,23 @@
     background: var(--surface);
   }
 
+  .bloqueado .tarjeta, .flecha {
+    color: var(--muted);
+  }
+
   .titulo {
     font-size: 1.125rem;
     line-height: 1.35;
   }
 
-  .resumen, .vacio {
+  .resumen, .vacio, .retomar {
     color: var(--muted);
     font-size: 0.875rem;
+  }
+
+  .retomar {
+    color: var(--primary);
+    font-weight: 650;
   }
 
   .flecha {
@@ -189,7 +201,7 @@
     border-radius: var(--radius-card);
     color: var(--text);
     background: var(--surface);
-    box-shadow: 0 12px 32px rgb(20 20 20 / 25%);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
   }
 
   dialog::backdrop {

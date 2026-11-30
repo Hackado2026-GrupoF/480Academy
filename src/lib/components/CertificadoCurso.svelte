@@ -3,7 +3,7 @@
 </script>
 
 {#if certificate}
-  <section class="panel certificate" aria-label="Certificado del curso">
+  <section class="panel certificate" class:available={certificate.issued || certificate.eligible} aria-label="Certificado del curso">
     <h2>Certificado del curso</h2>
     {#if certificate.issued}
       <p>Certificado emitido. <a href="/perfil#certificados">Ver mis certificados</a></p>
@@ -26,7 +26,9 @@
 
 <style>
   .certificate { margin-block: 16px; }
+  .available { border-inline-start: 3px solid var(--success); }
   h2 { margin: 0 0 8px; }
   p { margin: 0 0 8px; }
   p:last-child { margin-bottom: 0; }
+  p[role='alert'] { color: var(--error); }
 </style>

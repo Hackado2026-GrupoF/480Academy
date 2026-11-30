@@ -28,12 +28,26 @@
     {@const isInitial = kind === 'initial'}
     {@const remaining = isInitial ? Number(!data.progress.initial) : data.progress.final.remaining}
     <section class="panel" aria-labelledby={'assessment-' + kind}>
-      <h2 id={'assessment-' + kind}>{title}</h2>
+      <div class="assessment-heading">
+        <h2 id={'assessment-' + kind}>{title}</h2>
+        {#if isInitial}
+          <span class="badge">Opcional</span>
+        {:else if data.progress.final.passed}
+          <span class="badge passed">Superado</span>
+        {/if}
+      </div>
 
       {#if isInitial}
-        <p>Nivel inicial · <strong>{data.progress.initial ? `${grade.format(data.progress.initial.score)} %` : 'Desconocido'}</strong></p>
+        <dl class="assessment-summary">
+          <div><dt>Nivel inicial</dt><dd>{data.progress.initial ? `${grade.format(data.progress.initial.score)} %` : 'Desconocido'}</dd></div>
+        </dl>
       {:else}
-        <p>Mejor nota · <strong>{data.progress.final.bestScore === null ? 'Pendiente' : `${grade.format(data.progress.final.bestScore)} %`}</strong></p>
+        <dl class="assessment-summary">
+          <div><dt>Mejor nota</dt><dd>{data.progress.final.bestScore === null ? 'Pendiente' : `${grade.format(data.progress.final.bestScore)} %`}</dd></div>
+          {#if test}
+            <div><dt>Intentos disponibles</dt><dd>{remaining} de {data.progress.final.limit}</dd></div>
+          {/if}
+        </dl>
         {#if data.progress.final.attempts.length}
           <ul class="attempts" aria-label="Intentos realizados">
             {#each data.progress.final.attempts as attempt (attempt.id)}
@@ -55,7 +69,7 @@
       {:else if !test}
         <p>La evaluación todavía no está disponible.</p>
       {:else if remaining > 0}
-        <p>{isInitial ? 'Evaluación voluntaria' : `Intentos disponibles · ${remaining} de ${data.progress.final.limit}. Nota mínima · ${test.threshold} %.`}</p>
+        {#if !isInitial}<p>Nota mínima · {test.threshold} %.</p>{/if}
         <form method="POST" action="?/submit" use:enhance>
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="versionId" value={test.id} />
@@ -86,8 +100,26 @@
 <style>
   .assessments { max-width: 780px; }
   h1 { margin: 8px 0; }
+  header p { color: var(--muted); }
   .panel + .panel { margin-top: 16px; }
   .panel p:last-child { margin-bottom: 0; }
+  .assessment-heading {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px 16px; margin-bottom: 12px;
+  }
+  .assessment-heading h2 { margin: 0; scroll-margin-block-start: 1rem; }
+  .badge {
+    padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 650;
+    background: var(--surface-container); color: var(--muted);
+  }
+  .passed { background: var(--success-soft); color: var(--success-ink); }
+  .assessment-summary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 8px 16px; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface-container);
+  }
+  .assessment-summary dt { color: var(--muted); font-size: 0.875rem; }
+  .assessment-summary dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
   .attempts { padding-inline-start: 24px; }
   form, label { display: grid; gap: 12px; min-width: 0; }
   label { gap: 6px; font-weight: 650; }
@@ -96,6 +128,9 @@
     border: 1px solid var(--control-border); border-radius: 8px; background: var(--surface); color: inherit;
   }
   button { justify-self: start; }
-  .feedback { padding: 12px; border-left: 3px solid var(--success); }
-  .problem { border-color: var(--error); }
+  .feedback {
+    padding: 12px; border-inline-start: 3px solid var(--success); border-radius: 8px;
+    background: var(--success-soft); color: var(--success-ink);
+  }
+  .problem { border-color: var(--error); background: var(--error-soft); color: var(--error-ink); }
 </style>

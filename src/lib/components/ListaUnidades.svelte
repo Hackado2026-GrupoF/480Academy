@@ -16,9 +16,14 @@
 {#if items.length}
   <ol class="lista" role="list">
     {#each items as item (item.id)}
+      {@const continuar = !item.seen && item.kind === 'video' && item.resumeSeconds > 0}
       <li>
-        <a href={enlace(item)} aria-current={item.id === selectedId ? 'page' : undefined}>
+        <a href={enlace(item)} aria-current={item.id === selectedId ? 'page' : undefined}
+          class:continuar>
           <span class="texto">
+            {#if continuar}
+              <span class="retomar">Retomar en {reloj(item.resumeSeconds)}</span>
+            {/if}
             <strong class="titulo">
               {#if item.ordinal != null}
                 <span class="ordinal">{item.ordinal}.</span>
@@ -27,8 +32,6 @@
             </strong>
             {#if item.seen}
               <span class="visto">{item.kind === 'topic' ? 'Completado' : 'Visto'}</span>
-            {:else if item.kind === 'video' && item.resumeSeconds > 0}
-              <span class="retomar">Retomar en {reloj(item.resumeSeconds)}</span>
             {:else if item.kind === 'video' && Number.isFinite(item.durationSeconds)}
               <span class="duracion">{reloj(item.durationSeconds)}</span>
             {/if}
@@ -74,13 +77,23 @@
   }
 
   a:hover, a[aria-current='page'] {
-    border-color: #b96b79;
-    background: #fffafa;
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  a.continuar:not(:hover) {
+    background: var(--surface-container);
+    border-color: var(--control-border);
+  }
+
+  a.continuar .reproducir {
+    color: var(--primary);
   }
 
   .texto {
     display: grid;
-    gap: 2px;
+    justify-items: start;
+    gap: 4px;
     min-width: 0;
     overflow-wrap: anywhere;
   }
@@ -95,22 +108,26 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .visto, .retomar, .duracion, .vacio {
-    font-size: 0.875rem;
+  .visto, .retomar {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 650;
   }
 
   .visto {
-    color: var(--success);
-    font-weight: 650;
+    color: var(--success-ink, var(--success));
+    background: var(--success-soft, var(--surface-container));
   }
 
   .retomar {
-    color: var(--primary);
-    font-weight: 650;
+    color: var(--primary-ink);
+    background: var(--primary-soft);
   }
 
   .duracion, .vacio {
     color: var(--muted);
+    font-size: 0.875rem;
   }
 
   .simbolo {
