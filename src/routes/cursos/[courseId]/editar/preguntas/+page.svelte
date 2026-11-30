@@ -21,6 +21,14 @@
       <input name="correct" type="number" min="1" max="6" required
         value={question ? question.options.findIndex(({ id }) => id === question.correctOptionId) + 1 : ''} />
     </label>
+    <label>Dificultad relativa
+      <select name="difficulty" value={question?.difficulty ?? 3} required>
+        {#each [1, 2, 3, 4, 5] as difficulty (difficulty)}
+          <option value={difficulty}>{difficulty} de 5</option>
+        {/each}
+      </select>
+    </label>
+    <label>Competencia <input name="competency" maxlength="120" value={question?.competency ?? ''} /></label>
     <label>Comentario de respuesta <textarea name="feedback" maxlength="500" rows="2" value={question?.feedback ?? ''}></textarea></label>
     <button class="primary-button">{question ? 'Guardar cambios' : 'Crear pregunta'}</button>
   </form>
@@ -29,6 +37,7 @@
 <main class="page-shell editor">
   <a href={courseUrl + '/editar'}>Volver al editor del curso</a>
   <h1>Bancos de preguntas</h1>
+  <p><a href={courseUrl + '/editar/evaluaciones'}>Configurar test inicial, final y certificado</a></p>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
 
@@ -36,6 +45,12 @@
     <h2>Crear banco</h2>
     <form method="POST" action="?/bank" class="fields" use:enhance>
       <label>Nombre <input name="name" required maxlength="120" /></label>
+      <label>Uso
+        <select name="usage">
+          <option value="playback">Vídeos y evaluaciones del curso</option>
+          <option value="assessments">Solo evaluaciones del curso</option>
+        </select>
+      </label>
       <button class="primary-button">Crear banco</button>
     </form>
   </section>
@@ -45,10 +60,20 @@
     {@const apariciones = data.cues.filter((cue) => cue.bankId === bank.id)}
     <section class="panel">
       <h2>{bank.name}</h2>
+      <p>{bank.usage === 'assessments' ? 'Solo evaluaciones del curso' : 'Vídeos y evaluaciones del curso'}</p>
       <h3>Preguntas</h3>
       {#each preguntas as question (question.id)}
         <details>
-          <summary>{question.prompt}</summary>
+          <summary>
+            {question.prompt} · dificultad {question.difficulty}{question.origin === 'ai' ? ' · Generada con IA' : ''}{question.reviewed ? '' : ' · Por revisar'}
+          </summary>
+          {#if !question.reviewed}
+            <form method="POST" action="?/approveQuestion" class="archive" use:enhance>
+              <input type="hidden" name="questionId" value={question.id} />
+              <input type="hidden" name="version" value={question.version} />
+              <button class="secondary-button">Aprobar pregunta</button>
+            </form>
+          {/if}
           {@render pregunta(bank.id, question)}
           <form method="POST" action="?/archiveQuestion" class="archive" use:enhance>
             <input type="hidden" name="questionId" value={question.id} />
@@ -60,10 +85,30 @@
         <p>Este banco todavía no tiene preguntas.</p>
       {/each}
       <details>
-        <summary>Añadir pregunta</summary>
+        <summary>Añadir pregunta manual</summary>
         {@render pregunta(bank.id, null)}
       </details>
+      <details>
+        <summary>Generar preguntas con IA</summary>
+        <form method="POST" action="?/generate" class="fields" use:enhance>
+          <input type="hidden" name="bankId" value={bank.id} />
+          <input type="hidden" name="requestId" value={bank.requestId} />
+          <label>Tema o competencia <input name="topic" maxlength="120" required /></label>
+          <label>Material didáctico de referencia <textarea name="context" maxlength="2000" rows="3"></textarea></label>
+          <label>Dificultad relativa
+            <select name="difficulty" value={3}>
+              {#each [1, 2, 3, 4, 5] as difficulty (difficulty)}
+                <option value={difficulty}>{difficulty} de 5</option>
+              {/each}
+            </select>
+          </label>
+          <label>Número de preguntas <input name="count" type="number" min="1" max="5" value="3" required /></label>
+          <p>Las preguntas se añadirán a este banco para que puedas revisarlas antes de usarlas.</p>
+          <button class="primary-button">Generar y añadir al banco</button>
+        </form>
+      </details>
 
+      {#if bank.usage === 'playback'}
       <h3>Apariciones</h3>
       {#each apariciones as cue (cue.id)}
         <div class="cue">
@@ -115,6 +160,7 @@
             <button class="primary-button">Programar aparición</button>
           </form>
         </details>
+      {/if}
       {/if}
     </section>
   {/each}
