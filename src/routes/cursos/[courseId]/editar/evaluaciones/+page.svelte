@@ -18,7 +18,7 @@
 <main class="page-shell editor">
   <a href={courseHref + '/editar'}>Volver a la edición del curso</a>
   <h1>Editar evaluaciones</h1>
-  <p>{data.course.title} · <a href={courseHref + '/editar/preguntas'}>Gestionar bancos de preguntas</a></p>
+  <p class="context">{data.course.title} · <a href={courseHref + '/editar/preguntas'}>Gestionar bancos de preguntas</a></p>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
 
@@ -56,7 +56,7 @@
       </label>
     </section>
 
-    <section class="panel" aria-labelledby="certificate-settings">
+    <section class="panel certificate" aria-labelledby="certificate-settings">
       <h2 id="certificate-settings">Certificado</h2>
       <label>Requisito para solicitarlo
         <select name="certificateRule" bind:value={certificateRule}>
@@ -79,17 +79,25 @@
 </main>
 
 <style>
-  .editor { max-width: 820px; }
+  .editor { max-width: 1040px; }
   h1 { margin: 8px 0; }
   h2, p { margin: 0 0 8px; }
-  form, .panel, label { display: grid; gap: 12px; }
+  form, .panel, label { display: grid; gap: 12px; min-width: 0; }
+  form { align-items: start; }
+  .panel { padding: clamp(12px, 3vw, 20px); }
   label { max-width: 32rem; font-weight: 650; }
   label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  input[type="checkbox"] { accent-color: var(--primary); }
   input:not([type="checkbox"]), select {
-    width: 100%; min-height: 44px; padding: 8px; color: inherit; background: var(--surface);
+    width: 100%; min-width: 0; min-height: 44px; padding: 8px; color: var(--text); background: var(--surface);
     border: 1px solid var(--control-border); border-radius: 8px;
   }
-  .feedback { padding: 12px; border-left: 3px solid var(--success); }
-  .problem { border-color: var(--error); }
-  button { justify-self: start; }
+  .context, .panel p { color: var(--muted); }
+  .feedback { padding: 12px; border-radius: 8px; background: var(--success-soft); color: var(--success-ink); }
+  .problem { background: var(--error-soft); color: var(--error-ink); }
+  button { justify-self: start; white-space: normal; }
+  @media (min-width: 760px) {
+    form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .certificate, button { grid-column: 1 / -1; }
+  }
 </style>
