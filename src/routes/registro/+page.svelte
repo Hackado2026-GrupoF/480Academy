@@ -1,6 +1,6 @@
 <script>
   import Acceso from '$lib/components/Acceso.svelte';
-  let { form } = $props();
+  let { data, form } = $props();
 </script>
 
-<Acceso registro {form} />
+<Acceso registro {form} googleEnabled={data.googleEnabled} />
