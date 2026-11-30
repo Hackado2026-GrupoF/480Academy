@@ -50,6 +50,7 @@ El CSV de alumnos sale por la salida estándar o por la ruta elegida con `--csv`
 | --- | --- |
 | Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `ACADEMY_GOOGLE_ORIGINS` para los dominios aprobados y el callback `/acceso/google/retorno` |
 | Proveedores de IA | `P2_AI_PROVIDERS` contiene la lista aprobada de `id`, `endpoint`, `secretRef` y `models`. Cada referencia tiene formato `P2_AI_*_KEY`. Asigna desde Administración un modelo por curso y función |
+| Vídeos del docente | `ACADEMY_VIDEO_ORIGINS` contiene, separados por comas, los orígenes HTTPS desde los que el docente asignado puede añadir vídeos. Sin valor se admiten `https://upload.wikimedia.org` y `https://commons.wikimedia.org` |
 | Programación | `CRON_SECRET` protege el procesador de Producción. La acción docente de ensayo procesa los pendientes con las mismas reglas |
 | Copia de baja | `P2_BACKUP_ENCRYPTION_KEY`, `P2_BACKUP_NAMESPACE`, `P2_BACKUP_ORIGIN`, `P2_BACKUP_MAIL_ENDPOINT`, `P2_BACKUP_MAIL_KEY` y `P2_BACKUP_MAIL_FROM`. Conserva la clave del entorno para restaurar el mismo archivo descargado |
 | Baja de identidades Neon | `P2_NEON_PROJECT_ID`, `P2_NEON_BRANCH_ID` y `P2_NEON_MANAGEMENT_TOKEN` con alcance al destino aprobado |

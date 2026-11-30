@@ -115,6 +115,17 @@ test('recorridos P0, P1 y P2 por HTTP, persistencia, recuperación y permisos po
     assert.deepEqual(listModes.rows, [{ id: 'comparar', mode: 'adaptive' }, { id: 'tecnica', mode: 'adaptive' }]);
     await status(teacher('/cursos/mecanica/editar?/move', { listId: '', unitId: 'movimiento', direction: 'up' }), 200);
     order((await status(student('/cursos/mecanica'), 200)).text, 'Segunda observación del movimiento', 'La caja diferencial');
+    const newVideo = {
+      listId: '', title: 'Tercera observación del diferencial', mime: 'video/webm',
+      src: 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Differential_(mechanical_device).webm',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Differential_(mechanical_device).webm',
+      creator: 'Raquel García Martínez', license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', width: '960', height: '540', durationSeconds: '45.79',
+    };
+    await status(admin('/cursos/mecanica/editar?/video', newVideo), 403);
+    await status(teacher('/cursos/mecanica/editar?/video', { ...newVideo, src: 'https://videos.example/x.webm' }), 400);
+    await status(teacher('/cursos/mecanica/editar?/video', newVideo), 200);
+    order((await status(student('/cursos/mecanica'), 200)).text, 'La caja diferencial', newVideo.title);
 
     const topicPath = '/cursos/pintura/temas/tecnica';
     const topicGrant = (enable) => status(admin('/admin?/reading', { userId: studentId, courseId: 'pintura', enable }), 200);

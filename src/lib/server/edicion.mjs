@@ -1,4 +1,69 @@
+import { randomUUID } from 'node:crypto';
 import { AcademiaError } from './academia.mjs';
+
+export const defaultVideoOrigins = ['https://upload.wikimedia.org', 'https://commons.wikimedia.org'];
+export const videoMimes = ['video/webm', 'video/mp4', 'video/ogg'];
+
+export function videoOrigins(env = process.env) {
+  const configured = (env.ACADEMY_VIDEO_ORIGINS ?? '').split(',').map((value) => value.trim()).filter(Boolean);
+  return configured.length ? configured : defaultVideoOrigins;
+}
+
+function httpsUrl(value, message) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new AcademiaError(400, message);
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || value.length > 2000) {
+    throw new AcademiaError(400, message);
+  }
+  return url;
+}
+
+function text(value, max, message) {
+  const result = typeof value === 'string' ? value.trim() : '';
+  if (!result || result.length > max) throw new AcademiaError(400, message);
+  return result;
+}
+
+function positiveNumber(value, { integer = false, max }) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0 || number > max || (integer && !Number.isInteger(number))) return null;
+  return number;
+}
+
+export function validateVideo(input, origins = videoOrigins()) {
+  const title = text(input.title, 120, 'Introduce un título de hasta 120 caracteres.');
+  const src = httpsUrl(typeof input.src === 'string' ? input.src.trim() : '', 'Introduce la URL HTTPS del archivo de vídeo.');
+  if (!origins.includes(src.origin)) {
+    throw new AcademiaError(400, 'El vídeo debe estar alojado en un origen autorizado: ' + origins.join(', ') + '.');
+  }
+  const sourceUrl = httpsUrl(typeof input.sourceUrl === 'string' ? input.sourceUrl.trim() : '',
+    'Introduce la URL HTTPS de la página de origen del vídeo.');
+  const licenseUrl = httpsUrl(typeof input.licenseUrl === 'string' ? input.licenseUrl.trim() : '',
+    'Introduce la URL HTTPS de la licencia.');
+  if (!videoMimes.includes(input.mime)) throw new AcademiaError(400, 'Selecciona un formato de vídeo admitido.');
+  const width = positiveNumber(input.width, { integer: true, max: 8192 });
+  const height = positiveNumber(input.height, { integer: true, max: 8192 });
+  const durationSeconds = positiveNumber(input.durationSeconds, { max: 24 * 60 * 60 });
+  if (!width || !height || !durationSeconds) {
+    throw new AcademiaError(400, 'Indica el ancho, el alto y la duración del vídeo.');
+  }
+  return {
+    title,
+    src: src.href,
+    sourceUrl: sourceUrl.href,
+    mime: input.mime,
+    creator: text(input.creator, 200, 'Indica la autoría del vídeo.'),
+    license: text(input.license, 120, 'Indica la licencia del vídeo.'),
+    licenseUrl: licenseUrl.href,
+    width,
+    height,
+    durationSeconds,
+  };
+}
 
 async function readLists(tx, course) {
   if (course.kind === 'welcome') return [];
@@ -57,6 +122,27 @@ export async function updateMode(tx, course, listId, mode) {
   } else {
     await tx.query('UPDATE academy.courses SET mode = $1 WHERE id = $2', [mode, course.id]);
   }
+}
+
+export async function addVideo(tx, course, input, origins = videoOrigins()) {
+  if (course.kind === 'welcome') throw new AcademiaError(400, 'La bienvenida no admite vídeos.');
+  const listId = typeof input.listId === 'string' ? input.listId : '';
+  if (course.kind === 'thematic' && !listId) throw new AcademiaError(400, 'Selecciona el tema del vídeo.');
+  if (course.kind === 'flat' && listId) throw new AcademiaError(400, 'Este curso no tiene temas.');
+  if (listId) await requireList(tx, course, listId);
+  const video = validateVideo(input, origins);
+  const topicId = listId || null;
+  const { rows: [{ next }] } = await tx.query(`
+    SELECT COALESCE(MAX(position), 0) + 1 AS next FROM academy.videos
+    WHERE course_id = $1 AND topic_id IS NOT DISTINCT FROM $2`, [course.id, topicId]);
+  const id = 'video-' + randomUUID();
+  await tx.query(`
+    INSERT INTO academy.videos
+      (id,course_id,topic_id,title,position,src,source_url,mime,creator,width,height,duration_seconds,license,license_url)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+  [id, course.id, topicId, video.title, next, video.src, video.sourceUrl, video.mime, video.creator,
+    video.width, video.height, video.durationSeconds, video.license, video.licenseUrl]);
+  return id;
 }
 
 export async function moveUnit(tx, course, listId, unitId, direction) {

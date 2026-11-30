@@ -1,6 +1,37 @@
 <script>
   let { data, form } = $props();
   let editor = $derived('/cursos/' + encodeURIComponent(data.course.id) + '/editar');
+  let videoTargets = $derived(data.course.kind === 'flat'
+    ? data.lists.filter(({ id }) => id === '')
+    : data.lists.filter(({ id }) => id !== ''));
+
+  let src = $state('');
+  let width = $state('');
+  let height = $state('');
+  let durationSeconds = $state('');
+  let probe = $state('idle');
+  let probeSrc = $state('');
+
+  function readMetadata() {
+    probeSrc = '';
+    if (!src.trim()) return;
+    probe = 'loading';
+    probeSrc = src.trim();
+  }
+
+  function metadataLoaded(event) {
+    const media = event.currentTarget;
+    width = String(media.videoWidth || '');
+    height = String(media.videoHeight || '');
+    durationSeconds = Number.isFinite(media.duration) ? String(Math.round(media.duration * 100) / 100) : '';
+    probe = width && height && durationSeconds ? 'ready' : 'failed';
+    probeSrc = '';
+  }
+
+  function metadataFailed() {
+    probe = 'failed';
+    probeSrc = '';
+  }
 </script>
 
 <svelte:head><title>Editar {data.course.title} · 480Academy</title></svelte:head>
@@ -64,6 +95,60 @@
       {:else}
         <p class="panel muted">El curso todavía no tiene listas.</p>
       {/each}
+
+      {#if data.course.kind !== 'welcome'}
+        <section class="panel add-video" aria-labelledby="add-video-heading">
+          <h3 id="add-video-heading">Añadir vídeo</h3>
+          {#if videoTargets.length}
+            <form class="fields" method="POST" action="?/video">
+              {#if data.course.kind === 'flat'}
+                <input type="hidden" name="listId" value="" />
+              {:else}
+                <label>Tema
+                  <select name="listId" required>
+                    {#each videoTargets as target (target.id)}<option value={target.id}>{target.title}</option>{/each}
+                  </select>
+                </label>
+              {/if}
+              <label>Título <input name="title" required maxlength="120" /></label>
+              <label>URL del archivo de vídeo
+                <input name="src" type="url" required maxlength="2000" bind:value={src} placeholder="https://upload.wikimedia.org/…" />
+              </label>
+              <p class="hint">Orígenes autorizados: {data.videoOrigins.join(', ')}.</p>
+              <label>Formato
+                <select name="mime" required>
+                  {#each data.videoMimes as mime (mime)}<option value={mime}>{mime}</option>{/each}
+                </select>
+              </label>
+              <div class="metadata">
+                <button type="button" class="secondary-button" onclick={readMetadata} disabled={!src.trim() || probe === 'loading'}>
+                  Leer datos del vídeo
+                </button>
+                <p role="status" class="hint">
+                  {#if probe === 'loading'}Leyendo los datos del vídeo…
+                  {:else if probe === 'ready'}Datos leídos del archivo. Revísalos antes de guardar.
+                  {:else if probe === 'failed'}No se han podido leer los datos. Introdúcelos a mano.{/if}
+                </p>
+              </div>
+              {#if probeSrc}
+                <video class="probe" preload="metadata" muted src={probeSrc} onloadedmetadata={metadataLoaded} onerror={metadataFailed}></video>
+              {/if}
+              <div class="dimensions">
+                <label>Ancho (px) <input name="width" type="number" min="1" max="8192" step="1" required bind:value={width} /></label>
+                <label>Alto (px) <input name="height" type="number" min="1" max="8192" step="1" required bind:value={height} /></label>
+                <label>Duración (s) <input name="durationSeconds" type="number" min="0.01" max="86400" step="0.01" required bind:value={durationSeconds} /></label>
+              </div>
+              <label>Página de origen <input name="sourceUrl" type="url" required maxlength="2000" /></label>
+              <label>Autoría <input name="creator" required maxlength="200" /></label>
+              <label>Licencia <input name="license" required maxlength="120" placeholder="CC BY-SA 4.0" /></label>
+              <label>URL de la licencia <input name="licenseUrl" type="url" required maxlength="2000" /></label>
+              <button class="primary-button">Añadir vídeo</button>
+            </form>
+          {:else}
+            <p class="muted">Este curso necesita al menos un tema antes de añadir vídeos.</p>
+          {/if}
+        </section>
+      {/if}
     </section>
 
     <section class="panel details" aria-labelledby="course-details">
@@ -111,7 +196,11 @@
   li + li { border-top: 1px solid var(--border); }
   li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
   button:disabled { opacity: 0.6; cursor: default; }
-  .muted { color: var(--muted); }
+  .muted, .hint { color: var(--muted); }
+  .add-video { display: grid; gap: 12px; }
+  .metadata { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .dimensions { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .probe { display: none; }
   .feedback { padding: 12px; border-radius: 8px; background: var(--success-soft); color: var(--success-ink); }
   .problem { background: var(--error-soft); color: var(--error-ink); }
   @media (min-width: 900px) {
