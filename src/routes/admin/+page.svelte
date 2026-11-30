@@ -33,7 +33,6 @@
             class:metrics-shortcut={id === 'generar-metricas'} href={'#' + id}>{label}</a></li>
         {/each}
       </ul>
-      <a class="back" href="/mis-cursos">Volver a Mis cursos</a>
     </nav>
   </div>
   <div class="admin-content">
@@ -122,7 +121,6 @@
   .sections-nav a:focus-visible { outline-color: #fff; }
   .sections-nav [aria-current='location'] { background: #323232; border-inline-start-color: var(--brand-red); }
   .sections-nav .metrics-shortcut { text-decoration: underline; text-underline-offset: 0.18em; }
-  .sections-nav .back { width: fit-content; text-decoration: underline; text-underline-offset: 0.18em; }
   .controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: end; }
   .controls label { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
   .controls select {
@@ -150,6 +148,5 @@
     .sidebar { border-inline-end: 1px solid #323232; }
     .sections-nav { position: sticky; inset-block-start: 0; max-height: 100dvh; overflow-y: auto; padding: 24px; }
     .sections-nav ul { display: grid; gap: 4px; }
-    .sections-nav .back { width: 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid #444; border-radius: 0; }
   }
 </style>

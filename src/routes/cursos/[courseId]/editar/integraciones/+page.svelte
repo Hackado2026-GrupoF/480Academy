@@ -7,7 +7,6 @@
 <svelte:head><title>Integraciones · {data.course.title} · 480Academy</title></svelte:head>
 
 <main class="page-shell page">
-  <a href={course + '/editar'}>Volver a la edición</a>
   <h1>Integraciones de {data.course.title}</h1>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}

@@ -7,7 +7,6 @@
 
 <main class="page-shell editor">
   <header>
-    <a href={'/cursos/' + encodeURIComponent(data.course.id)}>Volver al curso</a>
     <div class="course-heading">
       <h1>Editar {data.course.title}</h1>
       <span class="publication" class:published={data.course.publishedAt}>

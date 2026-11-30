@@ -5,13 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>
       (() => {
-        try {
-          if (localStorage.getItem('480academy:nav') === 'nueva') document.documentElement.dataset.nav = 'nueva';
-        } catch {
-          // Without storage the classic navigation remains the default.
-        }
-      })();
-      (() => {
         const root = document.documentElement;
         try {
           const saved = localStorage.getItem('480academy:theme');
