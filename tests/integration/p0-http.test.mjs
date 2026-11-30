@@ -42,7 +42,7 @@ function activity(client, input, path = '/cursos/mecanica/videos/diferencial/act
   return client(path, input, 'json');
 }
 
-test('recorridos P0 y P1 por HTTP, persistencia, recuperación y permisos por curso', { timeout: 140000 }, async (t) => {
+test('recorridos P0, P1 y P2 por HTTP, persistencia, recuperación y permisos por curso', { timeout: 140000 }, async (t) => {
   const runtime = await startLocalRuntime();
   t.after(() => runtime.close());
   const anonymous = session(runtime.origin);
@@ -253,6 +253,58 @@ test('recorridos P0 y P1 por HTTP, persistencia, recuperación y permisos por cu
     await status(admin('/admin?/teaching', teaching('no')), 200);
     assert.ok(!(await status(teacher(forum), 200)).text.includes(historical));
     await status(post(teacher, 'desactivar', { threadId }), 403);
+  });
+
+  await t.test('V-12 generación en Administración, confirmación y captura posterior', async () => {
+    const previewAction = '?/previewMetrics#generar-metricas';
+    const resetAction = '?/resetMetrics#generar-metricas';
+    const seed = 'generador-http';
+    const generator = (html) => html.match(/<section[^>]*id="generar-metricas"[^>]*>.*?<\/section>/su)?.[0] ?? '';
+    const counts = async () => (await runtime.db.query(`
+      SELECT count(*)::integer AS total, count(*) FILTER (WHERE origin = 'observed')::integer AS captured
+      FROM academy.learning_events
+    `)).rows[0];
+    const official = async () => (await runtime.db.query(`
+      SELECT (SELECT sum(score_bps) FROM academy.assessment_attempts) AS grades,
+        (SELECT count(*) FROM academy.certificates) AS certificates,
+        (SELECT sum(resume_seconds) FROM academy.video_progress) AS progress
+    `)).rows[0];
+    const before = await counts();
+    const officialBefore = await official();
+    assert.ok(before.captured > 0);
+
+    const dashboard = await status(admin('/admin'), 200);
+    assert.match(dashboard.text, /<nav[^>]*>.*?<a[^>]*href="#generar-metricas">Generar métricas sintéticas<\/a>.*?<\/nav>/su);
+    const initial = generator(dashboard.text);
+    assert.match(initial, /Se sustituirá todo el historial de métricas/u);
+    assert.ok(initial.includes(`action="${previewAction}"`));
+    assert.ok(!initial.includes(`action="${resetAction}"`));
+
+    await status(student('/admin' + previewAction, { seed }), 403);
+    const preview = generator((await status(admin('/admin' + previewAction, { seed }), 200)).text);
+    assert.match(preview, new RegExp(`${before.total} eventos actuales`, 'u'));
+    assert.ok(preview.includes(`action="${resetAction}"`));
+    const inputs = {
+      seed,
+      expected: preview.match(/name="expected" value="([0-9a-f]{64})"/u)?.[1],
+      requestId: preview.match(/name="requestId" value="([0-9a-f-]{36})"/u)?.[1],
+    };
+    assert.ok(inputs.expected && inputs.requestId);
+
+    const reset = (client, confirmation) => client('/admin' + resetAction, { ...inputs, confirmation });
+    await status(reset(student, 'REINICIAR'), 403);
+    const rejected = await status(reset(admin, 'NO'), 400);
+    assert.match(generator(rejected.text), /role="alert">Escribe REINICIAR/u);
+    assert.deepEqual(await counts(), before);
+
+    const applied = await status(reset(admin, 'REINICIAR'), 200);
+    const after = await counts();
+    assert.ok(after.total > 0);
+    assert.equal(after.captured, 0);
+    assert.ok(generator(applied.text).includes(`role="status">Historial inicializado con ${after.total} eventos. Se sustituyeron ${before.total}.`));
+    assert.deepEqual(await official(), officialBefore);
+    await status(student('/cursos/mecanica'), 200);
+    assert.deepEqual(await counts(), { total: after.total + 1, captured: 1 });
   });
 
   await t.test('restauración del respaldo del piloto local', async () => {

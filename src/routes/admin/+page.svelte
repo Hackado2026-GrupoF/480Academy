@@ -16,7 +16,11 @@
 <main class="page-shell admin">
   <header><a href="/mis-cursos">Volver a Mis cursos</a><h1>Administración</h1></header>
   <nav class="links" aria-label="Secciones de administración">
-    <a href="#usuarios">Usuarios</a><a href="#metricas">Métricas</a><a href="#modelos">Modelos de IA</a><a href="#cursos">Cursos</a>
+    <a href="#usuarios">Usuarios</a>
+    <a href="#metricas">Métricas</a>
+    <a class="secondary-button" href="#generar-metricas">Generar métricas sintéticas</a>
+    <a href="#modelos">Modelos de IA</a>
+    <a href="#cursos">Cursos</a>
   </nav>
   {#if form?.error}<p class="feedback problem" role="alert">{form.error}</p>{/if}
   {#if form?.message}<p class="feedback" role="status">{form.message}</p>{/if}
@@ -26,7 +30,8 @@
   </div>
 
   <div class="sections" id="metricas">
-    <AdminMetricas metrics={data.metrics} courses={data.dashboard.courses} selectedCourse={data.courseId} preview={form?.metricsPreview} />
+    <AdminMetricas metrics={data.metrics} courses={data.dashboard.courses} selectedCourse={data.courseId}
+      environment={data.metricsEnvironment} preview={form?.metricsPreview} message={form?.metricsMessage} error={form?.metricsError} />
   </div>
 
   <section class="panel section" id="modelos">
@@ -105,7 +110,7 @@
   .admin { max-width: 1150px; }
   h1, h2, p { margin: 0; }
   .links, .controls, .memberships { display: flex; flex-wrap: wrap; gap: 10px 20px; }
-  .links { padding-block: 4px; }
+  .links { align-items: center; padding-block: 4px; }
   .controls { align-items: end; }
   .controls label { display: grid; gap: 4px; }
   .controls :is(input, select) { min-height: 44px; max-width: 100%; padding: 6px 8px; }

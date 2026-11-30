@@ -1,5 +1,5 @@
 <script>
-  let { metrics, courses, selectedCourse, preview } = $props();
+  let { metrics, courses, selectedCourse, environment, preview, message, error } = $props();
   const number = new Intl.NumberFormat('es-ES');
   const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'Europe/Madrid' });
   const labels = { visit: 'Visitas', playback: 'Reproducción', video_mark: 'Vídeos vistos', question_shown: 'Preguntas mostradas',
@@ -11,17 +11,20 @@
 <section class="panel section" aria-labelledby="metrics-heading">
   <div class="heading">
     <div><h2 id="metrics-heading">Métricas de aprendizaje</h2><p>Historial activo del piloto</p></div>
-    <form method="GET" action="/admin#metricas" class="controls">
-      <label>Curso <select name="curso" value={selectedCourse ?? ''}>
-        <option value="">Todos los cursos</option>
-        {#each courses as course (course.id)}<option value={course.id}>{course.title}</option>{/each}
-      </select></label>
-      <button class="secondary-button">Ver métricas</button>
-    </form>
+    <div class="controls">
+      <form method="GET" action="/admin#metricas" class="controls">
+        <label>Curso <select name="curso" value={selectedCourse ?? ''}>
+          <option value="">Todos los cursos</option>
+          {#each courses as course (course.id)}<option value={course.id}>{course.title}</option>{/each}
+        </select></label>
+        <button class="secondary-button">Ver métricas</button>
+      </form>
+      <a class="secondary-button" href="#generar-metricas">Generar métricas sintéticas</a>
+    </div>
   </div>
   <dl class="totals">
     <div><dt>Eventos</dt><dd>{number.format(metrics.total)}</dd></div>
-    <div><dt>Alumnos con actividad</dt><dd>{number.format(metrics.learners)}</dd></div>
+    <div><dt>Perfiles con actividad</dt><dd>{number.format(metrics.learners)}</dd></div>
     <div><dt>Capturados</dt><dd>{number.format(metrics.observed)}</dd></div>
     <div><dt>Simulados</dt><dd>{number.format(metrics.seeded)}</dd></div>
   </dl>
@@ -77,21 +80,24 @@
   {/if}
 </section>
 
-<section class="panel section" aria-labelledby="initialize-heading">
-  <h2 id="initialize-heading">Reiniciar y generar métricas</h2>
-  <form method="POST" action="?/previewMetrics" class="controls">
-    <label>Semilla de la simulación <input name="seed" value={preview?.seed ?? 'piloto-p2'} required maxlength="80" /></label>
+<section class="panel section" id="generar-metricas" aria-labelledby="initialize-heading" tabindex="-1">
+  <h2 id="initialize-heading">Generar métricas sintéticas</h2>
+  {#if error}<p class="feedback problem" role="alert">{error}</p>{/if}
+  {#if message}<p class="feedback" role="status">{message}</p>{/if}
+  <p class="warning"><strong>Se sustituirá todo el historial de métricas {environment}.</strong>
+    El reinicio afecta a todos los cursos. La captura continuará después de generar los datos simulados.</p>
+  <form method="POST" action="?/previewMetrics#generar-metricas" class="controls">
+    <label>Semilla de la simulación <input name="seed" value={preview?.seed ?? 'piloto-p2'} required maxlength="64" /></label>
     <button class="secondary-button">Previsualizar reinicio</button>
   </form>
   {#if preview}
-    <div class="warning">
-      <p><strong>Se sustituirán las métricas capturadas de este entorno por un historial simulado. La captura continuará al terminar.</strong></p>
-      <p>{number.format(preview.eventCount)} eventos actuales · {preview.learnerCount} alumnos y {preview.courseCount} cursos previstos.</p>
-      <form method="POST" action="?/resetMetrics" class="controls">
+    <div class="section warning">
+      <p>{number.format(preview.eventCount)} eventos actuales · {number.format(preview.learnerCount)} perfiles y {number.format(preview.courseCount)} cursos previstos.</p>
+      <form method="POST" action="?/resetMetrics#generar-metricas" class="controls">
         <input type="hidden" name="seed" value={preview.seed} />
         <input type="hidden" name="expected" value={preview.expected} />
         <input type="hidden" name="requestId" value={preview.requestId} />
-        <label>Escribe REINICIAR <input name="confirmation" required autocomplete="off" /></label>
+        <label>Escribe REINICIAR <input name="confirmation" required autocomplete="off" pattern="REINICIAR" /></label>
         <button class="primary-button">Aplicar reinicio</button>
       </form>
     </div>
@@ -124,5 +130,8 @@
   th, td { text-align: start; padding: 5px 10px 5px 0; }
   .models { display: grid; gap: 8px; padding-inline-start: 20px; }
   .models li span { display: block; }
-  .warning { background: #fff0d8; color: #3e2700; border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+  #generar-metricas { scroll-margin-block-start: 16px; }
+  .warning { background: #fff0d8; color: #3e2700; border-radius: 8px; padding: 12px; }
+  .feedback { padding: 12px; border-inline-start: 3px solid var(--success, #28734d); }
+  .problem { border-color: var(--error, #bc1227); }
 </style>

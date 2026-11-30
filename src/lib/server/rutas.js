@@ -16,14 +16,14 @@ export async function loadAuthorized(event, read) {
   }
 }
 
-export function withForm(submit) {
+export function withForm(submit, { errorField = 'error' } = {}) {
   return async (event) => {
     const form = await event.request.formData().catch(() => null);
-    if (!form) return fail(400, { error: 'No se pudo leer el formulario.' });
+    if (!form) return fail(400, { [errorField]: 'No se pudo leer el formulario.' });
     try {
       return await submit(event, form);
     } catch (cause) {
-      if (cause instanceof AcademiaError) return fail(cause.status, { error: cause.message });
+      if (cause instanceof AcademiaError) return fail(cause.status, { [errorField]: cause.message });
       throw cause;
     }
   };
