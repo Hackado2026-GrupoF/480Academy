@@ -43,7 +43,7 @@ export async function saveReportSchedule(tx, courseId, teacherId, { enabled, wee
   if (![1, 2, 4].includes(weeks)) throw new AcademiaError(400, 'Selecciona una periodicidad de 1, 2 o 4 semanas.');
   if (enabled && !await effectiveAiModel(tx, courseId, 'patterns', true)) throw new AcademiaError(409, 'Administración debe asignar un modelo de patrones.');
   await tx.query(`INSERT INTO academy.course_report_settings AS current (course_id, teacher_id, enabled, weeks, next_run_at)
-    VALUES ($1,$2,$3,$4, CASE WHEN $3 THEN now() + $4 * interval '7 days' ELSE NULL END)
+    VALUES ($1,$2,$3,$4::smallint, CASE WHEN $3 THEN now() + $4::smallint * interval '7 days' ELSE NULL END)
     ON CONFLICT (course_id, teacher_id) DO UPDATE SET enabled = EXCLUDED.enabled, weeks = EXCLUDED.weeks,
     next_run_at = CASE WHEN current.enabled AND EXCLUDED.enabled AND current.weeks = EXCLUDED.weeks
       THEN current.next_run_at ELSE EXCLUDED.next_run_at END`, [courseId, teacherId, enabled, weeks]);

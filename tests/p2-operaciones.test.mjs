@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { AcademiaError, createAcademia } from '../src/lib/server/academia.mjs';
+import { generateCourseReports } from '../src/lib/server/analitica.mjs';
 import {
   clearExpiredArchives, decryptArchive, finishAccountPurge, getAccountArchive,
   previewAccountPurge, restoreAccounts, startAccountPurge,
@@ -13,7 +14,7 @@ import { setAiModel } from '../src/lib/server/ia-p2.mjs';
 import { migrateDatabase, migrateLocalAuth } from '../src/lib/server/migrations.mjs';
 import { getAnalyticsSubject, recordCourseObservation } from '../src/lib/server/observaciones.mjs';
 import { seedDemo } from '../src/lib/server/seed.mjs';
-import { processForumQueue, saveForumSchedule } from '../src/lib/server/tareas-p2.mjs';
+import { processForumQueue, processReportQueue, saveForumSchedule, saveReportSchedule } from '../src/lib/server/tareas-p2.mjs';
 
 const actor = { id: 'admin-demo', email: 'admin@480academy.example', emailVerified: true };
 const anotherAdmin = 'docente-dos';
@@ -208,6 +209,38 @@ test('una baja pendiente conserva a la persona autorizada para terminarla', asyn
   }), true);
   const { rows } = await db.query('SELECT id FROM academy.users WHERE id = $1', [id]);
   assert.deepEqual(rows, []);
+});
+
+test('la periodicidad del informe se habilita con modelo y emite un solo aviso por corte', async (t) => {
+  const teacher = 'docente-demo';
+  const reportCourse = 'mecanica';
+  const provider = 'informes-fixture';
+  const model = 'fixture-model';
+  const secretRef = 'P2_AI_INFORMES_FIXTURE_KEY';
+  process.env[secretRef] = randomBytes(32).toString('hex');
+  process.env.P2_AI_PROVIDERS = JSON.stringify([{
+    id: provider, endpoint: 'https://fixture.480academy.example/llm', secretRef, models: [model],
+  }]);
+  t.after(() => {
+    delete process.env[secretRef];
+    delete process.env.P2_AI_PROVIDERS;
+  });
+  const enable = () => academia.withCourseAccess(teacher, reportCourse, 'edit',
+    (tx) => saveReportSchedule(tx, reportCourse, teacher, { enabled: true, weeks: 2 }));
+  await assert.rejects(enable(), status(409));
+  await db.transaction((tx) => setAiModel(tx, reportCourse, { provider, model, purpose: 'patterns' }));
+  await enable();
+  await db.query(`UPDATE academy.course_report_settings SET next_run_at = now() - interval '1 minute'
+    WHERE course_id = $1 AND teacher_id = $2`, [reportCourse, teacher]);
+  assert.equal(await processReportQueue(db, generateCourseReports, { courseId: reportCourse }), 1);
+  assert.equal(await processReportQueue(db, generateCourseReports, { courseId: reportCourse }), 0);
+  const { rows: [notice] } = await db.query(`SELECT count(*)::integer AS count FROM academy.course_report_notices
+    WHERE course_id = $1 AND teacher_id = $2`, [reportCourse, teacher]);
+  assert.equal(notice.count, 1);
+  await db.transaction((tx) => setAiModel(tx, reportCourse, { purpose: 'patterns' }));
+  const { rows: [settings] } = await db.query(`SELECT enabled, weeks, next_run_at FROM academy.course_report_settings
+    WHERE course_id = $1 AND teacher_id = $2`, [reportCourse, teacher]);
+  assert.deepEqual(settings, { enabled: false, weeks: 2, next_run_at: null });
 });
 
 test('la cola del foro exige asignación, omite texto privado y revalida el modelo', async (t) => {
